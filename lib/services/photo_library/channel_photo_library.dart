@@ -45,16 +45,6 @@ class ChannelPhotoLibrary implements PhotoLibrary {
       ];
 
   @override
-  Future<List<PhotoVector>> embed(String volume, List<String> ids) async {
-    try {
-      return [for (final m in (await _m.invokeListMethod<Map<Object?, Object?>>('embed', {'volume': volume, 'ids': ids}))!) PhotoVector(m['vector'] as Uint8List?, error: m['error'] as String?)];
-    } on PlatformException catch (e) {
-      if (e.code == 'model') throw const ModelUnavailable();
-      rethrow;
-    }
-  }
-
-  @override
   Future<Uint8List> thumbnail(String volume, String id, int size) async => (await _m.invokeMethod<Uint8List>('thumbnail', {'volume': volume, 'id': id, 'size': size}))!;
 
   @override

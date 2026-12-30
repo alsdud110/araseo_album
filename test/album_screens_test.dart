@@ -54,12 +54,7 @@ void main() {
     for (var i = 0; i < 5; i++) {
       lib.put(++id, lat: null, lon: null);
     }
-    for (var i = 1; i <= 205; i++) {
-      lib.vectors[i] = vectorOf(const ['food', 'dog', 'car', 'cat'][i % 4]);
-    }
-    for (var i = 1; i <= 205; i += 9) {
-      lib.vectors.remove(i);
-    }
+    lib.put(++id, taken: DateTime.utc(2024, 3, 4).millisecondsSinceEpoch, lat: null, lon: null, name: 'Screenshot_1.png');
     await db.putSetting('started', '1');
   });
 
@@ -80,7 +75,7 @@ void main() {
     t.platformDispatcher.platformBrightnessTestValue = mode;
     addTearDown(t.view.reset);
     addTearDown(t.platformDispatcher.clearAllTestValues);
-    await t.pumpWidget(ProviderScope(overrides: [databaseProvider.overrideWithValue(db), photoLibraryProvider.overrideWithValue(lib), placeResolverProvider.overrideWithValue(DirectResolver()), tagSetProvider.overrideWithValue(appTags)], child: const AlbumApp()));
+    await t.pumpWidget(ProviderScope(overrides: [databaseProvider.overrideWithValue(db), photoLibraryProvider.overrideWithValue(lib), placeResolverProvider.overrideWithValue(DirectResolver())], child: const AlbumApp()));
     await settle(t);
   }
 
@@ -170,23 +165,11 @@ void main() {
     await tap(t, find.byType(PhotoCell));
     expect(find.textContaining('파일이'.keepAll), findsOneWidget);
     await shot(t, '14_nodate_viewer');
-    await tap(t, find.byTooltip('태그 고치기'));
-    await shot(t, '15_tags');
-    await tap(t, text('셀카'));
-    await tap(t, find.text('닫기'));
-    expect(find.textContaining('셀카'.keepAll), findsOneWidget);
     await back(t);
     await back(t);
-    await tap(t, text('강아지'));
-    await shot(t, '16_dog');
-    await back(t);
-    await tap(t, text('내용을 모르는 사진'));
-    await back(t);
-    await tap(t, find.text('홈'));
-    await tap(t, find.byTooltip('설정'));
-    await shot(t, '17_settings');
-    await tap(t, text('사진 내용을 알아보는 방법'));
-    await shot(t, '18_model');
+    await tap(t, text('스크린샷'));
+    expect(text('1장'), findsOneWidget);
+    await shot(t, '15_screenshots');
   }
 
   for (final (name, scale, size, mode) in [('light', 1.0, const Size(390, 844), Brightness.light), ('dark', 1.0, const Size(390, 844), Brightness.dark), ('big', 2.0, const Size(360, 740), Brightness.light), ('small', 1.3, const Size(320, 640), Brightness.light), ('wide', 1.0, const Size(900, 420), Brightness.light)]) {

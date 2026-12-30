@@ -3,10 +3,9 @@
 서버 없이 기기 안에서 사진을 자동 정리하는 Flutter 앱(iOS/Android). 문서와 보고는 한국어로 쓴다.
 
 ## 현재 단계
-- PART 0 승인, PART 0.5 중간 결과 승인(2026-12-30). PART 1 승인(2026-12-30). PART 2 승인(2026-12-30, 에뮬레이터 시험은 미실행으로 이월). PART 3 승인(2026-12-30, 기기 시험은 미실행으로 이월). PART 4 승인(2026-12-30, 폰에서 모델 실행은 미검증으로 이월). **PART 5는 아직 시작하지 않았다.**
+- PART 0 승인, PART 0.5 중간 결과 승인(2026-12-30). PART 1 승인(2026-12-30). PART 2 승인(2026-12-30, 에뮬레이터 시험은 미실행으로 이월). PART 3 승인(2026-12-30, 기기 시험은 미실행으로 이월). PART 4 승인(2026-12-30, 폰에서 모델 실행은 미검증으로 이월). 그 뒤 **AI 태그를 앱에서 뺐다**(D-043, 코드는 커밋 `7518531`). **PART 5(중복·유사 사진 묶기) 진행 중.**
 - PART 0.5의 시장·실기기·실제 사진첩·AI 검증은 **미검증으로 이월**됐다. 통과로 적지 않는다.
 - PoC 코드는 `poc/`의 버리는 코드다. 제품 코드는 저장소 루트의 `lib/`, `android/`, `ios/`에 있다.
-- PART 5는 사용자가 시작하라고 할 때 시작한다.
 - 사용자가 요청하지 않으면 앱을 빌드하지 않는다(`flutter build`, Gradle).
 - 이름이 미확정이므로 `com.araseoalbum.app`으로 빌드를 업로드하지 않는다.
 
@@ -25,16 +24,14 @@ SHOTS=<폴더> flutter test test/album_screens_test.dart # 화면을 그림으�
   1. `dart run build_runner build`
   2. `dart run drift_dev schema dump lib/core/database/database.dart drift_schemas/`
   3. `dart run drift_dev schema generate --data-classes --companions drift_schemas/ test/generated/`
-- 이미지 모델(104MB)은 저장소에 없다. 앱을 빌드하기 전에 `python tools/ai/make_model.py`로 만든다.
 - `tools/device_test.mjs`는 `-read-only`로 띄운 에뮬레이터에서만 쓴다. 다른 프로젝트가 쓰는 에뮬레이터는 건드리지 않는다.
 
 ## 코드 구조
-- `lib/features/` 화면, `lib/services/` 동기화·분석·장소·이미지 AI, `lib/core/database/` drift DB, `android/.../kotlin/` 사진첩 읽기와 모델 실행.
+- `lib/features/` 화면, `lib/services/` 동기화·분석·장소, `lib/core/database/` drift DB, `android/.../kotlin/` 사진첩 읽기.
 - DB는 Dart만 쓴다. Kotlin은 읽은 결과만 돌려준다.
 - 분석은 `AnalysisStage`를 구현해 `organizer.dart`의 목록에 넣는다. 단계 번호는 바꾸지 않고, 방법이 바뀌면 `version`을 올린다.
 - 앨범은 저장된 목록이 아니라 조건(`AlbumFilter`)이다.
-- 사용자가 고친 값(태그, 자리 이름)은 다시 분석해도 지우지 않는다.
-- 태그는 화면 코드가 아니라 `assets/tags.json`에 있고 `tools/ai/`로 만든다. 직접 고치지 않는다.
+- 사용자가 고친 값(자리 이름)은 다시 분석해도 지우지 않는다.
 - 화면 색·간격·글꼴은 `packages/album_design`의 토큰만 쓴다.
 - iOS는 사진 접근이 구현되지 않았다.
 
@@ -46,7 +43,7 @@ SHOTS=<폴더> flutter test test/album_screens_test.dart # 화면을 그림으�
 - `docs/DESIGN_SYSTEM.md`, `docs/UX_SPEC.md`: 디자인과 화면 설계. 토큰의 기준은 `packages/album_design`
 - `docs/ARCHITECTURE.md`, `docs/DATABASE_SCHEMA.md`: 제품 코드의 구조와 DB 설계
 - `packages/album_geo/README.md`: 위치 자료의 출처와 조건
-- `docs/AI_MODEL_SPEC.md`, `tools/ai/README.md`: 이미지 모델, 태그 기준, 정확도와 한계
+- `docs/AI_MODEL_SPEC.md`: 뺀 이미지 모델의 기록. 다시 넣을 때만 본다
 - `docs/TEST_REPORT.md`: 제품 코드의 시험 결과와 남은 시험
 - `docs/DECISIONS.md`: 결정 기록. "제안"은 아직 확정이 아니다.
 - `docs/research/part0/`: 근거 노트

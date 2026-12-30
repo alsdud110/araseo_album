@@ -37,6 +37,17 @@ void main() {
   });
   tearDown(() => db.close());
 
+  test('스크린샷은 폴더와 파일 이름으로만 모은다', () async {
+    lib.put(1, path: 'DCIM/Screenshots/');
+    lib.put(2, path: 'Pictures/Screenshots/KakaoTalk/');
+    lib.put(3, name: 'Screenshot_20261003.jpg');
+    lib.put(4, name: '스크린샷 1.png');
+    lib.put(5);
+    lib.put(6, path: 'DCIM/MyScreenshotsOld/');
+    await run();
+    expect((await db.sections(const AlbumFilter(screenshots: true))).expand((s) => s.ids).toSet(), {1, 2, 3, 4});
+  });
+
   group('날짜', () {
     test('찍은 곳의 시차로 날짜를 정한다', () async {
       // 가짜 사진첩은 +09:00을 준다. UTC 10월 3일 20시는 한국의 4일이다.

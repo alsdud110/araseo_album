@@ -101,17 +101,6 @@ class PhotoReader(private val ctx: Context) {
         runCatching { SimpleDateFormat("yyyy:MM:dd HH:mm:ss", Locale.US).apply { isLenient = false; if (offset != null) timeZone = TimeZone.getTimeZone("UTC") }.parse(t)?.time?.minus((offset ?: 0) * 60_000L) }.getOrNull()
     }
 
-    /** OS가 만들어 둔 작은 사진을 모델에 넣는다. 원본은 작은 사진을 만들 수 없을 때 OS가 연다. */
-    fun embed(encoder: ImageEncoder, volume: String, ids: List<String>): List<Map<String, Any?>> {
-        encoder.ready()
-        return ids.map { id ->
-            try {
-                val b = ctx.contentResolver.loadThumbnail(uri(volume, id), Size(512, 512), null)
-                try { mapOf("vector" to encoder.encode(b)) } finally { b.recycle() }
-            } catch (e: ModelException) { throw e } catch (e: Exception) { mapOf("error" to e.javaClass.simpleName) } catch (_: OutOfMemoryError) { mapOf("error" to "OutOfMemory") }
-        }
-    }
-
     fun thumbnail(volume: String, id: String, size: Int): ByteArray {
         val b = ctx.contentResolver.loadThumbnail(uri(volume, id), Size(size, size), null)
         return try { ByteArrayOutputStream().also { b.compress(Bitmap.CompressFormat.JPEG, 85, it) }.toByteArray() } finally { b.recycle() }

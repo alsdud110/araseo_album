@@ -4,7 +4,6 @@ import 'dart:typed_data';
 
 import 'package:album_geo/album_geo.dart';
 import 'package:araseo_album/services/geolocation/geo_worker.dart';
-import 'package:araseo_album/services/image_ai/tag_set.dart';
 import 'package:araseo_album/services/photo_library/photo_library.dart';
 
 /// Mock 사진첩. MediaStore의 규칙(증분 조회, 저장소 버전, 일부 접근)을 흉내 낸다.
@@ -22,7 +21,7 @@ class FakeLibrary implements PhotoLibrary {
   int? failPageAt;
   int _pages = 0;
 
-  void put(int id, {int? taken, int size = 100, int modified = 1, String? name, double? lat = 37.5, double? lon = 127.0, int? fileTaken, String? error}) => photos[id] = FakePhoto(PhotoEntry(id: '$id', name: name ?? 'p$id.jpg', path: 'DCIM/', mime: 'image/jpeg', size: size, width: 10, height: 10, takenAt: taken, modifiedAt: modified), ++generation, lat, lon, fileTaken, error);
+  void put(int id, {int? taken, int size = 100, int modified = 1, String? name, String path = 'DCIM/', double? lat = 37.5, double? lon = 127.0, int? fileTaken, String? error}) => photos[id] = FakePhoto(PhotoEntry(id: '$id', name: name ?? 'p$id.jpg', path: path, mime: 'image/jpeg', size: size, width: 10, height: 10, takenAt: taken, modifiedAt: modified), ++generation, lat, lon, fileTaken, error);
 
   void renumber(int by) {
     final old = Map.of(photos);
@@ -77,17 +76,6 @@ class FakeLibrary implements PhotoLibrary {
     ];
   }
 
-  /// 사진 번호 → 벡터. 없으면 아무 태그와도 맞지 않는 벡터를 준다. null을 넣으면 읽기 실패다.
-  final vectors = <int, Uint8List?>{};
-  bool model = true;
-  int embedCalls = 0;
-  @override
-  Future<List<PhotoVector>> embed(String volume, List<String> ids) async {
-    embedCalls++;
-    if (!model) throw const ModelUnavailable();
-    return [for (final id in ids) vectors.containsKey(int.parse(id)) && vectors[int.parse(id)] == null ? const PhotoVector(null, error: 'broken') : PhotoVector(vectors[int.parse(id)] ?? Uint8List(768))];
-  }
-
   @override
   Future<Uint8List> thumbnail(String volume, String id, int size) async => image ?? (throw StateError('그림 없음'));
   Uint8List? image;
@@ -104,15 +92,6 @@ class FakePhoto {
   final double? lat, lon;
   final int? fileTaken;
   final String? error;
-}
-
-/// 앱에 넣는 실제 태그 파일
-final appTags = TagSet.parse(File('assets/tags.json').readAsStringSync());
-
-/// 그 태그 쪽을 똑바로 가리키는 벡터
-Uint8List vectorOf(String tag) {
-  final v = appTags.byKey[tag]!.vector, top = v.fold(0.0, (m, x) => max(m, x.abs()));
-  return Int8List.fromList([for (final x in v) (x / top * 127).round()]).buffer.asUint8List();
 }
 
 /// 실제 경계 자료로 판정하되 isolate 없이 바로 답한다.

@@ -44,8 +44,6 @@ void main() {
       expect(meta.first.locationRead, isTrue);
       expect((await lib.thumbnail(v.name, all.first, 256)).take(2), [0xFF, 0xD8]);
       await expectLater(lib.thumbnail(v.name, '999999999', 256), throwsA(isA<PlatformException>()));
-      final vectors = await lib.embed(v.name, [all.first, '999999999', all.first]);
-      expect([vectors[0].vector?.length, vectors[1].error != null, vectors[2].vector], [768, true, vectors[0].vector], reason: '같은 사진은 같은 벡터여야 한다');
       expect(await lib.dataDirectory(), endsWith('no_backup'));
       expect(await lib.overheated(), isFalse);
 

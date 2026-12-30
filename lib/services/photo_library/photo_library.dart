@@ -47,18 +47,6 @@ class PhotoMeta {
   final String? error;
 }
 
-/// 사진 내용 벡터 하나. [error]가 있으면 [vector]는 없다.
-class PhotoVector {
-  const PhotoVector(this.vector, {this.error});
-  final Uint8List? vector;
-  final String? error;
-}
-
-/// 이 기기에서 이미지 모델을 켤 수 없다. 사진의 잘못이 아니므로 사진을 실패로 적지 않는다.
-class ModelUnavailable implements Exception {
-  const ModelUnavailable();
-}
-
 /// 플랫폼 차이를 가리는 창구. 구현은 상태를 갖지 않는다. DB는 Dart 쪽에만 있다.
 abstract interface class PhotoLibrary {
   Future<PhotoAccess> access();
@@ -76,9 +64,6 @@ abstract interface class PhotoLibrary {
 
   /// [ids]와 같은 순서로 돌려준다. 사진 하나의 실패가 전체를 실패시키지 않는다.
   Future<List<PhotoMeta>> readMeta(String volume, List<String> ids);
-
-  /// 작은 사진을 기기 안의 이미지 모델에 넣는다. [ids]와 같은 순서다. 모델을 못 켜면 [ModelUnavailable].
-  Future<List<PhotoVector>> embed(String volume, List<String> ids);
   Future<Uint8List> thumbnail(String volume, String id, int size);
 
   /// 기기가 뜨거워 쉬어야 하는가.

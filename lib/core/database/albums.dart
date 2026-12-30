@@ -10,17 +10,16 @@ import 'database.dart';
 /// 날짜는 20261003 모양이고 양 끝을 포함한다.
 @immutable
 class AlbumFilter {
-  const AlbumFilter({this.from, this.to, this.noDate = false, this.country, this.region, this.district, this.noPlace = false, this.cells, this.tag, this.noTag = false});
+  const AlbumFilter({this.from, this.to, this.noDate = false, this.country, this.region, this.district, this.noPlace = false, this.cells, this.screenshots = false});
   final int? from, to;
   final bool noDate, noPlace;
-
-  /// 내용 태그 하나. [noTag]는 살펴봤지만 아무 태그도 붙지 않은 사진이다.
-  final String? tag;
-  final bool noTag;
   final String? country, region, district;
 
   /// 자주 간 곳 하나를 이루는 격자 칸. "y:x"를 쉼표로 이은 값.
   final String? cells;
+
+  /// 화면 캡처만. 사진 내용이 아니라 OS가 붙인 폴더와 파일 이름으로 알아본다.
+  final bool screenshots;
 
   (String, List<Variable>) get where {
     final sql = StringBuffer('a.visibility=0'), v = <Variable>[];
@@ -40,8 +39,7 @@ class AlbumFilter {
       sql.write(')');
     }
     if (cells != null) add("$cellY||':'||$cellX IN (SELECT value FROM json_each(?))", jsonEncode(cells!.split(',')));
-    if (tag != null) add('a.id IN (SELECT asset_id FROM photo_tags WHERE tag=? AND source<>3)', tag);
-    if (noTag) add('a.id NOT IN (SELECT asset_id FROM photo_tags WHERE source<>3) AND a.id IN (SELECT asset_id FROM stages WHERE stage=4 AND state=1) AND a.id IN (SELECT asset_id FROM embeddings)');
+    if (screenshots) add("('/'||a.path LIKE '%/screenshots/%' OR '/'||a.path LIKE '%/screenshot/%' OR '/'||a.path LIKE '%/스크린샷/%' OR a.name LIKE 'screenshot%' OR a.name LIKE '스크린샷%')");
     return ('$sql', v);
   }
 
@@ -49,9 +47,9 @@ class AlbumFilter {
   static const cellY = 'CAST((a.latitude+90)*500 AS INTEGER)', cellX = 'CAST((a.longitude+180)*500 AS INTEGER)';
 
   @override
-  bool operator ==(Object other) => other is AlbumFilter && other.from == from && other.to == to && other.noDate == noDate && other.noPlace == noPlace && other.country == country && other.region == region && other.district == district && other.cells == cells && other.tag == tag && other.noTag == noTag;
+  bool operator ==(Object other) => other is AlbumFilter && other.from == from && other.to == to && other.noDate == noDate && other.noPlace == noPlace && other.country == country && other.region == region && other.district == district && other.cells == cells && other.screenshots == screenshots;
   @override
-  int get hashCode => Object.hash(from, to, noDate, noPlace, country, region, district, cells, tag, noTag);
+  int get hashCode => Object.hash(from, to, noDate, noPlace, country, region, district, cells, screenshots);
 }
 
 /// 하루치 사진 번호. 최근 것이 앞이다. [day]가 null이면 날짜를 모르는 사진.
@@ -132,7 +130,7 @@ extension AlbumQueries on AlbumDatabase {
     };
     out = StreamController<T>(
       onListen: () {
-        sub = tableUpdates(TableUpdateQuery.onAllTables([assets, stages, places, spotNames, photoTags])).listen((_) => later());
+        sub = tableUpdates(TableUpdateQuery.onAllTables([assets, stages, places, spotNames])).listen((_) => later());
         unawaited(run());
       },
       onCancel: () async {
@@ -174,22 +172,6 @@ extension AlbumQueries on AlbumDatabase {
     ).get();
     return [for (final r in rows) AlbumGroup(r.read<String>('k'), r.read('n'), r.read('cover'), name: r.read('name'))];
   }
-
-  /// 태그별 묶음. key는 태그 이름표다. 사진이 많은 것이 앞이다.
-  Future<List<AlbumGroup>> tagGroups() async {
-    final rows = await customSelect(
-      '''SELECT t.tag k, COUNT(*) n, a.id cover, MAX(COALESCE(a.taken_at,0)) m FROM photo_tags t JOIN assets a ON a.id=t.asset_id
-         WHERE t.source<>3 AND a.visibility=0 GROUP BY t.tag ORDER BY n DESC, k''',
-    ).get();
-    return [for (final r in rows) AlbumGroup(r.read<String>('k'), r.read('n'), r.read('cover'))];
-  }
-
-  Future<List<PhotoTag>> tagsOf(int id) => (select(photoTags)..where((t) => t.assetId.equals(id) & t.source.equalsValue(TagSource.removed).not())).get();
-
-  /// 사용자가 태그를 붙이거나 뗀다. 분석을 다시 해도 이 선택이 남는다.
-  Future<void> setTag(int id, String tag, bool on) => into(photoTags).insertOnConflictUpdate(PhotoTagsCompanion.insert(assetId: id, tag: tag, score: on ? 1 : 0, source: on ? TagSource.added : TagSource.removed));
-
-  Future<Map<int, Uint8List>> vectorsOf(List<int> ids) async => {for (final e in await (select(embeddings)..where((e) => e.assetId.isIn(ids))).get()) e.assetId: e.vector};
 
   Future<List<SpotCell>> spotCells(AlbumFilter f) async {
     final (where, v) = f.where;

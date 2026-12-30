@@ -43,7 +43,7 @@ void main() {
     t.platformDispatcher.textScaleFactorTestValue = scale;
     addTearDown(t.view.reset);
     addTearDown(t.platformDispatcher.clearAllTestValues);
-    await t.pumpWidget(ProviderScope(overrides: [databaseProvider.overrideWithValue(db), photoLibraryProvider.overrideWithValue(lib), placeResolverProvider.overrideWithValue(DirectResolver()), tagSetProvider.overrideWithValue(appTags)], child: const AlbumApp()));
+    await t.pumpWidget(ProviderScope(overrides: [databaseProvider.overrideWithValue(db), photoLibraryProvider.overrideWithValue(lib), placeResolverProvider.overrideWithValue(DirectResolver())], child: const AlbumApp()));
     await settle(t);
   }
 

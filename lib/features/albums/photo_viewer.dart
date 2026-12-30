@@ -13,7 +13,7 @@ import 'labels.dart';
 
 final _placeProvider = FutureProvider.autoDispose.family<PlaceRow?, int>((ref, id) => ref.watch(databaseProvider).placeOf(id));
 
-/// 한 장씩 크게 본다. 태그만 고칠 수 있고, 사진을 고치거나 지우는 기능은 없다.
+/// 한 장씩 크게 본다. 고치거나 지우는 기능은 없다.
 class PhotoViewer extends StatefulWidget {
   const PhotoViewer({super.key, required this.ids, required this.initial});
   final List<int> ids;
@@ -46,8 +46,7 @@ class _PhotoViewerState extends State<PhotoViewer> {
                   Row(children: [
                     TapIcon(Icons.arrow_back, '뒤로', () => Navigator.of(context).pop()),
                     Expanded(child: Text('${comma(_index + 1)} / ${comma(widget.ids.length)}', textAlign: TextAlign.end, style: Type.body.copyWith(color: context.c.inkSoft))),
-                    TapIcon(Icons.sell_outlined, '태그 고치기', () => _editTags(context, widget.ids[_index])),
-                    const SizedBox(width: Gap.sm),
+                    const SizedBox(width: Gap.page),
                   ]),
                   Expanded(
                     child: PageView.builder(
@@ -70,35 +69,6 @@ class _PhotoViewerState extends State<PhotoViewer> {
           ),
         ),
       );
-}
-
-Future<void> _editTags(BuildContext context, int id) => showPopup<void>(context, (_) => _TagEditor(id));
-
-/// 누르는 즉시 저장한다. 고친 것은 다시 분석해도 바뀌지 않는다.
-class _TagEditor extends ConsumerWidget {
-  const _TagEditor(this.id);
-  final int id;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final on = {for (final t in ref.watch(photoTagsProvider(id)).value ?? const <PhotoTag>[]) t.tag};
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-      const BrokenText(['무엇이', '찍혔나요?'], style: Type.title),
-      const SizedBox(height: Gap.lg),
-      Wrap(spacing: Gap.sm, runSpacing: Gap.sm, children: [
-            for (final t in ref.watch(tagSetProvider).tags)
-              Choice(t.label, selected: on.contains(t.key), onTap: () async {
-                try {
-                  await ref.read(databaseProvider).setTag(id, t.key, !on.contains(t.key));
-                } catch (_) {
-                  if (context.mounted) showSnack(context, '저장하지 못했어요. 다시 눌러 주세요');
-                }
-              }),
-      ]),
-      const SizedBox(height: Gap.lg),
-      AlbumButton('닫기', expand: true, onTap: () => Navigator.of(context).pop()),
-    ]);
-  }
 }
 
 class _Page extends ConsumerStatefulWidget {
@@ -147,7 +117,6 @@ class _Info extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final a = ref.watch(assetProvider(id)).value, soft = Type.small.copyWith(color: context.c.inkSoft);
-    final tags = ref.watch(photoTagsProvider(id)).value ?? const [], set = ref.watch(tagSetProvider);
     final place = a?.placeId == null ? null : ref.watch(_placeProvider(a!.placeId!)).value;
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 88, minWidth: double.infinity),
@@ -158,7 +127,6 @@ class _Info extends ConsumerWidget {
             : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 FlowText(a.day == null ? '찍은 날을 몰라요' : '${dayLabel(a.day)} ${timeLabel(a)}', style: Type.action),
                 if (place != null) FlowText(placeLabel(place), style: Type.body),
-                if (tags.isNotEmpty) FlowText([for (final t in set.tags) if (tags.any((x) => x.tag == t.key)) t.label].join(', '), style: soft),
                 // 파일 시각은 촬영일이 아니다. 섞어 쓰지 않고 따로 알려 준다.
                 if (a.day == null) FlowText('파일이 바뀐 날은 ${dayLabel(dayNumber(DateTime.fromMillisecondsSinceEpoch(a.modifiedAt * 1000)))}이에요', style: soft),
               ]),

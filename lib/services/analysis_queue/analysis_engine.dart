@@ -1,11 +1,9 @@
 import 'package:drift/drift.dart';
 
 import '../../core/database/database.dart';
-import '../photo_library/photo_library.dart';
 import 'analysis_stage.dart';
 
-/// [limited]는 모델을 켜지 못해 그 단계만 건너뛰고 나머지를 마친 것이다.
-enum StopReason { finished, paused, overheated, limited }
+enum StopReason { finished, paused, overheated }
 
 /// 줄 선 사진을 최근 것부터 묶음으로 처리한다. 묶음마다 결과와 완료 표시를 함께 저장하므로 언제 꺼져도 이어서 할 수 있다.
 class AnalysisEngine {
@@ -37,31 +35,22 @@ class AnalysisEngine {
 
   Future<StopReason> _loop() async {
     var worked = true;
-    final off = <int>{};
     while (worked) {
       worked = false;
       for (final stage in stages) {
-        if (off.contains(stage.id)) continue;
         for (var i = 0; i < stage.burst; i++) {
           if (_stop) return StopReason.paused;
           if (await overheated?.call() ?? false) return StopReason.overheated;
           final batch = await _claim(stage);
           if (batch.isEmpty) break;
           worked = true;
-          final List<Object?> results;
-          try {
-            results = await stage.process(batch.first.volume, batch);
-          } on ModelUnavailable {
-            await db.customUpdate('UPDATE stages SET attempts=attempts-1 WHERE stage=? AND asset_id IN (${batch.map((a) => a.id).join(',')})', variables: [Variable(stage.id)], updates: const {});
-            off.add(stage.id);
-            break;
-          }
+          final results = await stage.process(batch.first.volume, batch);
           if (results.length != batch.length) throw StateError('단계 ${stage.id}: 결과 수가 다릅니다');
           await _commit(stage, batch, results);
         }
       }
     }
-    return off.isEmpty ? StopReason.finished : StopReason.limited;
+    return StopReason.finished;
   }
 
   /// 다음 묶음을 고르고 시도 횟수를 먼저 올린다.
