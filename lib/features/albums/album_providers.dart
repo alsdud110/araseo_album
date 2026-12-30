@@ -75,4 +75,9 @@ class AssetLoader {
 }
 
 final _loaderProvider = Provider((ref) => AssetLoader(ref.watch(databaseProvider)));
-final assetProvider = FutureProvider.autoDispose.family<Asset?, int>((ref, id) => ref.watch(_loaderProvider).load(id));
+final assetProvider = FutureProvider.autoDispose.family<Asset?, int>((ref, id) {
+  // 스크롤로 칸이 사라졌다 돌아올 때 다시 묻지 않게 잠시 들고 있는다.
+  final keep = ref.keepAlive(), timer = Timer(const Duration(minutes: 5), keep.close);
+  ref.onDispose(timer.cancel);
+  return ref.watch(_loaderProvider).load(id);
+});

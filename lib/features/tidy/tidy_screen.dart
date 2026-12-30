@@ -42,7 +42,7 @@ class TidyScreen extends ConsumerWidget {
           ]),
         ),
         if (groups == null)
-          SliverToBoxAdapter(child: data.hasError ? const Failed() : const Padding(padding: EdgeInsets.all(Gap.page), child: Align(alignment: Alignment.centerLeft, child: Spinner())))
+          data.hasError ? const SliverToBoxAdapter(child: Failed()) : const LoadingSliver()
         else if (groups.isEmpty)
           SliverToBoxAdapter(child: busy ? const StateView(lines: ['닮은 사진을', '찾고 있어요'], note: '사진을 모두 본 뒤에 묶음이 보여요.') : const StateView(lines: ['닮은 사진이', '없어요'], note: '똑같은 사진이나 잇따라 찍은 사진이 생기면 여기에 묶여요.'))
         else

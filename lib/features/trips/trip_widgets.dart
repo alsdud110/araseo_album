@@ -78,7 +78,7 @@ class TripsScreen extends ConsumerWidget {
     final data = ref.watch(tripsProvider), all = data.value;
     final trips = [for (final t in all ?? const <TripInfo>[]) if (t.kind == TripKind.trip) t], events = [for (final t in all ?? const <TripInfo>[]) if (t.kind == TripKind.event) t];
     return Screen(title: '여행', slivers: [
-      if (all == null) SliverToBoxAdapter(child: data.hasError ? const Failed() : const Padding(padding: EdgeInsets.all(Gap.page), child: Align(alignment: Alignment.centerLeft, child: Spinner()))),
+      if (all == null) data.hasError ? const SliverToBoxAdapter(child: Failed()) : const LoadingSliver(),
       if (all != null && all.isEmpty) const SliverToBoxAdapter(child: StateView(lines: ['아직', '여행이 없어요'], note: tripHelp)),
       SliverList.builder(itemCount: trips.length, itemBuilder: (_, i) => TripRow(trips[i])),
       if (events.isNotEmpty) ...[

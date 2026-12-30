@@ -32,7 +32,7 @@ class TripScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final list = ref.watch(tripsProvider), trip = list.value?.where((t) => t.id == id).firstOrNull, data = ref.watch(tripDaysProvider(id)), days = data.value;
     if (list.hasError || data.hasError) return const Screen(title: '여행', slivers: [SliverToBoxAdapter(child: Failed())]);
-    if (list.value == null || days == null) return const Screen(title: '여행', slivers: [SliverToBoxAdapter(child: Padding(padding: EdgeInsets.all(Gap.page), child: Align(alignment: Alignment.centerLeft, child: Spinner())))]);
+    if (list.value == null || days == null) return const Screen(title: '여행', slivers: [LoadingSliver()]);
     if (trip == null || days.isEmpty) return const Screen(title: '여행', slivers: [SliverToBoxAdapter(child: StateView(lines: ['이 묶음은', '이제 없어요'], note: '풀었거나, 사진이 바뀌어 다시 묶였어요.'))]);
     final event = trip.kind == TripKind.event, guessed = {for (final d in days) ...d.guessed}, soft = Type.body.copyWith(color: context.c.inkSoft);
     return Screen(

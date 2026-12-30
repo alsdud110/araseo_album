@@ -1,6 +1,7 @@
 import 'dart:isolate';
 
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import '../../core/database/albums.dart';
 import '../../core/database/database.dart';
@@ -38,12 +39,16 @@ class SimilarFinder {
 
   static Future<List<SimilarGroup>> _compute(List<PrintInfo> photos) => photos.length < 500 ? Future.value(Grouping(photos).run()) : Isolate.run(() => Grouping(photos).run());
 
+  /// 파일을 읽어 확인할 다음 사진들. 지문이 같은 사진은 prints_hash 색인으로 찾는다(CROSS JOIN이 순서를 고정한다). 아니면 사진마다 전체를 훑어 O(N²)가 된다.
+  @visibleForTesting
+  static const digestTodo = '''SELECT a.id, a.volume, a.platform_id pid $_ready AND p.digest IS NULL
+        AND CASE WHEN a.size>0 THEN EXISTS (SELECT 1 FROM assets b WHERE b.size=a.size AND b.width=a.width AND b.height=a.height AND b.id<>a.id AND b.visibility=0)
+          ELSE EXISTS (SELECT 1 FROM prints q CROSS JOIN assets b ON b.id=q.asset_id WHERE q.hash=p.hash AND b.width=a.width AND b.height=a.height AND b.id<>a.id AND b.visibility=0) END ORDER BY a.volume, a.id LIMIT 20''';
+
   /// 크기와 가로세로가 같은 사진만 파일 전체를 읽어 확인한다. 크기를 모르면(iOS) 지문이 똑같은 사진만 읽는다. 읽지 못하면 빈 값을 적어 되풀이하지 않는다.
   Future<bool> _digests(bool Function()? stop) async {
     while (true) {
-      final rows = await db.customSelect('''SELECT a.id, a.volume, a.platform_id pid $_ready AND p.digest IS NULL
-        AND CASE WHEN a.size>0 THEN EXISTS (SELECT 1 FROM assets b WHERE b.size=a.size AND b.width=a.width AND b.height=a.height AND b.id<>a.id AND b.visibility=0)
-          ELSE EXISTS (SELECT 1 FROM prints q JOIN assets b ON b.id=q.asset_id WHERE q.hash=p.hash AND b.width=a.width AND b.height=a.height AND b.id<>a.id AND b.visibility=0) END ORDER BY a.volume, a.id LIMIT 20''').get();
+      final rows = await db.customSelect(digestTodo).get();
       if (rows.isEmpty) return true;
       if ((stop?.call() ?? false) || await library.overheated()) return false;
       final volume = rows.first.read<String>('volume'), batch = [for (final r in rows) if (r.read<String>('volume') == volume) r];

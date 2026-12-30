@@ -24,7 +24,7 @@ class PhotoListScreen extends ConsumerWidget {
     final data = ref.watch(sectionsProvider(filter)), sections = data.value;
     return Screen(title: title, actions: actions, slivers: [
       if (sections == null)
-        SliverToBoxAdapter(child: data.hasError ? const Failed() : const Padding(padding: EdgeInsets.all(Gap.page), child: Align(alignment: Alignment.centerLeft, child: Spinner())))
+        data.hasError ? const SliverToBoxAdapter(child: Failed()) : const LoadingSliver()
       else if (sections.isEmpty)
         const SliverToBoxAdapter(child: StateView(lines: ['여기에는', '사진이 없어요'], note: '지웠거나, 지금 볼 수 없게 된 사진일 수 있어요.'))
       else ...[

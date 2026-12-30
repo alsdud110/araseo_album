@@ -44,3 +44,10 @@ class Failed extends StatelessWidget {
   @override
   Widget build(BuildContext context) => const StateView(lines: ['기록을', '읽지 못했어요'], note: '앱을 닫았다가 다시 열어 주세요. 원본 사진은 그대로예요.');
 }
+
+/// 목록을 불러오는 동안 남은 화면 가운데에 도는 표시
+class LoadingSliver extends StatelessWidget {
+  const LoadingSliver({super.key});
+  @override
+  Widget build(BuildContext context) => const SliverFillRemaining(hasScrollBody: false, child: Center(child: Spinner()));
+}

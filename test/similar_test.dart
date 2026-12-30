@@ -164,6 +164,11 @@ void main() {
       expect(lib.digested.toSet(), {'1', '2'});
       expect((await db.similarSets()).single.kind, SimilarKind.same);
     });
+    test('파일을 확인할 사진을 고를 때 사진마다 전체를 훑지 않는다', () async {
+      final plan = [for (final r in await db.customSelect('EXPLAIN QUERY PLAN ${SimilarFinder.digestTodo}').get()) r.read<String>('detail')];
+      expect(plan, contains(startsWith('SEARCH q USING COVERING INDEX prints_hash')));
+      expect(plan.where((d) => d.startsWith('SCAN') || d.contains('(visibility=?)')), isEmpty, reason: '$plan');
+    });
     test('묶음을 풀면 다시 분석해도 묶이지 않고, 새 사진은 새로 묶인다', () async {
       lib.lumas[2] = pattern(1);
       await analyze();
