@@ -1,0 +1,7 @@
+name: poc_core
+description: PART 0.5 PoC. 제품 코드가 아니다.
+publish_to: none
+environment:
+  sdk: ^3.12.0
+dev_dependencies:
+  test: ^1.25.0
