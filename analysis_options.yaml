@@ -1,0 +1,16 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - poc/**
+    - packages/**
+    - "**/*.g.dart"
+    - test/generated/**
+    - build/**
+    - android/**
+    - ios/**
+
+linter:
+  rules:
+    avoid_print: true
+    unawaited_futures: true

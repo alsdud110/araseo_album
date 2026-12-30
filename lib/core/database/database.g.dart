@@ -1,0 +1,3134 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'database.dart';
+
+// ignore_for_file: type=lint
+class $AssetsTable extends Assets with TableInfo<$AssetsTable, Asset> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AssetsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _volumeMeta = const VerificationMeta('volume');
+  @override
+  late final GeneratedColumn<String> volume = GeneratedColumn<String>(
+    'volume',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _platformIdMeta = const VerificationMeta(
+    'platformId',
+  );
+  @override
+  late final GeneratedColumn<String> platformId = GeneratedColumn<String>(
+    'platform_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pathMeta = const VerificationMeta('path');
+  @override
+  late final GeneratedColumn<String> path = GeneratedColumn<String>(
+    'path',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _mimeMeta = const VerificationMeta('mime');
+  @override
+  late final GeneratedColumn<String> mime = GeneratedColumn<String>(
+    'mime',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sizeMeta = const VerificationMeta('size');
+  @override
+  late final GeneratedColumn<int> size = GeneratedColumn<int>(
+    'size',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _widthMeta = const VerificationMeta('width');
+  @override
+  late final GeneratedColumn<int> width = GeneratedColumn<int>(
+    'width',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _heightMeta = const VerificationMeta('height');
+  @override
+  late final GeneratedColumn<int> height = GeneratedColumn<int>(
+    'height',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _takenAtMeta = const VerificationMeta(
+    'takenAt',
+  );
+  @override
+  late final GeneratedColumn<int> takenAt = GeneratedColumn<int>(
+    'taken_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _takenFromFileMeta = const VerificationMeta(
+    'takenFromFile',
+  );
+  @override
+  late final GeneratedColumn<bool> takenFromFile = GeneratedColumn<bool>(
+    'taken_from_file',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("taken_from_file" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _offsetMinutesMeta = const VerificationMeta(
+    'offsetMinutes',
+  );
+  @override
+  late final GeneratedColumn<int> offsetMinutes = GeneratedColumn<int>(
+    'offset_minutes',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _modifiedAtMeta = const VerificationMeta(
+    'modifiedAt',
+  );
+  @override
+  late final GeneratedColumn<int> modifiedAt = GeneratedColumn<int>(
+    'modified_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _latitudeMeta = const VerificationMeta(
+    'latitude',
+  );
+  @override
+  late final GeneratedColumn<double> latitude = GeneratedColumn<double>(
+    'latitude',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _longitudeMeta = const VerificationMeta(
+    'longitude',
+  );
+  @override
+  late final GeneratedColumn<double> longitude = GeneratedColumn<double>(
+    'longitude',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _locationReadMeta = const VerificationMeta(
+    'locationRead',
+  );
+  @override
+  late final GeneratedColumn<bool> locationRead = GeneratedColumn<bool>(
+    'location_read',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("location_read" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<Visibility, int> visibility =
+      GeneratedColumn<int>(
+        'visibility',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(0),
+      ).withConverter<Visibility>($AssetsTable.$convertervisibility);
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    volume,
+    platformId,
+    name,
+    path,
+    mime,
+    size,
+    width,
+    height,
+    takenAt,
+    takenFromFile,
+    offsetMinutes,
+    modifiedAt,
+    latitude,
+    longitude,
+    locationRead,
+    visibility,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'assets';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Asset> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('volume')) {
+      context.handle(
+        _volumeMeta,
+        volume.isAcceptableOrUnknown(data['volume']!, _volumeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_volumeMeta);
+    }
+    if (data.containsKey('platform_id')) {
+      context.handle(
+        _platformIdMeta,
+        platformId.isAcceptableOrUnknown(data['platform_id']!, _platformIdMeta),
+      );
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('path')) {
+      context.handle(
+        _pathMeta,
+        path.isAcceptableOrUnknown(data['path']!, _pathMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_pathMeta);
+    }
+    if (data.containsKey('mime')) {
+      context.handle(
+        _mimeMeta,
+        mime.isAcceptableOrUnknown(data['mime']!, _mimeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_mimeMeta);
+    }
+    if (data.containsKey('size')) {
+      context.handle(
+        _sizeMeta,
+        size.isAcceptableOrUnknown(data['size']!, _sizeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sizeMeta);
+    }
+    if (data.containsKey('width')) {
+      context.handle(
+        _widthMeta,
+        width.isAcceptableOrUnknown(data['width']!, _widthMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_widthMeta);
+    }
+    if (data.containsKey('height')) {
+      context.handle(
+        _heightMeta,
+        height.isAcceptableOrUnknown(data['height']!, _heightMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_heightMeta);
+    }
+    if (data.containsKey('taken_at')) {
+      context.handle(
+        _takenAtMeta,
+        takenAt.isAcceptableOrUnknown(data['taken_at']!, _takenAtMeta),
+      );
+    }
+    if (data.containsKey('taken_from_file')) {
+      context.handle(
+        _takenFromFileMeta,
+        takenFromFile.isAcceptableOrUnknown(
+          data['taken_from_file']!,
+          _takenFromFileMeta,
+        ),
+      );
+    }
+    if (data.containsKey('offset_minutes')) {
+      context.handle(
+        _offsetMinutesMeta,
+        offsetMinutes.isAcceptableOrUnknown(
+          data['offset_minutes']!,
+          _offsetMinutesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('modified_at')) {
+      context.handle(
+        _modifiedAtMeta,
+        modifiedAt.isAcceptableOrUnknown(data['modified_at']!, _modifiedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_modifiedAtMeta);
+    }
+    if (data.containsKey('latitude')) {
+      context.handle(
+        _latitudeMeta,
+        latitude.isAcceptableOrUnknown(data['latitude']!, _latitudeMeta),
+      );
+    }
+    if (data.containsKey('longitude')) {
+      context.handle(
+        _longitudeMeta,
+        longitude.isAcceptableOrUnknown(data['longitude']!, _longitudeMeta),
+      );
+    }
+    if (data.containsKey('location_read')) {
+      context.handle(
+        _locationReadMeta,
+        locationRead.isAcceptableOrUnknown(
+          data['location_read']!,
+          _locationReadMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {volume, platformId},
+  ];
+  @override
+  Asset map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Asset(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      volume: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}volume'],
+      )!,
+      platformId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}platform_id'],
+      ),
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      path: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}path'],
+      )!,
+      mime: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}mime'],
+      )!,
+      size: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}size'],
+      )!,
+      width: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}width'],
+      )!,
+      height: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}height'],
+      )!,
+      takenAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}taken_at'],
+      ),
+      takenFromFile: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}taken_from_file'],
+      )!,
+      offsetMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}offset_minutes'],
+      ),
+      modifiedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}modified_at'],
+      )!,
+      latitude: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}latitude'],
+      ),
+      longitude: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}longitude'],
+      ),
+      locationRead: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}location_read'],
+      )!,
+      visibility: $AssetsTable.$convertervisibility.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}visibility'],
+        )!,
+      ),
+    );
+  }
+
+  @override
+  $AssetsTable createAlias(String alias) {
+    return $AssetsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<Visibility, int, int> $convertervisibility =
+      const EnumIndexConverter<Visibility>(Visibility.values);
+}
+
+class Asset extends DataClass implements Insertable<Asset> {
+  final int id;
+  final String volume;
+
+  /// OS가 붙인 ID. null이면 연결이 끊겨 다시 찾는 중이다.
+  final String? platformId;
+  final String name;
+  final String path;
+  final String mime;
+  final int size;
+  final int width;
+  final int height;
+
+  /// UTC 밀리초. OS 값이 없으면 사진 파일에서 읽은 값, 둘 다 없으면 null.
+  final int? takenAt;
+  final bool takenFromFile;
+  final int? offsetMinutes;
+  final int modifiedAt;
+  final double? latitude;
+  final double? longitude;
+
+  /// 위치 권한이 있는 상태에서 읽었는가. 아니면 권한을 받은 뒤 다시 읽는다.
+  final bool locationRead;
+  final Visibility visibility;
+  const Asset({
+    required this.id,
+    required this.volume,
+    this.platformId,
+    required this.name,
+    required this.path,
+    required this.mime,
+    required this.size,
+    required this.width,
+    required this.height,
+    this.takenAt,
+    required this.takenFromFile,
+    this.offsetMinutes,
+    required this.modifiedAt,
+    this.latitude,
+    this.longitude,
+    required this.locationRead,
+    required this.visibility,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['volume'] = Variable<String>(volume);
+    if (!nullToAbsent || platformId != null) {
+      map['platform_id'] = Variable<String>(platformId);
+    }
+    map['name'] = Variable<String>(name);
+    map['path'] = Variable<String>(path);
+    map['mime'] = Variable<String>(mime);
+    map['size'] = Variable<int>(size);
+    map['width'] = Variable<int>(width);
+    map['height'] = Variable<int>(height);
+    if (!nullToAbsent || takenAt != null) {
+      map['taken_at'] = Variable<int>(takenAt);
+    }
+    map['taken_from_file'] = Variable<bool>(takenFromFile);
+    if (!nullToAbsent || offsetMinutes != null) {
+      map['offset_minutes'] = Variable<int>(offsetMinutes);
+    }
+    map['modified_at'] = Variable<int>(modifiedAt);
+    if (!nullToAbsent || latitude != null) {
+      map['latitude'] = Variable<double>(latitude);
+    }
+    if (!nullToAbsent || longitude != null) {
+      map['longitude'] = Variable<double>(longitude);
+    }
+    map['location_read'] = Variable<bool>(locationRead);
+    {
+      map['visibility'] = Variable<int>(
+        $AssetsTable.$convertervisibility.toSql(visibility),
+      );
+    }
+    return map;
+  }
+
+  AssetsCompanion toCompanion(bool nullToAbsent) {
+    return AssetsCompanion(
+      id: Value(id),
+      volume: Value(volume),
+      platformId: platformId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(platformId),
+      name: Value(name),
+      path: Value(path),
+      mime: Value(mime),
+      size: Value(size),
+      width: Value(width),
+      height: Value(height),
+      takenAt: takenAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(takenAt),
+      takenFromFile: Value(takenFromFile),
+      offsetMinutes: offsetMinutes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(offsetMinutes),
+      modifiedAt: Value(modifiedAt),
+      latitude: latitude == null && nullToAbsent
+          ? const Value.absent()
+          : Value(latitude),
+      longitude: longitude == null && nullToAbsent
+          ? const Value.absent()
+          : Value(longitude),
+      locationRead: Value(locationRead),
+      visibility: Value(visibility),
+    );
+  }
+
+  factory Asset.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Asset(
+      id: serializer.fromJson<int>(json['id']),
+      volume: serializer.fromJson<String>(json['volume']),
+      platformId: serializer.fromJson<String?>(json['platformId']),
+      name: serializer.fromJson<String>(json['name']),
+      path: serializer.fromJson<String>(json['path']),
+      mime: serializer.fromJson<String>(json['mime']),
+      size: serializer.fromJson<int>(json['size']),
+      width: serializer.fromJson<int>(json['width']),
+      height: serializer.fromJson<int>(json['height']),
+      takenAt: serializer.fromJson<int?>(json['takenAt']),
+      takenFromFile: serializer.fromJson<bool>(json['takenFromFile']),
+      offsetMinutes: serializer.fromJson<int?>(json['offsetMinutes']),
+      modifiedAt: serializer.fromJson<int>(json['modifiedAt']),
+      latitude: serializer.fromJson<double?>(json['latitude']),
+      longitude: serializer.fromJson<double?>(json['longitude']),
+      locationRead: serializer.fromJson<bool>(json['locationRead']),
+      visibility: $AssetsTable.$convertervisibility.fromJson(
+        serializer.fromJson<int>(json['visibility']),
+      ),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'volume': serializer.toJson<String>(volume),
+      'platformId': serializer.toJson<String?>(platformId),
+      'name': serializer.toJson<String>(name),
+      'path': serializer.toJson<String>(path),
+      'mime': serializer.toJson<String>(mime),
+      'size': serializer.toJson<int>(size),
+      'width': serializer.toJson<int>(width),
+      'height': serializer.toJson<int>(height),
+      'takenAt': serializer.toJson<int?>(takenAt),
+      'takenFromFile': serializer.toJson<bool>(takenFromFile),
+      'offsetMinutes': serializer.toJson<int?>(offsetMinutes),
+      'modifiedAt': serializer.toJson<int>(modifiedAt),
+      'latitude': serializer.toJson<double?>(latitude),
+      'longitude': serializer.toJson<double?>(longitude),
+      'locationRead': serializer.toJson<bool>(locationRead),
+      'visibility': serializer.toJson<int>(
+        $AssetsTable.$convertervisibility.toJson(visibility),
+      ),
+    };
+  }
+
+  Asset copyWith({
+    int? id,
+    String? volume,
+    Value<String?> platformId = const Value.absent(),
+    String? name,
+    String? path,
+    String? mime,
+    int? size,
+    int? width,
+    int? height,
+    Value<int?> takenAt = const Value.absent(),
+    bool? takenFromFile,
+    Value<int?> offsetMinutes = const Value.absent(),
+    int? modifiedAt,
+    Value<double?> latitude = const Value.absent(),
+    Value<double?> longitude = const Value.absent(),
+    bool? locationRead,
+    Visibility? visibility,
+  }) => Asset(
+    id: id ?? this.id,
+    volume: volume ?? this.volume,
+    platformId: platformId.present ? platformId.value : this.platformId,
+    name: name ?? this.name,
+    path: path ?? this.path,
+    mime: mime ?? this.mime,
+    size: size ?? this.size,
+    width: width ?? this.width,
+    height: height ?? this.height,
+    takenAt: takenAt.present ? takenAt.value : this.takenAt,
+    takenFromFile: takenFromFile ?? this.takenFromFile,
+    offsetMinutes: offsetMinutes.present
+        ? offsetMinutes.value
+        : this.offsetMinutes,
+    modifiedAt: modifiedAt ?? this.modifiedAt,
+    latitude: latitude.present ? latitude.value : this.latitude,
+    longitude: longitude.present ? longitude.value : this.longitude,
+    locationRead: locationRead ?? this.locationRead,
+    visibility: visibility ?? this.visibility,
+  );
+  Asset copyWithCompanion(AssetsCompanion data) {
+    return Asset(
+      id: data.id.present ? data.id.value : this.id,
+      volume: data.volume.present ? data.volume.value : this.volume,
+      platformId: data.platformId.present
+          ? data.platformId.value
+          : this.platformId,
+      name: data.name.present ? data.name.value : this.name,
+      path: data.path.present ? data.path.value : this.path,
+      mime: data.mime.present ? data.mime.value : this.mime,
+      size: data.size.present ? data.size.value : this.size,
+      width: data.width.present ? data.width.value : this.width,
+      height: data.height.present ? data.height.value : this.height,
+      takenAt: data.takenAt.present ? data.takenAt.value : this.takenAt,
+      takenFromFile: data.takenFromFile.present
+          ? data.takenFromFile.value
+          : this.takenFromFile,
+      offsetMinutes: data.offsetMinutes.present
+          ? data.offsetMinutes.value
+          : this.offsetMinutes,
+      modifiedAt: data.modifiedAt.present
+          ? data.modifiedAt.value
+          : this.modifiedAt,
+      latitude: data.latitude.present ? data.latitude.value : this.latitude,
+      longitude: data.longitude.present ? data.longitude.value : this.longitude,
+      locationRead: data.locationRead.present
+          ? data.locationRead.value
+          : this.locationRead,
+      visibility: data.visibility.present
+          ? data.visibility.value
+          : this.visibility,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Asset(')
+          ..write('id: $id, ')
+          ..write('volume: $volume, ')
+          ..write('platformId: $platformId, ')
+          ..write('name: $name, ')
+          ..write('path: $path, ')
+          ..write('mime: $mime, ')
+          ..write('size: $size, ')
+          ..write('width: $width, ')
+          ..write('height: $height, ')
+          ..write('takenAt: $takenAt, ')
+          ..write('takenFromFile: $takenFromFile, ')
+          ..write('offsetMinutes: $offsetMinutes, ')
+          ..write('modifiedAt: $modifiedAt, ')
+          ..write('latitude: $latitude, ')
+          ..write('longitude: $longitude, ')
+          ..write('locationRead: $locationRead, ')
+          ..write('visibility: $visibility')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    volume,
+    platformId,
+    name,
+    path,
+    mime,
+    size,
+    width,
+    height,
+    takenAt,
+    takenFromFile,
+    offsetMinutes,
+    modifiedAt,
+    latitude,
+    longitude,
+    locationRead,
+    visibility,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Asset &&
+          other.id == this.id &&
+          other.volume == this.volume &&
+          other.platformId == this.platformId &&
+          other.name == this.name &&
+          other.path == this.path &&
+          other.mime == this.mime &&
+          other.size == this.size &&
+          other.width == this.width &&
+          other.height == this.height &&
+          other.takenAt == this.takenAt &&
+          other.takenFromFile == this.takenFromFile &&
+          other.offsetMinutes == this.offsetMinutes &&
+          other.modifiedAt == this.modifiedAt &&
+          other.latitude == this.latitude &&
+          other.longitude == this.longitude &&
+          other.locationRead == this.locationRead &&
+          other.visibility == this.visibility);
+}
+
+class AssetsCompanion extends UpdateCompanion<Asset> {
+  final Value<int> id;
+  final Value<String> volume;
+  final Value<String?> platformId;
+  final Value<String> name;
+  final Value<String> path;
+  final Value<String> mime;
+  final Value<int> size;
+  final Value<int> width;
+  final Value<int> height;
+  final Value<int?> takenAt;
+  final Value<bool> takenFromFile;
+  final Value<int?> offsetMinutes;
+  final Value<int> modifiedAt;
+  final Value<double?> latitude;
+  final Value<double?> longitude;
+  final Value<bool> locationRead;
+  final Value<Visibility> visibility;
+  const AssetsCompanion({
+    this.id = const Value.absent(),
+    this.volume = const Value.absent(),
+    this.platformId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.path = const Value.absent(),
+    this.mime = const Value.absent(),
+    this.size = const Value.absent(),
+    this.width = const Value.absent(),
+    this.height = const Value.absent(),
+    this.takenAt = const Value.absent(),
+    this.takenFromFile = const Value.absent(),
+    this.offsetMinutes = const Value.absent(),
+    this.modifiedAt = const Value.absent(),
+    this.latitude = const Value.absent(),
+    this.longitude = const Value.absent(),
+    this.locationRead = const Value.absent(),
+    this.visibility = const Value.absent(),
+  });
+  AssetsCompanion.insert({
+    this.id = const Value.absent(),
+    required String volume,
+    this.platformId = const Value.absent(),
+    required String name,
+    required String path,
+    required String mime,
+    required int size,
+    required int width,
+    required int height,
+    this.takenAt = const Value.absent(),
+    this.takenFromFile = const Value.absent(),
+    this.offsetMinutes = const Value.absent(),
+    required int modifiedAt,
+    this.latitude = const Value.absent(),
+    this.longitude = const Value.absent(),
+    this.locationRead = const Value.absent(),
+    this.visibility = const Value.absent(),
+  }) : volume = Value(volume),
+       name = Value(name),
+       path = Value(path),
+       mime = Value(mime),
+       size = Value(size),
+       width = Value(width),
+       height = Value(height),
+       modifiedAt = Value(modifiedAt);
+  static Insertable<Asset> custom({
+    Expression<int>? id,
+    Expression<String>? volume,
+    Expression<String>? platformId,
+    Expression<String>? name,
+    Expression<String>? path,
+    Expression<String>? mime,
+    Expression<int>? size,
+    Expression<int>? width,
+    Expression<int>? height,
+    Expression<int>? takenAt,
+    Expression<bool>? takenFromFile,
+    Expression<int>? offsetMinutes,
+    Expression<int>? modifiedAt,
+    Expression<double>? latitude,
+    Expression<double>? longitude,
+    Expression<bool>? locationRead,
+    Expression<int>? visibility,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (volume != null) 'volume': volume,
+      if (platformId != null) 'platform_id': platformId,
+      if (name != null) 'name': name,
+      if (path != null) 'path': path,
+      if (mime != null) 'mime': mime,
+      if (size != null) 'size': size,
+      if (width != null) 'width': width,
+      if (height != null) 'height': height,
+      if (takenAt != null) 'taken_at': takenAt,
+      if (takenFromFile != null) 'taken_from_file': takenFromFile,
+      if (offsetMinutes != null) 'offset_minutes': offsetMinutes,
+      if (modifiedAt != null) 'modified_at': modifiedAt,
+      if (latitude != null) 'latitude': latitude,
+      if (longitude != null) 'longitude': longitude,
+      if (locationRead != null) 'location_read': locationRead,
+      if (visibility != null) 'visibility': visibility,
+    });
+  }
+
+  AssetsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? volume,
+    Value<String?>? platformId,
+    Value<String>? name,
+    Value<String>? path,
+    Value<String>? mime,
+    Value<int>? size,
+    Value<int>? width,
+    Value<int>? height,
+    Value<int?>? takenAt,
+    Value<bool>? takenFromFile,
+    Value<int?>? offsetMinutes,
+    Value<int>? modifiedAt,
+    Value<double?>? latitude,
+    Value<double?>? longitude,
+    Value<bool>? locationRead,
+    Value<Visibility>? visibility,
+  }) {
+    return AssetsCompanion(
+      id: id ?? this.id,
+      volume: volume ?? this.volume,
+      platformId: platformId ?? this.platformId,
+      name: name ?? this.name,
+      path: path ?? this.path,
+      mime: mime ?? this.mime,
+      size: size ?? this.size,
+      width: width ?? this.width,
+      height: height ?? this.height,
+      takenAt: takenAt ?? this.takenAt,
+      takenFromFile: takenFromFile ?? this.takenFromFile,
+      offsetMinutes: offsetMinutes ?? this.offsetMinutes,
+      modifiedAt: modifiedAt ?? this.modifiedAt,
+      latitude: latitude ?? this.latitude,
+      longitude: longitude ?? this.longitude,
+      locationRead: locationRead ?? this.locationRead,
+      visibility: visibility ?? this.visibility,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (volume.present) {
+      map['volume'] = Variable<String>(volume.value);
+    }
+    if (platformId.present) {
+      map['platform_id'] = Variable<String>(platformId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (path.present) {
+      map['path'] = Variable<String>(path.value);
+    }
+    if (mime.present) {
+      map['mime'] = Variable<String>(mime.value);
+    }
+    if (size.present) {
+      map['size'] = Variable<int>(size.value);
+    }
+    if (width.present) {
+      map['width'] = Variable<int>(width.value);
+    }
+    if (height.present) {
+      map['height'] = Variable<int>(height.value);
+    }
+    if (takenAt.present) {
+      map['taken_at'] = Variable<int>(takenAt.value);
+    }
+    if (takenFromFile.present) {
+      map['taken_from_file'] = Variable<bool>(takenFromFile.value);
+    }
+    if (offsetMinutes.present) {
+      map['offset_minutes'] = Variable<int>(offsetMinutes.value);
+    }
+    if (modifiedAt.present) {
+      map['modified_at'] = Variable<int>(modifiedAt.value);
+    }
+    if (latitude.present) {
+      map['latitude'] = Variable<double>(latitude.value);
+    }
+    if (longitude.present) {
+      map['longitude'] = Variable<double>(longitude.value);
+    }
+    if (locationRead.present) {
+      map['location_read'] = Variable<bool>(locationRead.value);
+    }
+    if (visibility.present) {
+      map['visibility'] = Variable<int>(
+        $AssetsTable.$convertervisibility.toSql(visibility.value),
+      );
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AssetsCompanion(')
+          ..write('id: $id, ')
+          ..write('volume: $volume, ')
+          ..write('platformId: $platformId, ')
+          ..write('name: $name, ')
+          ..write('path: $path, ')
+          ..write('mime: $mime, ')
+          ..write('size: $size, ')
+          ..write('width: $width, ')
+          ..write('height: $height, ')
+          ..write('takenAt: $takenAt, ')
+          ..write('takenFromFile: $takenFromFile, ')
+          ..write('offsetMinutes: $offsetMinutes, ')
+          ..write('modifiedAt: $modifiedAt, ')
+          ..write('latitude: $latitude, ')
+          ..write('longitude: $longitude, ')
+          ..write('locationRead: $locationRead, ')
+          ..write('visibility: $visibility')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $StagesTable extends Stages with TableInfo<$StagesTable, Stage> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StagesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _assetIdMeta = const VerificationMeta(
+    'assetId',
+  );
+  @override
+  late final GeneratedColumn<int> assetId = GeneratedColumn<int>(
+    'asset_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES assets (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _stageMeta = const VerificationMeta('stage');
+  @override
+  late final GeneratedColumn<int> stage = GeneratedColumn<int>(
+    'stage',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<StageState, int> state =
+      GeneratedColumn<int>(
+        'state',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(0),
+      ).withConverter<StageState>($StagesTable.$converterstate);
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _attemptsMeta = const VerificationMeta(
+    'attempts',
+  );
+  @override
+  late final GeneratedColumn<int> attempts = GeneratedColumn<int>(
+    'attempts',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _errorMeta = const VerificationMeta('error');
+  @override
+  late final GeneratedColumn<String> error = GeneratedColumn<String>(
+    'error',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    assetId,
+    stage,
+    state,
+    version,
+    attempts,
+    error,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'stages';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Stage> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('asset_id')) {
+      context.handle(
+        _assetIdMeta,
+        assetId.isAcceptableOrUnknown(data['asset_id']!, _assetIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_assetIdMeta);
+    }
+    if (data.containsKey('stage')) {
+      context.handle(
+        _stageMeta,
+        stage.isAcceptableOrUnknown(data['stage']!, _stageMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_stageMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('attempts')) {
+      context.handle(
+        _attemptsMeta,
+        attempts.isAcceptableOrUnknown(data['attempts']!, _attemptsMeta),
+      );
+    }
+    if (data.containsKey('error')) {
+      context.handle(
+        _errorMeta,
+        error.isAcceptableOrUnknown(data['error']!, _errorMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {assetId, stage};
+  @override
+  Stage map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Stage(
+      assetId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}asset_id'],
+      )!,
+      stage: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}stage'],
+      )!,
+      state: $StagesTable.$converterstate.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}state'],
+        )!,
+      ),
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      attempts: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}attempts'],
+      )!,
+      error: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}error'],
+      ),
+    );
+  }
+
+  @override
+  $StagesTable createAlias(String alias) {
+    return $StagesTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<StageState, int, int> $converterstate =
+      const EnumIndexConverter<StageState>(StageState.values);
+  @override
+  bool get withoutRowId => true;
+}
+
+class Stage extends DataClass implements Insertable<Stage> {
+  final int assetId;
+  final int stage;
+  final StageState state;
+  final int version;
+
+  /// 시작할 때 먼저 올린다. 처리 도중 앱이 죽게 만드는 사진을 알아내기 위해서다.
+  final int attempts;
+  final String? error;
+  const Stage({
+    required this.assetId,
+    required this.stage,
+    required this.state,
+    required this.version,
+    required this.attempts,
+    this.error,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['asset_id'] = Variable<int>(assetId);
+    map['stage'] = Variable<int>(stage);
+    {
+      map['state'] = Variable<int>($StagesTable.$converterstate.toSql(state));
+    }
+    map['version'] = Variable<int>(version);
+    map['attempts'] = Variable<int>(attempts);
+    if (!nullToAbsent || error != null) {
+      map['error'] = Variable<String>(error);
+    }
+    return map;
+  }
+
+  StagesCompanion toCompanion(bool nullToAbsent) {
+    return StagesCompanion(
+      assetId: Value(assetId),
+      stage: Value(stage),
+      state: Value(state),
+      version: Value(version),
+      attempts: Value(attempts),
+      error: error == null && nullToAbsent
+          ? const Value.absent()
+          : Value(error),
+    );
+  }
+
+  factory Stage.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Stage(
+      assetId: serializer.fromJson<int>(json['assetId']),
+      stage: serializer.fromJson<int>(json['stage']),
+      state: $StagesTable.$converterstate.fromJson(
+        serializer.fromJson<int>(json['state']),
+      ),
+      version: serializer.fromJson<int>(json['version']),
+      attempts: serializer.fromJson<int>(json['attempts']),
+      error: serializer.fromJson<String?>(json['error']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'assetId': serializer.toJson<int>(assetId),
+      'stage': serializer.toJson<int>(stage),
+      'state': serializer.toJson<int>(
+        $StagesTable.$converterstate.toJson(state),
+      ),
+      'version': serializer.toJson<int>(version),
+      'attempts': serializer.toJson<int>(attempts),
+      'error': serializer.toJson<String?>(error),
+    };
+  }
+
+  Stage copyWith({
+    int? assetId,
+    int? stage,
+    StageState? state,
+    int? version,
+    int? attempts,
+    Value<String?> error = const Value.absent(),
+  }) => Stage(
+    assetId: assetId ?? this.assetId,
+    stage: stage ?? this.stage,
+    state: state ?? this.state,
+    version: version ?? this.version,
+    attempts: attempts ?? this.attempts,
+    error: error.present ? error.value : this.error,
+  );
+  Stage copyWithCompanion(StagesCompanion data) {
+    return Stage(
+      assetId: data.assetId.present ? data.assetId.value : this.assetId,
+      stage: data.stage.present ? data.stage.value : this.stage,
+      state: data.state.present ? data.state.value : this.state,
+      version: data.version.present ? data.version.value : this.version,
+      attempts: data.attempts.present ? data.attempts.value : this.attempts,
+      error: data.error.present ? data.error.value : this.error,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Stage(')
+          ..write('assetId: $assetId, ')
+          ..write('stage: $stage, ')
+          ..write('state: $state, ')
+          ..write('version: $version, ')
+          ..write('attempts: $attempts, ')
+          ..write('error: $error')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(assetId, stage, state, version, attempts, error);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Stage &&
+          other.assetId == this.assetId &&
+          other.stage == this.stage &&
+          other.state == this.state &&
+          other.version == this.version &&
+          other.attempts == this.attempts &&
+          other.error == this.error);
+}
+
+class StagesCompanion extends UpdateCompanion<Stage> {
+  final Value<int> assetId;
+  final Value<int> stage;
+  final Value<StageState> state;
+  final Value<int> version;
+  final Value<int> attempts;
+  final Value<String?> error;
+  const StagesCompanion({
+    this.assetId = const Value.absent(),
+    this.stage = const Value.absent(),
+    this.state = const Value.absent(),
+    this.version = const Value.absent(),
+    this.attempts = const Value.absent(),
+    this.error = const Value.absent(),
+  });
+  StagesCompanion.insert({
+    required int assetId,
+    required int stage,
+    this.state = const Value.absent(),
+    this.version = const Value.absent(),
+    this.attempts = const Value.absent(),
+    this.error = const Value.absent(),
+  }) : assetId = Value(assetId),
+       stage = Value(stage);
+  static Insertable<Stage> custom({
+    Expression<int>? assetId,
+    Expression<int>? stage,
+    Expression<int>? state,
+    Expression<int>? version,
+    Expression<int>? attempts,
+    Expression<String>? error,
+  }) {
+    return RawValuesInsertable({
+      if (assetId != null) 'asset_id': assetId,
+      if (stage != null) 'stage': stage,
+      if (state != null) 'state': state,
+      if (version != null) 'version': version,
+      if (attempts != null) 'attempts': attempts,
+      if (error != null) 'error': error,
+    });
+  }
+
+  StagesCompanion copyWith({
+    Value<int>? assetId,
+    Value<int>? stage,
+    Value<StageState>? state,
+    Value<int>? version,
+    Value<int>? attempts,
+    Value<String?>? error,
+  }) {
+    return StagesCompanion(
+      assetId: assetId ?? this.assetId,
+      stage: stage ?? this.stage,
+      state: state ?? this.state,
+      version: version ?? this.version,
+      attempts: attempts ?? this.attempts,
+      error: error ?? this.error,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (assetId.present) {
+      map['asset_id'] = Variable<int>(assetId.value);
+    }
+    if (stage.present) {
+      map['stage'] = Variable<int>(stage.value);
+    }
+    if (state.present) {
+      map['state'] = Variable<int>(
+        $StagesTable.$converterstate.toSql(state.value),
+      );
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (attempts.present) {
+      map['attempts'] = Variable<int>(attempts.value);
+    }
+    if (error.present) {
+      map['error'] = Variable<String>(error.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StagesCompanion(')
+          ..write('assetId: $assetId, ')
+          ..write('stage: $stage, ')
+          ..write('state: $state, ')
+          ..write('version: $version, ')
+          ..write('attempts: $attempts, ')
+          ..write('error: $error')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SyncPointsTable extends SyncPoints
+    with TableInfo<$SyncPointsTable, SyncPoint> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SyncPointsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _volumeMeta = const VerificationMeta('volume');
+  @override
+  late final GeneratedColumn<String> volume = GeneratedColumn<String>(
+    'volume',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<String> version = GeneratedColumn<String>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _generationMeta = const VerificationMeta(
+    'generation',
+  );
+  @override
+  late final GeneratedColumn<int> generation = GeneratedColumn<int>(
+    'generation',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _scopeMeta = const VerificationMeta('scope');
+  @override
+  late final GeneratedColumn<String> scope = GeneratedColumn<String>(
+    'scope',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [volume, version, generation, scope];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sync_points';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SyncPoint> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('volume')) {
+      context.handle(
+        _volumeMeta,
+        volume.isAcceptableOrUnknown(data['volume']!, _volumeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_volumeMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    if (data.containsKey('generation')) {
+      context.handle(
+        _generationMeta,
+        generation.isAcceptableOrUnknown(data['generation']!, _generationMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_generationMeta);
+    }
+    if (data.containsKey('scope')) {
+      context.handle(
+        _scopeMeta,
+        scope.isAcceptableOrUnknown(data['scope']!, _scopeMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {volume};
+  @override
+  SyncPoint map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SyncPoint(
+      volume: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}volume'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}version'],
+      )!,
+      generation: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}generation'],
+      )!,
+      scope: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}scope'],
+      ),
+    );
+  }
+
+  @override
+  $SyncPointsTable createAlias(String alias) {
+    return $SyncPointsTable(attachedDatabase, alias);
+  }
+}
+
+class SyncPoint extends DataClass implements Insertable<SyncPoint> {
+  final String volume;
+  final String version;
+  final int generation;
+  final String? scope;
+  const SyncPoint({
+    required this.volume,
+    required this.version,
+    required this.generation,
+    this.scope,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['volume'] = Variable<String>(volume);
+    map['version'] = Variable<String>(version);
+    map['generation'] = Variable<int>(generation);
+    if (!nullToAbsent || scope != null) {
+      map['scope'] = Variable<String>(scope);
+    }
+    return map;
+  }
+
+  SyncPointsCompanion toCompanion(bool nullToAbsent) {
+    return SyncPointsCompanion(
+      volume: Value(volume),
+      version: Value(version),
+      generation: Value(generation),
+      scope: scope == null && nullToAbsent
+          ? const Value.absent()
+          : Value(scope),
+    );
+  }
+
+  factory SyncPoint.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SyncPoint(
+      volume: serializer.fromJson<String>(json['volume']),
+      version: serializer.fromJson<String>(json['version']),
+      generation: serializer.fromJson<int>(json['generation']),
+      scope: serializer.fromJson<String?>(json['scope']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'volume': serializer.toJson<String>(volume),
+      'version': serializer.toJson<String>(version),
+      'generation': serializer.toJson<int>(generation),
+      'scope': serializer.toJson<String?>(scope),
+    };
+  }
+
+  SyncPoint copyWith({
+    String? volume,
+    String? version,
+    int? generation,
+    Value<String?> scope = const Value.absent(),
+  }) => SyncPoint(
+    volume: volume ?? this.volume,
+    version: version ?? this.version,
+    generation: generation ?? this.generation,
+    scope: scope.present ? scope.value : this.scope,
+  );
+  SyncPoint copyWithCompanion(SyncPointsCompanion data) {
+    return SyncPoint(
+      volume: data.volume.present ? data.volume.value : this.volume,
+      version: data.version.present ? data.version.value : this.version,
+      generation: data.generation.present
+          ? data.generation.value
+          : this.generation,
+      scope: data.scope.present ? data.scope.value : this.scope,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncPoint(')
+          ..write('volume: $volume, ')
+          ..write('version: $version, ')
+          ..write('generation: $generation, ')
+          ..write('scope: $scope')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(volume, version, generation, scope);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SyncPoint &&
+          other.volume == this.volume &&
+          other.version == this.version &&
+          other.generation == this.generation &&
+          other.scope == this.scope);
+}
+
+class SyncPointsCompanion extends UpdateCompanion<SyncPoint> {
+  final Value<String> volume;
+  final Value<String> version;
+  final Value<int> generation;
+  final Value<String?> scope;
+  final Value<int> rowid;
+  const SyncPointsCompanion({
+    this.volume = const Value.absent(),
+    this.version = const Value.absent(),
+    this.generation = const Value.absent(),
+    this.scope = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SyncPointsCompanion.insert({
+    required String volume,
+    required String version,
+    required int generation,
+    this.scope = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : volume = Value(volume),
+       version = Value(version),
+       generation = Value(generation);
+  static Insertable<SyncPoint> custom({
+    Expression<String>? volume,
+    Expression<String>? version,
+    Expression<int>? generation,
+    Expression<String>? scope,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (volume != null) 'volume': volume,
+      if (version != null) 'version': version,
+      if (generation != null) 'generation': generation,
+      if (scope != null) 'scope': scope,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SyncPointsCompanion copyWith({
+    Value<String>? volume,
+    Value<String>? version,
+    Value<int>? generation,
+    Value<String?>? scope,
+    Value<int>? rowid,
+  }) {
+    return SyncPointsCompanion(
+      volume: volume ?? this.volume,
+      version: version ?? this.version,
+      generation: generation ?? this.generation,
+      scope: scope ?? this.scope,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (volume.present) {
+      map['volume'] = Variable<String>(volume.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<String>(version.value);
+    }
+    if (generation.present) {
+      map['generation'] = Variable<int>(generation.value);
+    }
+    if (scope.present) {
+      map['scope'] = Variable<String>(scope.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncPointsCompanion(')
+          ..write('volume: $volume, ')
+          ..write('version: $version, ')
+          ..write('generation: $generation, ')
+          ..write('scope: $scope, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SettingsTable extends Settings with TableInfo<$SettingsTable, Setting> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SettingsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _keyMeta = const VerificationMeta('key');
+  @override
+  late final GeneratedColumn<String> key = GeneratedColumn<String>(
+    'key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _valueMeta = const VerificationMeta('value');
+  @override
+  late final GeneratedColumn<String> value = GeneratedColumn<String>(
+    'value',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [key, value];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'settings';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Setting> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('key')) {
+      context.handle(
+        _keyMeta,
+        key.isAcceptableOrUnknown(data['key']!, _keyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_keyMeta);
+    }
+    if (data.containsKey('value')) {
+      context.handle(
+        _valueMeta,
+        value.isAcceptableOrUnknown(data['value']!, _valueMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_valueMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {key};
+  @override
+  Setting map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Setting(
+      key: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}key'],
+      )!,
+      value: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}value'],
+      )!,
+    );
+  }
+
+  @override
+  $SettingsTable createAlias(String alias) {
+    return $SettingsTable(attachedDatabase, alias);
+  }
+}
+
+class Setting extends DataClass implements Insertable<Setting> {
+  final String key;
+  final String value;
+  const Setting({required this.key, required this.value});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['key'] = Variable<String>(key);
+    map['value'] = Variable<String>(value);
+    return map;
+  }
+
+  SettingsCompanion toCompanion(bool nullToAbsent) {
+    return SettingsCompanion(key: Value(key), value: Value(value));
+  }
+
+  factory Setting.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Setting(
+      key: serializer.fromJson<String>(json['key']),
+      value: serializer.fromJson<String>(json['value']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'key': serializer.toJson<String>(key),
+      'value': serializer.toJson<String>(value),
+    };
+  }
+
+  Setting copyWith({String? key, String? value}) =>
+      Setting(key: key ?? this.key, value: value ?? this.value);
+  Setting copyWithCompanion(SettingsCompanion data) {
+    return Setting(
+      key: data.key.present ? data.key.value : this.key,
+      value: data.value.present ? data.value.value : this.value,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Setting(')
+          ..write('key: $key, ')
+          ..write('value: $value')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(key, value);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Setting && other.key == this.key && other.value == this.value);
+}
+
+class SettingsCompanion extends UpdateCompanion<Setting> {
+  final Value<String> key;
+  final Value<String> value;
+  final Value<int> rowid;
+  const SettingsCompanion({
+    this.key = const Value.absent(),
+    this.value = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SettingsCompanion.insert({
+    required String key,
+    required String value,
+    this.rowid = const Value.absent(),
+  }) : key = Value(key),
+       value = Value(value);
+  static Insertable<Setting> custom({
+    Expression<String>? key,
+    Expression<String>? value,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (key != null) 'key': key,
+      if (value != null) 'value': value,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SettingsCompanion copyWith({
+    Value<String>? key,
+    Value<String>? value,
+    Value<int>? rowid,
+  }) {
+    return SettingsCompanion(
+      key: key ?? this.key,
+      value: value ?? this.value,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (key.present) {
+      map['key'] = Variable<String>(key.value);
+    }
+    if (value.present) {
+      map['value'] = Variable<String>(value.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SettingsCompanion(')
+          ..write('key: $key, ')
+          ..write('value: $value, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+abstract class _$AlbumDatabase extends GeneratedDatabase {
+  _$AlbumDatabase(QueryExecutor e) : super(e);
+  $AlbumDatabaseManager get managers => $AlbumDatabaseManager(this);
+  late final $AssetsTable assets = $AssetsTable(this);
+  late final $StagesTable stages = $StagesTable(this);
+  late final $SyncPointsTable syncPoints = $SyncPointsTable(this);
+  late final $SettingsTable settings = $SettingsTable(this);
+  late final Index assetsTimeline = Index(
+    'assets_timeline',
+    'CREATE INDEX assets_timeline ON assets (visibility, taken_at)',
+  );
+  late final Index assetsPrint = Index(
+    'assets_print',
+    'CREATE INDEX assets_print ON assets (volume, name, path, size)',
+  );
+  late final Index stagesTodo = Index(
+    'stages_todo',
+    'CREATE INDEX stages_todo ON stages (stage, state)',
+  );
+  @override
+  Iterable<TableInfo<Table, Object?>> get allTables =>
+      allSchemaEntities.whereType<TableInfo<Table, Object?>>();
+  @override
+  List<DatabaseSchemaEntity> get allSchemaEntities => [
+    assets,
+    stages,
+    syncPoints,
+    settings,
+    assetsTimeline,
+    assetsPrint,
+    stagesTodo,
+  ];
+  @override
+  StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'assets',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('stages', kind: UpdateKind.delete)],
+    ),
+  ]);
+}
+
+typedef $$AssetsTableCreateCompanionBuilder = AssetsCompanion Function({
+  Value<int> id,
+  required String volume,
+  Value<String?> platformId,
+  required String name,
+  required String path,
+  required String mime,
+  required int size,
+  required int width,
+  required int height,
+  Value<int?> takenAt,
+  Value<bool> takenFromFile,
+  Value<int?> offsetMinutes,
+  required int modifiedAt,
+  Value<double?> latitude,
+  Value<double?> longitude,
+  Value<bool> locationRead,
+  Value<Visibility> visibility,
+});
+typedef $$AssetsTableUpdateCompanionBuilder = AssetsCompanion Function({
+  Value<int> id,
+  Value<String> volume,
+  Value<String?> platformId,
+  Value<String> name,
+  Value<String> path,
+  Value<String> mime,
+  Value<int> size,
+  Value<int> width,
+  Value<int> height,
+  Value<int?> takenAt,
+  Value<bool> takenFromFile,
+  Value<int?> offsetMinutes,
+  Value<int> modifiedAt,
+  Value<double?> latitude,
+  Value<double?> longitude,
+  Value<bool> locationRead,
+  Value<Visibility> visibility,
+});
+
+final class $$AssetsTableReferences
+    extends BaseReferences<_$AlbumDatabase, $AssetsTable, Asset> {
+  $$AssetsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$StagesTable, List<Stage>> _stagesRefsTable(
+    _$AlbumDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.stages,
+    aliasName: 'assets__id__stages__asset_id',
+  );
+
+  $$StagesTableProcessedTableManager get stagesRefs {
+    final manager = $$StagesTableTableManager(
+      $_db,
+      $_db.stages,
+    ).filter((f) => f.assetId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_stagesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$AssetsTableFilterComposer
+    extends Composer<_$AlbumDatabase, $AssetsTable> {
+  $$AssetsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get volume => $composableBuilder(
+    column: $table.volume,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get platformId => $composableBuilder(
+    column: $table.platformId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get path => $composableBuilder(
+    column: $table.path,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get mime => $composableBuilder(
+    column: $table.mime,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get size => $composableBuilder(
+    column: $table.size,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get width => $composableBuilder(
+    column: $table.width,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get height => $composableBuilder(
+    column: $table.height,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get takenAt => $composableBuilder(
+    column: $table.takenAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get takenFromFile => $composableBuilder(
+    column: $table.takenFromFile,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get offsetMinutes => $composableBuilder(
+    column: $table.offsetMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get modifiedAt => $composableBuilder(
+    column: $table.modifiedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get latitude => $composableBuilder(
+    column: $table.latitude,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get longitude => $composableBuilder(
+    column: $table.longitude,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get locationRead => $composableBuilder(
+    column: $table.locationRead,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<Visibility, Visibility, int> get visibility =>
+      $composableBuilder(
+        column: $table.visibility,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  Expression<bool> stagesRefs(
+    Expression<bool> Function($$StagesTableFilterComposer f) f,
+  ) {
+    final $$StagesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.stages,
+      getReferencedColumn: (t) => t.assetId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StagesTableFilterComposer(
+            $db: $db,
+            $table: $db.stages,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$AssetsTableOrderingComposer
+    extends Composer<_$AlbumDatabase, $AssetsTable> {
+  $$AssetsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get volume => $composableBuilder(
+    column: $table.volume,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get platformId => $composableBuilder(
+    column: $table.platformId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get path => $composableBuilder(
+    column: $table.path,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get mime => $composableBuilder(
+    column: $table.mime,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get size => $composableBuilder(
+    column: $table.size,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get width => $composableBuilder(
+    column: $table.width,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get height => $composableBuilder(
+    column: $table.height,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get takenAt => $composableBuilder(
+    column: $table.takenAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get takenFromFile => $composableBuilder(
+    column: $table.takenFromFile,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get offsetMinutes => $composableBuilder(
+    column: $table.offsetMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get modifiedAt => $composableBuilder(
+    column: $table.modifiedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get latitude => $composableBuilder(
+    column: $table.latitude,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get longitude => $composableBuilder(
+    column: $table.longitude,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get locationRead => $composableBuilder(
+    column: $table.locationRead,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get visibility => $composableBuilder(
+    column: $table.visibility,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$AssetsTableAnnotationComposer
+    extends Composer<_$AlbumDatabase, $AssetsTable> {
+  $$AssetsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get volume =>
+      $composableBuilder(column: $table.volume, builder: (column) => column);
+
+  GeneratedColumn<String> get platformId => $composableBuilder(
+    column: $table.platformId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get path =>
+      $composableBuilder(column: $table.path, builder: (column) => column);
+
+  GeneratedColumn<String> get mime =>
+      $composableBuilder(column: $table.mime, builder: (column) => column);
+
+  GeneratedColumn<int> get size =>
+      $composableBuilder(column: $table.size, builder: (column) => column);
+
+  GeneratedColumn<int> get width =>
+      $composableBuilder(column: $table.width, builder: (column) => column);
+
+  GeneratedColumn<int> get height =>
+      $composableBuilder(column: $table.height, builder: (column) => column);
+
+  GeneratedColumn<int> get takenAt =>
+      $composableBuilder(column: $table.takenAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get takenFromFile => $composableBuilder(
+    column: $table.takenFromFile,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get offsetMinutes => $composableBuilder(
+    column: $table.offsetMinutes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get modifiedAt => $composableBuilder(
+    column: $table.modifiedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get latitude =>
+      $composableBuilder(column: $table.latitude, builder: (column) => column);
+
+  GeneratedColumn<double> get longitude =>
+      $composableBuilder(column: $table.longitude, builder: (column) => column);
+
+  GeneratedColumn<bool> get locationRead => $composableBuilder(
+    column: $table.locationRead,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<Visibility, int> get visibility =>
+      $composableBuilder(
+        column: $table.visibility,
+        builder: (column) => column,
+      );
+
+  Expression<T> stagesRefs<T extends Object>(
+    Expression<T> Function($$StagesTableAnnotationComposer a) f,
+  ) {
+    final $$StagesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.stages,
+      getReferencedColumn: (t) => t.assetId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StagesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.stages,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$AssetsTableTableManager
+    extends
+        RootTableManager<
+          _$AlbumDatabase,
+          $AssetsTable,
+          Asset,
+          $$AssetsTableFilterComposer,
+          $$AssetsTableOrderingComposer,
+          $$AssetsTableAnnotationComposer,
+          $$AssetsTableCreateCompanionBuilder,
+          $$AssetsTableUpdateCompanionBuilder,
+          (Asset, $$AssetsTableReferences),
+          Asset,
+          PrefetchHooks Function({bool stagesRefs})
+        > {
+  $$AssetsTableTableManager(_$AlbumDatabase db, $AssetsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AssetsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AssetsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AssetsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> volume = const Value.absent(),
+                Value<String?> platformId = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> path = const Value.absent(),
+                Value<String> mime = const Value.absent(),
+                Value<int> size = const Value.absent(),
+                Value<int> width = const Value.absent(),
+                Value<int> height = const Value.absent(),
+                Value<int?> takenAt = const Value.absent(),
+                Value<bool> takenFromFile = const Value.absent(),
+                Value<int?> offsetMinutes = const Value.absent(),
+                Value<int> modifiedAt = const Value.absent(),
+                Value<double?> latitude = const Value.absent(),
+                Value<double?> longitude = const Value.absent(),
+                Value<bool> locationRead = const Value.absent(),
+                Value<Visibility> visibility = const Value.absent(),
+              }) => AssetsCompanion(
+                id: id,
+                volume: volume,
+                platformId: platformId,
+                name: name,
+                path: path,
+                mime: mime,
+                size: size,
+                width: width,
+                height: height,
+                takenAt: takenAt,
+                takenFromFile: takenFromFile,
+                offsetMinutes: offsetMinutes,
+                modifiedAt: modifiedAt,
+                latitude: latitude,
+                longitude: longitude,
+                locationRead: locationRead,
+                visibility: visibility,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String volume,
+                Value<String?> platformId = const Value.absent(),
+                required String name,
+                required String path,
+                required String mime,
+                required int size,
+                required int width,
+                required int height,
+                Value<int?> takenAt = const Value.absent(),
+                Value<bool> takenFromFile = const Value.absent(),
+                Value<int?> offsetMinutes = const Value.absent(),
+                required int modifiedAt,
+                Value<double?> latitude = const Value.absent(),
+                Value<double?> longitude = const Value.absent(),
+                Value<bool> locationRead = const Value.absent(),
+                Value<Visibility> visibility = const Value.absent(),
+              }) => AssetsCompanion.insert(
+                id: id,
+                volume: volume,
+                platformId: platformId,
+                name: name,
+                path: path,
+                mime: mime,
+                size: size,
+                width: width,
+                height: height,
+                takenAt: takenAt,
+                takenFromFile: takenFromFile,
+                offsetMinutes: offsetMinutes,
+                modifiedAt: modifiedAt,
+                latitude: latitude,
+                longitude: longitude,
+                locationRead: locationRead,
+                visibility: visibility,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AssetsTable, Asset>(table),
+                  $$AssetsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({stagesRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (stagesRefs) db.stages],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (stagesRefs)
+                    await $_getPrefetchedDataByColumns<
+                      Asset,
+                      $AssetsTable,
+                      Stage,
+                      $StagesTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$AssetsTableReferences._stagesRefsTable(
+                        db,
+                      ),
+                      managerFromTypedResult: (p0) =>
+                          $$AssetsTableReferences(db, table, p0).stagesRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'asset_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$AssetsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AlbumDatabase,
+      $AssetsTable,
+      Asset,
+      $$AssetsTableFilterComposer,
+      $$AssetsTableOrderingComposer,
+      $$AssetsTableAnnotationComposer,
+      $$AssetsTableCreateCompanionBuilder,
+      $$AssetsTableUpdateCompanionBuilder,
+      (Asset, $$AssetsTableReferences),
+      Asset,
+      PrefetchHooks Function({bool stagesRefs})
+    >;
+typedef $$StagesTableCreateCompanionBuilder = StagesCompanion Function({
+  required int assetId,
+  required int stage,
+  Value<StageState> state,
+  Value<int> version,
+  Value<int> attempts,
+  Value<String?> error,
+});
+typedef $$StagesTableUpdateCompanionBuilder = StagesCompanion Function({
+  Value<int> assetId,
+  Value<int> stage,
+  Value<StageState> state,
+  Value<int> version,
+  Value<int> attempts,
+  Value<String?> error,
+});
+
+final class $$StagesTableReferences
+    extends BaseReferences<_$AlbumDatabase, $StagesTable, Stage> {
+  $$StagesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $AssetsTable _assetIdTable(_$AlbumDatabase db) =>
+      db.assets.createAlias('stages__asset_id__assets__id');
+
+  $$AssetsTableProcessedTableManager get assetId {
+    final $_column = $_itemColumn<int>('asset_id')!;
+
+    final manager = $$AssetsTableTableManager(
+      $_db,
+      $_db.assets,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_assetIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$StagesTableFilterComposer
+    extends Composer<_$AlbumDatabase, $StagesTable> {
+  $$StagesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get stage => $composableBuilder(
+    column: $table.stage,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<StageState, StageState, int> get state =>
+      $composableBuilder(
+        column: $table.state,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get attempts => $composableBuilder(
+    column: $table.attempts,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get error => $composableBuilder(
+    column: $table.error,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$AssetsTableFilterComposer get assetId {
+    final $$AssetsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.assetId,
+      referencedTable: $db.assets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AssetsTableFilterComposer(
+            $db: $db,
+            $table: $db.assets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$StagesTableOrderingComposer
+    extends Composer<_$AlbumDatabase, $StagesTable> {
+  $$StagesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get stage => $composableBuilder(
+    column: $table.stage,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get state => $composableBuilder(
+    column: $table.state,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get attempts => $composableBuilder(
+    column: $table.attempts,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get error => $composableBuilder(
+    column: $table.error,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$AssetsTableOrderingComposer get assetId {
+    final $$AssetsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.assetId,
+      referencedTable: $db.assets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AssetsTableOrderingComposer(
+            $db: $db,
+            $table: $db.assets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$StagesTableAnnotationComposer
+    extends Composer<_$AlbumDatabase, $StagesTable> {
+  $$StagesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get stage =>
+      $composableBuilder(column: $table.stage, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<StageState, int> get state =>
+      $composableBuilder(column: $table.state, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<int> get attempts =>
+      $composableBuilder(column: $table.attempts, builder: (column) => column);
+
+  GeneratedColumn<String> get error =>
+      $composableBuilder(column: $table.error, builder: (column) => column);
+
+  $$AssetsTableAnnotationComposer get assetId {
+    final $$AssetsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.assetId,
+      referencedTable: $db.assets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AssetsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.assets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$StagesTableTableManager
+    extends
+        RootTableManager<
+          _$AlbumDatabase,
+          $StagesTable,
+          Stage,
+          $$StagesTableFilterComposer,
+          $$StagesTableOrderingComposer,
+          $$StagesTableAnnotationComposer,
+          $$StagesTableCreateCompanionBuilder,
+          $$StagesTableUpdateCompanionBuilder,
+          (Stage, $$StagesTableReferences),
+          Stage,
+          PrefetchHooks Function({bool assetId})
+        > {
+  $$StagesTableTableManager(_$AlbumDatabase db, $StagesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StagesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$StagesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$StagesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> assetId = const Value.absent(),
+                Value<int> stage = const Value.absent(),
+                Value<StageState> state = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<int> attempts = const Value.absent(),
+                Value<String?> error = const Value.absent(),
+              }) => StagesCompanion(
+                assetId: assetId,
+                stage: stage,
+                state: state,
+                version: version,
+                attempts: attempts,
+                error: error,
+              ),
+          createCompanionCallback:
+              ({
+                required int assetId,
+                required int stage,
+                Value<StageState> state = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<int> attempts = const Value.absent(),
+                Value<String?> error = const Value.absent(),
+              }) => StagesCompanion.insert(
+                assetId: assetId,
+                stage: stage,
+                state: state,
+                version: version,
+                attempts: attempts,
+                error: error,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$StagesTable, Stage>(table),
+                  $$StagesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({assetId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (assetId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.assetId,
+                        referencedTable: $$StagesTableReferences._assetIdTable(
+                          db,
+                        ),
+                        referencedColumn: $$StagesTableReferences
+                            ._assetIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$StagesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AlbumDatabase,
+      $StagesTable,
+      Stage,
+      $$StagesTableFilterComposer,
+      $$StagesTableOrderingComposer,
+      $$StagesTableAnnotationComposer,
+      $$StagesTableCreateCompanionBuilder,
+      $$StagesTableUpdateCompanionBuilder,
+      (Stage, $$StagesTableReferences),
+      Stage,
+      PrefetchHooks Function({bool assetId})
+    >;
+typedef $$SyncPointsTableCreateCompanionBuilder = SyncPointsCompanion Function({
+  required String volume,
+  required String version,
+  required int generation,
+  Value<String?> scope,
+  Value<int> rowid,
+});
+typedef $$SyncPointsTableUpdateCompanionBuilder = SyncPointsCompanion Function({
+  Value<String> volume,
+  Value<String> version,
+  Value<int> generation,
+  Value<String?> scope,
+  Value<int> rowid,
+});
+
+class $$SyncPointsTableFilterComposer
+    extends Composer<_$AlbumDatabase, $SyncPointsTable> {
+  $$SyncPointsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get volume => $composableBuilder(
+    column: $table.volume,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get generation => $composableBuilder(
+    column: $table.generation,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get scope => $composableBuilder(
+    column: $table.scope,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SyncPointsTableOrderingComposer
+    extends Composer<_$AlbumDatabase, $SyncPointsTable> {
+  $$SyncPointsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get volume => $composableBuilder(
+    column: $table.volume,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get generation => $composableBuilder(
+    column: $table.generation,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get scope => $composableBuilder(
+    column: $table.scope,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SyncPointsTableAnnotationComposer
+    extends Composer<_$AlbumDatabase, $SyncPointsTable> {
+  $$SyncPointsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get volume =>
+      $composableBuilder(column: $table.volume, builder: (column) => column);
+
+  GeneratedColumn<String> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<int> get generation => $composableBuilder(
+    column: $table.generation,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get scope =>
+      $composableBuilder(column: $table.scope, builder: (column) => column);
+}
+
+class $$SyncPointsTableTableManager
+    extends
+        RootTableManager<
+          _$AlbumDatabase,
+          $SyncPointsTable,
+          SyncPoint,
+          $$SyncPointsTableFilterComposer,
+          $$SyncPointsTableOrderingComposer,
+          $$SyncPointsTableAnnotationComposer,
+          $$SyncPointsTableCreateCompanionBuilder,
+          $$SyncPointsTableUpdateCompanionBuilder,
+          (
+            SyncPoint,
+            BaseReferences<_$AlbumDatabase, $SyncPointsTable, SyncPoint>,
+          ),
+          SyncPoint,
+          PrefetchHooks Function()
+        > {
+  $$SyncPointsTableTableManager(_$AlbumDatabase db, $SyncPointsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SyncPointsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SyncPointsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SyncPointsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> volume = const Value.absent(),
+                Value<String> version = const Value.absent(),
+                Value<int> generation = const Value.absent(),
+                Value<String?> scope = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SyncPointsCompanion(
+                volume: volume,
+                version: version,
+                generation: generation,
+                scope: scope,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String volume,
+                required String version,
+                required int generation,
+                Value<String?> scope = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SyncPointsCompanion.insert(
+                volume: volume,
+                version: version,
+                generation: generation,
+                scope: scope,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SyncPointsTable, SyncPoint>(table),
+                  BaseReferences<_$AlbumDatabase, $SyncPointsTable, SyncPoint>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SyncPointsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AlbumDatabase,
+      $SyncPointsTable,
+      SyncPoint,
+      $$SyncPointsTableFilterComposer,
+      $$SyncPointsTableOrderingComposer,
+      $$SyncPointsTableAnnotationComposer,
+      $$SyncPointsTableCreateCompanionBuilder,
+      $$SyncPointsTableUpdateCompanionBuilder,
+      (SyncPoint, BaseReferences<_$AlbumDatabase, $SyncPointsTable, SyncPoint>),
+      SyncPoint,
+      PrefetchHooks Function()
+    >;
+typedef $$SettingsTableCreateCompanionBuilder = SettingsCompanion Function({
+  required String key,
+  required String value,
+  Value<int> rowid,
+});
+typedef $$SettingsTableUpdateCompanionBuilder = SettingsCompanion Function({
+  Value<String> key,
+  Value<String> value,
+  Value<int> rowid,
+});
+
+class $$SettingsTableFilterComposer
+    extends Composer<_$AlbumDatabase, $SettingsTable> {
+  $$SettingsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SettingsTableOrderingComposer
+    extends Composer<_$AlbumDatabase, $SettingsTable> {
+  $$SettingsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SettingsTableAnnotationComposer
+    extends Composer<_$AlbumDatabase, $SettingsTable> {
+  $$SettingsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get key =>
+      $composableBuilder(column: $table.key, builder: (column) => column);
+
+  GeneratedColumn<String> get value =>
+      $composableBuilder(column: $table.value, builder: (column) => column);
+}
+
+class $$SettingsTableTableManager
+    extends
+        RootTableManager<
+          _$AlbumDatabase,
+          $SettingsTable,
+          Setting,
+          $$SettingsTableFilterComposer,
+          $$SettingsTableOrderingComposer,
+          $$SettingsTableAnnotationComposer,
+          $$SettingsTableCreateCompanionBuilder,
+          $$SettingsTableUpdateCompanionBuilder,
+          (Setting, BaseReferences<_$AlbumDatabase, $SettingsTable, Setting>),
+          Setting,
+          PrefetchHooks Function()
+        > {
+  $$SettingsTableTableManager(_$AlbumDatabase db, $SettingsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SettingsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SettingsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SettingsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> key = const Value.absent(),
+            Value<String> value = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) => SettingsCompanion(key: key, value: value, rowid: rowid),
+          createCompanionCallback: ({
+            required String key,
+            required String value,
+            Value<int> rowid = const Value.absent(),
+          }) => SettingsCompanion.insert(key: key, value: value, rowid: rowid),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SettingsTable, Setting>(table),
+                  BaseReferences<_$AlbumDatabase, $SettingsTable, Setting>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SettingsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AlbumDatabase,
+      $SettingsTable,
+      Setting,
+      $$SettingsTableFilterComposer,
+      $$SettingsTableOrderingComposer,
+      $$SettingsTableAnnotationComposer,
+      $$SettingsTableCreateCompanionBuilder,
+      $$SettingsTableUpdateCompanionBuilder,
+      (Setting, BaseReferences<_$AlbumDatabase, $SettingsTable, Setting>),
+      Setting,
+      PrefetchHooks Function()
+    >;
+
+class $AlbumDatabaseManager {
+  final _$AlbumDatabase _db;
+  $AlbumDatabaseManager(this._db);
+  $$AssetsTableTableManager get assets =>
+      $$AssetsTableTableManager(_db, _db.assets);
+  $$StagesTableTableManager get stages =>
+      $$StagesTableTableManager(_db, _db.stages);
+  $$SyncPointsTableTableManager get syncPoints =>
+      $$SyncPointsTableTableManager(_db, _db.syncPoints);
+  $$SettingsTableTableManager get settings =>
+      $$SettingsTableTableManager(_db, _db.settings);
+}
