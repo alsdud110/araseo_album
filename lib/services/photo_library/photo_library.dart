@@ -23,7 +23,10 @@ class PhotoVolume {
 class PhotoEntry {
   const PhotoEntry({required this.id, required this.name, required this.path, required this.mime, required this.size, required this.width, required this.height, required this.takenAt, required this.modifiedAt});
   final String id, name, path, mime;
-  final int size, width, height;
+
+  /// 바이트 수. 0이면 OS가 알려 주지 않은 것이다(iOS).
+  final int size;
+  final int width, height;
 
   /// UTC 밀리초. OS가 모르면 null이다. 파일 시각으로 대신 채우지 않는다.
   final int? takenAt;
@@ -40,7 +43,10 @@ class Page<T> {
 
 /// 사진 파일에서 읽은 정보. [error]가 있으면 나머지는 의미가 없다.
 class PhotoMeta {
-  const PhotoMeta({this.latitude, this.longitude, this.takenAt, this.offsetMinutes, this.locationRead = false, this.error});
+  const PhotoMeta({this.latitude, this.longitude, this.takenAt, this.offsetMinutes, this.locationRead = false, this.mime, this.error});
+
+  /// 목록에서 알 수 없는 파일 종류를 나중에 알아냈을 때만(iOS)
+  final String? mime;
   final double? latitude, longitude;
   final int? takenAt, offsetMinutes;
   final bool locationRead;

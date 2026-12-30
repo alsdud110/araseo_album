@@ -37,8 +37,15 @@ class PhotoListScreen extends ConsumerWidget {
 
 /// 날짜 제목과 사진 줄을 한 목록으로 편다. 보이는 줄만 만들고, 높이를 미리 알아 수만 장에서도 바로 이동한다.
 class PhotoSections extends StatelessWidget {
-  const PhotoSections(this.sections, {super.key});
+  const PhotoSections(this.sections, {super.key, this.title, this.guessed = const {}, this.onHold});
   final List<DaySection> sections;
+
+  /// 묶음 제목. 없으면 날짜를 쓴다.
+  final String Function(DaySection)? title;
+
+  /// 위치를 짐작해 넣은 사진
+  final Set<int> guessed;
+  final ValueChanged<int>? onHold;
   static const _gap = 2.0;
 
   @override
@@ -58,7 +65,7 @@ class PhotoSections extends StatelessWidget {
             if (start < 0) {
               return Padding(
                 padding: const EdgeInsets.fromLTRB(Gap.page, Gap.xl, Gap.page, Gap.sm),
-                child: Semantics(header: true, child: Text(dayLabel(sections[s].day, year: !sameYear), maxLines: 1, overflow: TextOverflow.ellipsis, style: Type.heading)),
+                child: Semantics(header: true, child: Text((title?.call(sections[s]) ?? dayLabel(sections[s].day, year: !sameYear)).keepAll, maxLines: 1, overflow: TextOverflow.ellipsis, style: Type.heading)),
               );
             }
             final ids = sections[s].ids;
@@ -67,7 +74,7 @@ class PhotoSections extends StatelessWidget {
               child: Row(children: [
                 for (var k = 0; k < columns; k++) ...[
                   if (k > 0) const SizedBox(width: _gap),
-                  SizedBox(width: cell, height: cell, child: start + k < ids.length ? PhotoById(ids[start + k], key: ValueKey(ids[start + k]), onTap: () => _open(context, s, start + k)) : null),
+                  SizedBox(width: cell, height: cell, child: start + k < ids.length ? PhotoById(ids[start + k], key: ValueKey(ids[start + k]), guessed: guessed.contains(ids[start + k]), onHold: onHold == null ? null : () => onHold!(ids[start + k]), onTap: () => _open(context, s, start + k)) : null),
                 ],
               ]),
             );
@@ -82,15 +89,16 @@ class PhotoSections extends StatelessWidget {
 }
 
 class PhotoById extends ConsumerWidget {
-  const PhotoById(this.id, {super.key, this.onTap});
+  const PhotoById(this.id, {super.key, this.onTap, this.onHold, this.guessed = false});
   final int id;
-  final VoidCallback? onTap;
+  final bool guessed;
+  final VoidCallback? onTap, onHold;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final a = ref.watch(assetProvider(id)).value;
     if (a == null) return ColoredBox(color: context.c.line);
-    return PhotoCell(image: PhotoThumb(a), label: photoLabel(a), onTap: onTap);
+    return PhotoCell(image: PhotoThumb(a), label: photoLabel(a), state: guessed ? PhotoState.estimated : PhotoState.normal, onTap: onTap, onHold: onHold);
   }
 }
 

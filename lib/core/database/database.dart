@@ -96,6 +96,7 @@ class Stages extends Table {
 }
 
 /// 사진의 지문. 이것으로 원래 사진을 되살릴 수 없다.
+@TableIndex(name: 'prints_hash', columns: {#hash})
 class Prints extends Table {
   IntColumn get assetId => integer().references(Assets, #id, onDelete: KeyAction.cascade)();
   BlobColumn get hash => blob()();
@@ -124,6 +125,39 @@ class Similars extends Table {
 /// 사용자가 묶음을 푼 사진. 분석을 다시 해도 묶지 않는다.
 class KeptApart extends Table {
   IntColumn get assetId => integer().references(Assets, #id, onDelete: KeyAction.cascade)();
+
+  @override
+  Set<Column> get primaryKey => {assetId};
+}
+
+/// [trip]은 평소 지내는 동네에서 먼 곳의 이어진 사진, [event]는 가까운 곳에서 짧은 동안 많이 찍은 사진.
+enum TripKind { trip, event }
+
+/// [guessed]는 위치가 없어 앞뒤 사진으로 짐작해 넣은 사진, [suggested]는 고친 여행에 넣을지 물어볼 사진, [removed]는 사용자가 뺀 사진.
+enum TripPhotoState { sure, guessed, suggested, removed }
+
+/// 여행. 찾을 때마다 새로 만들지만 [fixed](사용자가 고침)는 그대로 둔다.
+class Trips extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get kind => intEnum<TripKind>()();
+
+  /// 사용자가 붙인 이름. null이면 볼 때 장소로 짓는다.
+  TextColumn get title => text().nullable()();
+
+  /// 자주 찍는 동네와의 거리
+  IntColumn get km => integer().nullable()();
+  BoolColumn get fixed => boolean().withDefault(const Constant(false))();
+
+  /// 사용자가 "여행이 아니에요"라고 한 묶음. 다시 만들지 않으려고 남겨 둔다.
+  BoolColumn get hidden => boolean().withDefault(const Constant(false))();
+}
+
+/// 여행에 든 사진. 한 장은 한 여행에만 든다.
+@TableIndex(name: 'trip_photos_trip', columns: {#tripId, #state})
+class TripPhotos extends Table {
+  IntColumn get assetId => integer().references(Assets, #id, onDelete: KeyAction.cascade)();
+  IntColumn get tripId => integer().references(Trips, #id, onDelete: KeyAction.cascade)();
+  IntColumn get state => intEnum<TripPhotoState>()();
 
   @override
   Set<Column> get primaryKey => {assetId};
@@ -161,7 +195,7 @@ int? dayOf(int? takenAt, int? offsetMinutes) {
   return d.year * 10000 + d.month * 100 + d.day;
 }
 
-@DriftDatabase(tables: [Assets, Places, SpotNames, Stages, Prints, Similars, KeptApart, SyncPoints, Settings])
+@DriftDatabase(tables: [Assets, Places, SpotNames, Stages, Prints, Similars, KeptApart, Trips, TripPhotos, SyncPoints, Settings])
 class AlbumDatabase extends _$AlbumDatabase {
   AlbumDatabase(super.e);
 
@@ -173,7 +207,7 @@ class AlbumDatabase extends _$AlbumDatabase {
       }));
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -196,6 +230,12 @@ class AlbumDatabase extends _$AlbumDatabase {
             await m.createTable(keptApart);
             await m.createIndex(similarsGroup);
             await m.createIndex(assetsBytes);
+          }
+          if (from < 4) {
+            await m.createTable(trips);
+            await m.createTable(tripPhotos);
+            await m.createIndex(tripPhotosTrip);
+            await m.createIndex(printsHash);
           }
         },
         beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),

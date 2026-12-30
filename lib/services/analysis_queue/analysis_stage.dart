@@ -56,6 +56,7 @@ class MetadataStage implements AnalysisStage<PhotoMeta> {
       latitude: Value(hasPlace ? m.latitude : null),
       longitude: Value(hasPlace ? m.longitude : null),
       locationRead: Value(m.locationRead),
+      mime: m.mime == null ? const Value.absent() : Value(m.mime!),
       offsetMinutes: Value(m.offsetMinutes),
       takenAt: useFile ? Value(taken) : const Value.absent(),
       day: Value(dayOf(useFile ? taken : p.takenAt, m.offsetMinutes)),

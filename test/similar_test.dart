@@ -154,6 +154,16 @@ void main() {
       expect(await analyze(), isFalse);
       expect(lib.digested.length, 2);
     });
+    test('파일 크기를 모르면(iOS) 지문이 똑같은 사진만 읽어 확인한다', () async {
+      for (var i = 1; i <= 6; i++) {
+        lib.put(i, taken: i * 86400000, size: 0, width: 400, height: 300);
+      }
+      lib.bytes[1] = lib.bytes[2] = 'same';
+      lib.lumas[2] = pattern(1);
+      await analyze();
+      expect(lib.digested.toSet(), {'1', '2'});
+      expect((await db.similarSets()).single.kind, SimilarKind.same);
+    });
     test('묶음을 풀면 다시 분석해도 묶이지 않고, 새 사진은 새로 묶인다', () async {
       lib.lumas[2] = pattern(1);
       await analyze();

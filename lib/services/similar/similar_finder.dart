@@ -38,11 +38,12 @@ class SimilarFinder {
 
   static Future<List<SimilarGroup>> _compute(List<PrintInfo> photos) => photos.length < 500 ? Future.value(Grouping(photos).run()) : Isolate.run(() => Grouping(photos).run());
 
-  /// 크기와 가로세로가 같은 사진만 파일 전체를 읽어 확인한다. 읽지 못하면 빈 값을 적어 되풀이하지 않는다.
+  /// 크기와 가로세로가 같은 사진만 파일 전체를 읽어 확인한다. 크기를 모르면(iOS) 지문이 똑같은 사진만 읽는다. 읽지 못하면 빈 값을 적어 되풀이하지 않는다.
   Future<bool> _digests(bool Function()? stop) async {
     while (true) {
       final rows = await db.customSelect('''SELECT a.id, a.volume, a.platform_id pid $_ready AND p.digest IS NULL
-        AND EXISTS (SELECT 1 FROM assets b WHERE b.size=a.size AND b.width=a.width AND b.height=a.height AND b.id<>a.id AND b.visibility=0) ORDER BY a.volume, a.id LIMIT 20''').get();
+        AND CASE WHEN a.size>0 THEN EXISTS (SELECT 1 FROM assets b WHERE b.size=a.size AND b.width=a.width AND b.height=a.height AND b.id<>a.id AND b.visibility=0)
+          ELSE EXISTS (SELECT 1 FROM prints q JOIN assets b ON b.id=q.asset_id WHERE q.hash=p.hash AND b.width=a.width AND b.height=a.height AND b.id<>a.id AND b.visibility=0) END ORDER BY a.volume, a.id LIMIT 20''').get();
       if (rows.isEmpty) return true;
       if ((stop?.call() ?? false) || await library.overheated()) return false;
       final volume = rows.first.read<String>('volume'), batch = [for (final r in rows) if (r.read<String>('volume') == volume) r];

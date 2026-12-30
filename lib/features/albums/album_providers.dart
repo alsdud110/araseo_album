@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/database/albums.dart';
 import '../../core/database/database.dart';
+import '../../core/database/trips.dart';
 import '../../services/analysis_queue/organizer.dart';
 import 'spots.dart';
 
@@ -16,11 +17,20 @@ final yearsProvider = _live((db) => db.dates(DateUnit.year));
 final countriesProvider = _live((db) => db.placeGroups(PlaceLevel.country));
 final unknownProvider = _live((db) async => (date: await db.countOf(const AlbumFilter(noDate: true)), place: await db.countOf(const AlbumFilter(noPlace: true))));
 final similarProvider = _live((db) => db.similarSets());
+final tripsProvider = _live((db) => db.tripList());
 final recentProvider = _live((db) => db.recent(12));
 
 final sectionsProvider = StreamProvider.autoDispose.family<List<DaySection>, AlbumFilter>((ref, f) {
   final db = ref.watch(databaseProvider);
   return db.live(() => db.sections(f));
+});
+final tripDaysProvider = StreamProvider.autoDispose.family<List<TripDay>, int>((ref, id) {
+  final db = ref.watch(databaseProvider);
+  return db.live(() => db.tripDays(id));
+});
+final tripSuggestionsProvider = StreamProvider.autoDispose.family<List<int>, int>((ref, id) {
+  final db = ref.watch(databaseProvider);
+  return db.live(() => db.tripSuggestions(id));
 });
 final countProvider = StreamProvider.autoDispose.family<int, AlbumFilter>((ref, f) {
   final db = ref.watch(databaseProvider);

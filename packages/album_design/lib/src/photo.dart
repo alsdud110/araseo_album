@@ -9,14 +9,14 @@ enum PhotoState { normal, estimated, waiting }
 
 /// 사진 한 칸. 색만으로 상태를 나타내지 않도록 점선과 글자를 함께 쓴다.
 class PhotoCell extends StatelessWidget {
-  const PhotoCell({super.key, required this.image, required this.label, this.state = PhotoState.normal, this.selected = false, this.onTap});
+  const PhotoCell({super.key, required this.image, required this.label, this.state = PhotoState.normal, this.selected = false, this.onTap, this.onHold});
   final Widget image;
 
   /// 화면 낭독기용 설명. 예: "10월 3일 오후 2시 사진"
   final String label;
   final PhotoState state;
   final bool selected;
-  final VoidCallback? onTap;
+  final VoidCallback? onTap, onHold;
 
   @override
   Widget build(BuildContext context) {
@@ -28,9 +28,12 @@ class PhotoCell extends StatelessWidget {
       button: onTap != null,
       selected: selected,
       excludeSemantics: true,
+      onTap: onTap,
+      onLongPress: onHold,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
+        onLongPress: onHold,
         child: CustomPaint(
           foregroundPainter: selected ? _Edge(c.wax, 4, dashed: false) : null,
           child: Stack(fit: StackFit.expand, children: [

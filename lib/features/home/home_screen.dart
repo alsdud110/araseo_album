@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/screen.dart';
 import '../../core/database/albums.dart';
 import '../../core/database/database.dart';
+import '../../core/database/trips.dart';
 import '../../services/analysis_queue/organizer.dart';
 import '../../services/photo_library/photo_library.dart';
 import '../albums/album_providers.dart';
@@ -12,9 +13,10 @@ import '../albums/labels.dart';
 import '../albums/photo_sections.dart';
 import '../albums/photo_viewer.dart';
 import '../settings/settings_screen.dart';
+import '../trips/trip_widgets.dart';
 import 'photo_thumb.dart';
 
-/// 진행 상태, 최근 사진, 살펴볼 사진. 여행은 PART 6에서 맨 위에 더한다.
+/// 최근 여행, 진행 상태, 지난 여행, 최근 사진, 살펴볼 사진
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key, required this.onTidy});
   final VoidCallback onTidy;
@@ -25,6 +27,7 @@ class HomeScreen extends ConsumerWidget {
     final counts = ref.watch(countsProvider).value ?? const Counts(), photos = ref.watch(recentProvider).value ?? const <Asset>[];
     final noAccess = s.access.scope == AccessScope.none, looking = s.phase == Phase.syncing;
     final now = DateTime.now(), lastYear = AlbumFilter(from: dayNumber(now) - 10000, to: dayNumber(now) - 10000), memories = ref.watch(countProvider(lastYear)).value ?? 0, unknown = ref.watch(unknownProvider).value, similar = ref.watch(similarProvider).value?.length ?? 0;
+    final trips = [for (final t in ref.watch(tripsProvider).value ?? const <TripInfo>[]) if (t.kind == TripKind.trip) t];
     return SafeArea(
         bottom: false,
         child: CustomScrollView(slivers: [
@@ -38,6 +41,7 @@ class HomeScreen extends ConsumerWidget {
             SliverToBoxAdapter(child: StateView(lines: const ['사진을', '볼 수 없어요'], note: '사진 접근이 꺼져 있어요. 설정에서 켜면 하던 데부터 이어서 봐요.', action: '설정 열기', onAction: organizer.openSettings))
           else ...[
             if (s.access.scope == AccessScope.partial) SliverToBoxAdapter(child: Padding(padding: const EdgeInsets.only(bottom: Gap.xl), child: Notice('고른 사진 ${comma(counts.total)}장만 보고 있어요', action: '더 고르기', onAction: organizer.requestAccess))),
+            if (trips.isNotEmpty) SliverToBoxAdapter(child: TripHero(trips.first)),
             SliverToBoxAdapter(
               child: switch (s.phase) {
                 Phase.failed => StateView(lines: const ['사진첩을', '다 읽지 못했어요'], note: '본 데까지는 저장했어요. 다시 누르면 이어서 읽어요.', action: '다시 읽기', onAction: organizer.refresh),
@@ -47,6 +51,11 @@ class HomeScreen extends ConsumerWidget {
                 _ => AnalysisBar(done: counts.done + counts.failed, total: counts.total, paused: s.paused, onToggle: () => organizer.setPaused(!s.paused)),
               },
             ),
+            if (trips.length > 1)
+              SliverList.list(children: [
+                SectionTitle('지난 여행', action: '모두 보기', onAction: () => push<void>(context, const TripsScreen())),
+                for (final t in trips.skip(1).take(3)) TripRow(t),
+              ]),
             if (photos.isNotEmpty) SliverToBoxAdapter(child: SectionTitle('최근 사진', action: '모두 보기', onAction: () => push<void>(context, const PhotoListScreen(title: '모든 사진', filter: AlbumFilter())))),
             SliverGrid.builder(
               gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 120, mainAxisSpacing: 2, crossAxisSpacing: 2),

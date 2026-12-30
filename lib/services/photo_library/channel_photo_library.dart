@@ -2,7 +2,7 @@ import 'package:flutter/services.dart';
 
 import 'photo_library.dart';
 
-/// 네이티브 구현을 부른다. 지금은 Android(PhotoReader.kt)만 있다. iOS에서는 MissingPluginException이 난다.
+/// 네이티브 구현을 부른다. Android는 PhotoReader.kt, iOS는 PhotoReader.swift다.
 class ChannelPhotoLibrary implements PhotoLibrary {
   const ChannelPhotoLibrary();
   static const _m = MethodChannel('araseo/photo_library'), _e = EventChannel('araseo/photo_library/changes');
@@ -41,7 +41,7 @@ class ChannelPhotoLibrary implements PhotoLibrary {
   @override
   Future<List<PhotoMeta>> readMeta(String volume, List<String> ids) async => [
         for (final m in (await _m.invokeListMethod<Map<Object?, Object?>>('readMeta', {'volume': volume, 'ids': ids}))!)
-          PhotoMeta(latitude: m['latitude'] as double?, longitude: m['longitude'] as double?, takenAt: m['takenAt'] as int?, offsetMinutes: m['offsetMinutes'] as int?, locationRead: m['locationRead'] as bool? ?? false, error: m['error'] as String?),
+          PhotoMeta(latitude: m['latitude'] as double?, longitude: m['longitude'] as double?, takenAt: m['takenAt'] as int?, offsetMinutes: m['offsetMinutes'] as int?, locationRead: m['locationRead'] as bool? ?? false, mime: m['mime'] as String?, error: m['error'] as String?),
       ];
 
   @override

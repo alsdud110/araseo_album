@@ -147,7 +147,7 @@ extension AlbumQueries on AlbumDatabase {
     };
     out = StreamController<T>(
       onListen: () {
-        sub = tableUpdates(TableUpdateQuery.onAllTables([assets, stages, places, spotNames, similars])).listen((_) => later());
+        sub = tableUpdates(TableUpdateQuery.onAllTables([assets, stages, places, spotNames, similars, trips, tripPhotos])).listen((_) => later());
         unawaited(run());
       },
       onCancel: () async {

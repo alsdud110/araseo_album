@@ -2940,6 +2940,654 @@ class KeptApartCompanion extends UpdateCompanion<KeptApartData> {
   }
 }
 
+class $TripsTable extends Trips with TableInfo<$TripsTable, Trip> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TripsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<TripKind, int> kind =
+      GeneratedColumn<int>(
+        'kind',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      ).withConverter<TripKind>($TripsTable.$converterkind);
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _kmMeta = const VerificationMeta('km');
+  @override
+  late final GeneratedColumn<int> km = GeneratedColumn<int>(
+    'km',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _fixedMeta = const VerificationMeta('fixed');
+  @override
+  late final GeneratedColumn<bool> fixed = GeneratedColumn<bool>(
+    'fixed',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("fixed" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _hiddenMeta = const VerificationMeta('hidden');
+  @override
+  late final GeneratedColumn<bool> hidden = GeneratedColumn<bool>(
+    'hidden',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("hidden" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, kind, title, km, fixed, hidden];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'trips';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Trip> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    }
+    if (data.containsKey('km')) {
+      context.handle(_kmMeta, km.isAcceptableOrUnknown(data['km']!, _kmMeta));
+    }
+    if (data.containsKey('fixed')) {
+      context.handle(
+        _fixedMeta,
+        fixed.isAcceptableOrUnknown(data['fixed']!, _fixedMeta),
+      );
+    }
+    if (data.containsKey('hidden')) {
+      context.handle(
+        _hiddenMeta,
+        hidden.isAcceptableOrUnknown(data['hidden']!, _hiddenMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Trip map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Trip(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      kind: $TripsTable.$converterkind.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}kind'],
+        )!,
+      ),
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      ),
+      km: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}km'],
+      ),
+      fixed: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}fixed'],
+      )!,
+      hidden: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}hidden'],
+      )!,
+    );
+  }
+
+  @override
+  $TripsTable createAlias(String alias) {
+    return $TripsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<TripKind, int, int> $converterkind =
+      const EnumIndexConverter<TripKind>(TripKind.values);
+}
+
+class Trip extends DataClass implements Insertable<Trip> {
+  final int id;
+  final TripKind kind;
+
+  /// 사용자가 붙인 이름. null이면 볼 때 장소로 짓는다.
+  final String? title;
+
+  /// 자주 찍는 동네와의 거리
+  final int? km;
+  final bool fixed;
+
+  /// 사용자가 "여행이 아니에요"라고 한 묶음. 다시 만들지 않으려고 남겨 둔다.
+  final bool hidden;
+  const Trip({
+    required this.id,
+    required this.kind,
+    this.title,
+    this.km,
+    required this.fixed,
+    required this.hidden,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    {
+      map['kind'] = Variable<int>($TripsTable.$converterkind.toSql(kind));
+    }
+    if (!nullToAbsent || title != null) {
+      map['title'] = Variable<String>(title);
+    }
+    if (!nullToAbsent || km != null) {
+      map['km'] = Variable<int>(km);
+    }
+    map['fixed'] = Variable<bool>(fixed);
+    map['hidden'] = Variable<bool>(hidden);
+    return map;
+  }
+
+  TripsCompanion toCompanion(bool nullToAbsent) {
+    return TripsCompanion(
+      id: Value(id),
+      kind: Value(kind),
+      title: title == null && nullToAbsent
+          ? const Value.absent()
+          : Value(title),
+      km: km == null && nullToAbsent ? const Value.absent() : Value(km),
+      fixed: Value(fixed),
+      hidden: Value(hidden),
+    );
+  }
+
+  factory Trip.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Trip(
+      id: serializer.fromJson<int>(json['id']),
+      kind: $TripsTable.$converterkind.fromJson(
+        serializer.fromJson<int>(json['kind']),
+      ),
+      title: serializer.fromJson<String?>(json['title']),
+      km: serializer.fromJson<int?>(json['km']),
+      fixed: serializer.fromJson<bool>(json['fixed']),
+      hidden: serializer.fromJson<bool>(json['hidden']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'kind': serializer.toJson<int>($TripsTable.$converterkind.toJson(kind)),
+      'title': serializer.toJson<String?>(title),
+      'km': serializer.toJson<int?>(km),
+      'fixed': serializer.toJson<bool>(fixed),
+      'hidden': serializer.toJson<bool>(hidden),
+    };
+  }
+
+  Trip copyWith({
+    int? id,
+    TripKind? kind,
+    Value<String?> title = const Value.absent(),
+    Value<int?> km = const Value.absent(),
+    bool? fixed,
+    bool? hidden,
+  }) => Trip(
+    id: id ?? this.id,
+    kind: kind ?? this.kind,
+    title: title.present ? title.value : this.title,
+    km: km.present ? km.value : this.km,
+    fixed: fixed ?? this.fixed,
+    hidden: hidden ?? this.hidden,
+  );
+  Trip copyWithCompanion(TripsCompanion data) {
+    return Trip(
+      id: data.id.present ? data.id.value : this.id,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      title: data.title.present ? data.title.value : this.title,
+      km: data.km.present ? data.km.value : this.km,
+      fixed: data.fixed.present ? data.fixed.value : this.fixed,
+      hidden: data.hidden.present ? data.hidden.value : this.hidden,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Trip(')
+          ..write('id: $id, ')
+          ..write('kind: $kind, ')
+          ..write('title: $title, ')
+          ..write('km: $km, ')
+          ..write('fixed: $fixed, ')
+          ..write('hidden: $hidden')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, kind, title, km, fixed, hidden);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Trip &&
+          other.id == this.id &&
+          other.kind == this.kind &&
+          other.title == this.title &&
+          other.km == this.km &&
+          other.fixed == this.fixed &&
+          other.hidden == this.hidden);
+}
+
+class TripsCompanion extends UpdateCompanion<Trip> {
+  final Value<int> id;
+  final Value<TripKind> kind;
+  final Value<String?> title;
+  final Value<int?> km;
+  final Value<bool> fixed;
+  final Value<bool> hidden;
+  const TripsCompanion({
+    this.id = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.title = const Value.absent(),
+    this.km = const Value.absent(),
+    this.fixed = const Value.absent(),
+    this.hidden = const Value.absent(),
+  });
+  TripsCompanion.insert({
+    this.id = const Value.absent(),
+    required TripKind kind,
+    this.title = const Value.absent(),
+    this.km = const Value.absent(),
+    this.fixed = const Value.absent(),
+    this.hidden = const Value.absent(),
+  }) : kind = Value(kind);
+  static Insertable<Trip> custom({
+    Expression<int>? id,
+    Expression<int>? kind,
+    Expression<String>? title,
+    Expression<int>? km,
+    Expression<bool>? fixed,
+    Expression<bool>? hidden,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (kind != null) 'kind': kind,
+      if (title != null) 'title': title,
+      if (km != null) 'km': km,
+      if (fixed != null) 'fixed': fixed,
+      if (hidden != null) 'hidden': hidden,
+    });
+  }
+
+  TripsCompanion copyWith({
+    Value<int>? id,
+    Value<TripKind>? kind,
+    Value<String?>? title,
+    Value<int?>? km,
+    Value<bool>? fixed,
+    Value<bool>? hidden,
+  }) {
+    return TripsCompanion(
+      id: id ?? this.id,
+      kind: kind ?? this.kind,
+      title: title ?? this.title,
+      km: km ?? this.km,
+      fixed: fixed ?? this.fixed,
+      hidden: hidden ?? this.hidden,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<int>($TripsTable.$converterkind.toSql(kind.value));
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (km.present) {
+      map['km'] = Variable<int>(km.value);
+    }
+    if (fixed.present) {
+      map['fixed'] = Variable<bool>(fixed.value);
+    }
+    if (hidden.present) {
+      map['hidden'] = Variable<bool>(hidden.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TripsCompanion(')
+          ..write('id: $id, ')
+          ..write('kind: $kind, ')
+          ..write('title: $title, ')
+          ..write('km: $km, ')
+          ..write('fixed: $fixed, ')
+          ..write('hidden: $hidden')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $TripPhotosTable extends TripPhotos
+    with TableInfo<$TripPhotosTable, TripPhoto> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TripPhotosTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _assetIdMeta = const VerificationMeta(
+    'assetId',
+  );
+  @override
+  late final GeneratedColumn<int> assetId = GeneratedColumn<int>(
+    'asset_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES assets (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _tripIdMeta = const VerificationMeta('tripId');
+  @override
+  late final GeneratedColumn<int> tripId = GeneratedColumn<int>(
+    'trip_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES trips (id) ON DELETE CASCADE',
+    ),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<TripPhotoState, int> state =
+      GeneratedColumn<int>(
+        'state',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      ).withConverter<TripPhotoState>($TripPhotosTable.$converterstate);
+  @override
+  List<GeneratedColumn> get $columns => [assetId, tripId, state];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'trip_photos';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TripPhoto> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('asset_id')) {
+      context.handle(
+        _assetIdMeta,
+        assetId.isAcceptableOrUnknown(data['asset_id']!, _assetIdMeta),
+      );
+    }
+    if (data.containsKey('trip_id')) {
+      context.handle(
+        _tripIdMeta,
+        tripId.isAcceptableOrUnknown(data['trip_id']!, _tripIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tripIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {assetId};
+  @override
+  TripPhoto map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TripPhoto(
+      assetId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}asset_id'],
+      )!,
+      tripId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}trip_id'],
+      )!,
+      state: $TripPhotosTable.$converterstate.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}state'],
+        )!,
+      ),
+    );
+  }
+
+  @override
+  $TripPhotosTable createAlias(String alias) {
+    return $TripPhotosTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<TripPhotoState, int, int> $converterstate =
+      const EnumIndexConverter<TripPhotoState>(TripPhotoState.values);
+}
+
+class TripPhoto extends DataClass implements Insertable<TripPhoto> {
+  final int assetId;
+  final int tripId;
+  final TripPhotoState state;
+  const TripPhoto({
+    required this.assetId,
+    required this.tripId,
+    required this.state,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['asset_id'] = Variable<int>(assetId);
+    map['trip_id'] = Variable<int>(tripId);
+    {
+      map['state'] = Variable<int>(
+        $TripPhotosTable.$converterstate.toSql(state),
+      );
+    }
+    return map;
+  }
+
+  TripPhotosCompanion toCompanion(bool nullToAbsent) {
+    return TripPhotosCompanion(
+      assetId: Value(assetId),
+      tripId: Value(tripId),
+      state: Value(state),
+    );
+  }
+
+  factory TripPhoto.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TripPhoto(
+      assetId: serializer.fromJson<int>(json['assetId']),
+      tripId: serializer.fromJson<int>(json['tripId']),
+      state: $TripPhotosTable.$converterstate.fromJson(
+        serializer.fromJson<int>(json['state']),
+      ),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'assetId': serializer.toJson<int>(assetId),
+      'tripId': serializer.toJson<int>(tripId),
+      'state': serializer.toJson<int>(
+        $TripPhotosTable.$converterstate.toJson(state),
+      ),
+    };
+  }
+
+  TripPhoto copyWith({int? assetId, int? tripId, TripPhotoState? state}) =>
+      TripPhoto(
+        assetId: assetId ?? this.assetId,
+        tripId: tripId ?? this.tripId,
+        state: state ?? this.state,
+      );
+  TripPhoto copyWithCompanion(TripPhotosCompanion data) {
+    return TripPhoto(
+      assetId: data.assetId.present ? data.assetId.value : this.assetId,
+      tripId: data.tripId.present ? data.tripId.value : this.tripId,
+      state: data.state.present ? data.state.value : this.state,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TripPhoto(')
+          ..write('assetId: $assetId, ')
+          ..write('tripId: $tripId, ')
+          ..write('state: $state')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(assetId, tripId, state);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TripPhoto &&
+          other.assetId == this.assetId &&
+          other.tripId == this.tripId &&
+          other.state == this.state);
+}
+
+class TripPhotosCompanion extends UpdateCompanion<TripPhoto> {
+  final Value<int> assetId;
+  final Value<int> tripId;
+  final Value<TripPhotoState> state;
+  const TripPhotosCompanion({
+    this.assetId = const Value.absent(),
+    this.tripId = const Value.absent(),
+    this.state = const Value.absent(),
+  });
+  TripPhotosCompanion.insert({
+    this.assetId = const Value.absent(),
+    required int tripId,
+    required TripPhotoState state,
+  }) : tripId = Value(tripId),
+       state = Value(state);
+  static Insertable<TripPhoto> custom({
+    Expression<int>? assetId,
+    Expression<int>? tripId,
+    Expression<int>? state,
+  }) {
+    return RawValuesInsertable({
+      if (assetId != null) 'asset_id': assetId,
+      if (tripId != null) 'trip_id': tripId,
+      if (state != null) 'state': state,
+    });
+  }
+
+  TripPhotosCompanion copyWith({
+    Value<int>? assetId,
+    Value<int>? tripId,
+    Value<TripPhotoState>? state,
+  }) {
+    return TripPhotosCompanion(
+      assetId: assetId ?? this.assetId,
+      tripId: tripId ?? this.tripId,
+      state: state ?? this.state,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (assetId.present) {
+      map['asset_id'] = Variable<int>(assetId.value);
+    }
+    if (tripId.present) {
+      map['trip_id'] = Variable<int>(tripId.value);
+    }
+    if (state.present) {
+      map['state'] = Variable<int>(
+        $TripPhotosTable.$converterstate.toSql(state.value),
+      );
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TripPhotosCompanion(')
+          ..write('assetId: $assetId, ')
+          ..write('tripId: $tripId, ')
+          ..write('state: $state')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $SyncPointsTable extends SyncPoints
     with TableInfo<$SyncPointsTable, SyncPoint> {
   @override
@@ -3469,6 +4117,8 @@ abstract class _$AlbumDatabase extends GeneratedDatabase {
   late final $PrintsTable prints = $PrintsTable(this);
   late final $SimilarsTable similars = $SimilarsTable(this);
   late final $KeptApartTable keptApart = $KeptApartTable(this);
+  late final $TripsTable trips = $TripsTable(this);
+  late final $TripPhotosTable tripPhotos = $TripPhotosTable(this);
   late final $SyncPointsTable syncPoints = $SyncPointsTable(this);
   late final $SettingsTable settings = $SettingsTable(this);
   late final Index assetsTimeline = Index(
@@ -3495,9 +4145,17 @@ abstract class _$AlbumDatabase extends GeneratedDatabase {
     'stages_todo',
     'CREATE INDEX stages_todo ON stages (stage, state)',
   );
+  late final Index printsHash = Index(
+    'prints_hash',
+    'CREATE INDEX prints_hash ON prints (hash)',
+  );
   late final Index similarsGroup = Index(
     'similars_group',
     'CREATE INDEX similars_group ON similars (group_id)',
+  );
+  late final Index tripPhotosTrip = Index(
+    'trip_photos_trip',
+    'CREATE INDEX trip_photos_trip ON trip_photos (trip_id, state)',
   );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -3511,6 +4169,8 @@ abstract class _$AlbumDatabase extends GeneratedDatabase {
     prints,
     similars,
     keptApart,
+    trips,
+    tripPhotos,
     syncPoints,
     settings,
     assetsTimeline,
@@ -3519,7 +4179,9 @@ abstract class _$AlbumDatabase extends GeneratedDatabase {
     assetsPrint,
     assetsBytes,
     stagesTodo,
+    printsHash,
     similarsGroup,
+    tripPhotosTrip,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -3550,6 +4212,20 @@ abstract class _$AlbumDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('kept_apart', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'assets',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('trip_photos', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'trips',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('trip_photos', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -3986,6 +4662,24 @@ final class $$AssetsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$TripPhotosTable, List<TripPhoto>>
+  _tripPhotosRefsTable(_$AlbumDatabase db) => MultiTypedResultKey.fromTable(
+    db.tripPhotos,
+    aliasName: 'assets__id__trip_photos__asset_id',
+  );
+
+  $$TripPhotosTableProcessedTableManager get tripPhotosRefs {
+    final manager = $$TripPhotosTableTableManager(
+      $_db,
+      $_db.tripPhotos,
+    ).filter((f) => f.assetId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_tripPhotosRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$AssetsTableFilterComposer
@@ -4202,6 +4896,31 @@ class $$AssetsTableFilterComposer
           }) => $$KeptApartTableFilterComposer(
             $db: $db,
             $table: $db.keptApart,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> tripPhotosRefs(
+    Expression<bool> Function($$TripPhotosTableFilterComposer f) f,
+  ) {
+    final $$TripPhotosTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.tripPhotos,
+      getReferencedColumn: (t) => t.assetId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TripPhotosTableFilterComposer(
+            $db: $db,
+            $table: $db.tripPhotos,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -4533,6 +5252,31 @@ class $$AssetsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> tripPhotosRefs<T extends Object>(
+    Expression<T> Function($$TripPhotosTableAnnotationComposer a) f,
+  ) {
+    final $$TripPhotosTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.tripPhotos,
+      getReferencedColumn: (t) => t.assetId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TripPhotosTableAnnotationComposer(
+            $db: $db,
+            $table: $db.tripPhotos,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$AssetsTableTableManager
@@ -4554,6 +5298,7 @@ class $$AssetsTableTableManager
             bool printsRefs,
             bool similarsRefs,
             bool keptApartRefs,
+            bool tripPhotosRefs,
           })
         > {
   $$AssetsTableTableManager(_$AlbumDatabase db, $AssetsTable table)
@@ -4666,6 +5411,7 @@ class $$AssetsTableTableManager
                 printsRefs = false,
                 similarsRefs = false,
                 keptApartRefs = false,
+                tripPhotosRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -4674,6 +5420,7 @@ class $$AssetsTableTableManager
                     if (printsRefs) db.prints,
                     if (similarsRefs) db.similars,
                     if (keptApartRefs) db.keptApart,
+                    if (tripPhotosRefs) db.tripPhotos,
                   ],
                   addJoins:
                       <
@@ -4779,6 +5526,26 @@ class $$AssetsTableTableManager
                           referencedColumn: 'asset_id',
                           typedResults: items,
                         ),
+                      if (tripPhotosRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Asset,
+                          $AssetsTable,
+                          TripPhoto,
+                          $TripPhotosTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$AssetsTableReferences
+                              ._tripPhotosRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$AssetsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).tripPhotosRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'asset_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -4805,6 +5572,7 @@ typedef $$AssetsTableProcessedTableManager =
         bool printsRefs,
         bool similarsRefs,
         bool keptApartRefs,
+        bool tripPhotosRefs,
       })
     >;
 typedef $$SpotNamesTableCreateCompanionBuilder = SpotNamesCompanion Function({
@@ -6136,6 +6904,670 @@ typedef $$KeptApartTableProcessedTableManager =
       KeptApartData,
       PrefetchHooks Function({bool assetId})
     >;
+typedef $$TripsTableCreateCompanionBuilder = TripsCompanion Function({
+  Value<int> id,
+  required TripKind kind,
+  Value<String?> title,
+  Value<int?> km,
+  Value<bool> fixed,
+  Value<bool> hidden,
+});
+typedef $$TripsTableUpdateCompanionBuilder = TripsCompanion Function({
+  Value<int> id,
+  Value<TripKind> kind,
+  Value<String?> title,
+  Value<int?> km,
+  Value<bool> fixed,
+  Value<bool> hidden,
+});
+
+final class $$TripsTableReferences
+    extends BaseReferences<_$AlbumDatabase, $TripsTable, Trip> {
+  $$TripsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$TripPhotosTable, List<TripPhoto>>
+  _tripPhotosRefsTable(_$AlbumDatabase db) => MultiTypedResultKey.fromTable(
+    db.tripPhotos,
+    aliasName: 'trips__id__trip_photos__trip_id',
+  );
+
+  $$TripPhotosTableProcessedTableManager get tripPhotosRefs {
+    final manager = $$TripPhotosTableTableManager(
+      $_db,
+      $_db.tripPhotos,
+    ).filter((f) => f.tripId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_tripPhotosRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$TripsTableFilterComposer
+    extends Composer<_$AlbumDatabase, $TripsTable> {
+  $$TripsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<TripKind, TripKind, int> get kind =>
+      $composableBuilder(
+        column: $table.kind,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get km => $composableBuilder(
+    column: $table.km,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get fixed => $composableBuilder(
+    column: $table.fixed,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get hidden => $composableBuilder(
+    column: $table.hidden,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> tripPhotosRefs(
+    Expression<bool> Function($$TripPhotosTableFilterComposer f) f,
+  ) {
+    final $$TripPhotosTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.tripPhotos,
+      getReferencedColumn: (t) => t.tripId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TripPhotosTableFilterComposer(
+            $db: $db,
+            $table: $db.tripPhotos,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$TripsTableOrderingComposer
+    extends Composer<_$AlbumDatabase, $TripsTable> {
+  $$TripsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get km => $composableBuilder(
+    column: $table.km,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get fixed => $composableBuilder(
+    column: $table.fixed,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get hidden => $composableBuilder(
+    column: $table.hidden,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$TripsTableAnnotationComposer
+    extends Composer<_$AlbumDatabase, $TripsTable> {
+  $$TripsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<TripKind, int> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<int> get km =>
+      $composableBuilder(column: $table.km, builder: (column) => column);
+
+  GeneratedColumn<bool> get fixed =>
+      $composableBuilder(column: $table.fixed, builder: (column) => column);
+
+  GeneratedColumn<bool> get hidden =>
+      $composableBuilder(column: $table.hidden, builder: (column) => column);
+
+  Expression<T> tripPhotosRefs<T extends Object>(
+    Expression<T> Function($$TripPhotosTableAnnotationComposer a) f,
+  ) {
+    final $$TripPhotosTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.tripPhotos,
+      getReferencedColumn: (t) => t.tripId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TripPhotosTableAnnotationComposer(
+            $db: $db,
+            $table: $db.tripPhotos,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$TripsTableTableManager
+    extends
+        RootTableManager<
+          _$AlbumDatabase,
+          $TripsTable,
+          Trip,
+          $$TripsTableFilterComposer,
+          $$TripsTableOrderingComposer,
+          $$TripsTableAnnotationComposer,
+          $$TripsTableCreateCompanionBuilder,
+          $$TripsTableUpdateCompanionBuilder,
+          (Trip, $$TripsTableReferences),
+          Trip,
+          PrefetchHooks Function({bool tripPhotosRefs})
+        > {
+  $$TripsTableTableManager(_$AlbumDatabase db, $TripsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$TripsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TripsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$TripsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<TripKind> kind = const Value.absent(),
+                Value<String?> title = const Value.absent(),
+                Value<int?> km = const Value.absent(),
+                Value<bool> fixed = const Value.absent(),
+                Value<bool> hidden = const Value.absent(),
+              }) => TripsCompanion(
+                id: id,
+                kind: kind,
+                title: title,
+                km: km,
+                fixed: fixed,
+                hidden: hidden,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required TripKind kind,
+                Value<String?> title = const Value.absent(),
+                Value<int?> km = const Value.absent(),
+                Value<bool> fixed = const Value.absent(),
+                Value<bool> hidden = const Value.absent(),
+              }) => TripsCompanion.insert(
+                id: id,
+                kind: kind,
+                title: title,
+                km: km,
+                fixed: fixed,
+                hidden: hidden,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$TripsTable, Trip>(table),
+                  $$TripsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({tripPhotosRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (tripPhotosRefs) db.tripPhotos],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (tripPhotosRefs)
+                    await $_getPrefetchedDataByColumns<
+                      Trip,
+                      $TripsTable,
+                      TripPhoto,
+                      $TripPhotosTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$TripsTableReferences
+                          ._tripPhotosRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$TripsTableReferences(db, table, p0).tripPhotosRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'trip_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$TripsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AlbumDatabase,
+      $TripsTable,
+      Trip,
+      $$TripsTableFilterComposer,
+      $$TripsTableOrderingComposer,
+      $$TripsTableAnnotationComposer,
+      $$TripsTableCreateCompanionBuilder,
+      $$TripsTableUpdateCompanionBuilder,
+      (Trip, $$TripsTableReferences),
+      Trip,
+      PrefetchHooks Function({bool tripPhotosRefs})
+    >;
+typedef $$TripPhotosTableCreateCompanionBuilder = TripPhotosCompanion Function({
+  Value<int> assetId,
+  required int tripId,
+  required TripPhotoState state,
+});
+typedef $$TripPhotosTableUpdateCompanionBuilder = TripPhotosCompanion Function({
+  Value<int> assetId,
+  Value<int> tripId,
+  Value<TripPhotoState> state,
+});
+
+final class $$TripPhotosTableReferences
+    extends BaseReferences<_$AlbumDatabase, $TripPhotosTable, TripPhoto> {
+  $$TripPhotosTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $AssetsTable _assetIdTable(_$AlbumDatabase db) =>
+      db.assets.createAlias('trip_photos__asset_id__assets__id');
+
+  $$AssetsTableProcessedTableManager get assetId {
+    final $_column = $_itemColumn<int>('asset_id')!;
+
+    final manager = $$AssetsTableTableManager(
+      $_db,
+      $_db.assets,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_assetIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $TripsTable _tripIdTable(_$AlbumDatabase db) =>
+      db.trips.createAlias('trip_photos__trip_id__trips__id');
+
+  $$TripsTableProcessedTableManager get tripId {
+    final $_column = $_itemColumn<int>('trip_id')!;
+
+    final manager = $$TripsTableTableManager(
+      $_db,
+      $_db.trips,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_tripIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$TripPhotosTableFilterComposer
+    extends Composer<_$AlbumDatabase, $TripPhotosTable> {
+  $$TripPhotosTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnWithTypeConverterFilters<TripPhotoState, TripPhotoState, int>
+  get state => $composableBuilder(
+    column: $table.state,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  $$AssetsTableFilterComposer get assetId {
+    final $$AssetsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.assetId,
+      referencedTable: $db.assets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AssetsTableFilterComposer(
+            $db: $db,
+            $table: $db.assets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$TripsTableFilterComposer get tripId {
+    final $$TripsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.tripId,
+      referencedTable: $db.trips,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TripsTableFilterComposer(
+            $db: $db,
+            $table: $db.trips,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$TripPhotosTableOrderingComposer
+    extends Composer<_$AlbumDatabase, $TripPhotosTable> {
+  $$TripPhotosTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get state => $composableBuilder(
+    column: $table.state,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$AssetsTableOrderingComposer get assetId {
+    final $$AssetsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.assetId,
+      referencedTable: $db.assets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AssetsTableOrderingComposer(
+            $db: $db,
+            $table: $db.assets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$TripsTableOrderingComposer get tripId {
+    final $$TripsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.tripId,
+      referencedTable: $db.trips,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TripsTableOrderingComposer(
+            $db: $db,
+            $table: $db.trips,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$TripPhotosTableAnnotationComposer
+    extends Composer<_$AlbumDatabase, $TripPhotosTable> {
+  $$TripPhotosTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumnWithTypeConverter<TripPhotoState, int> get state =>
+      $composableBuilder(column: $table.state, builder: (column) => column);
+
+  $$AssetsTableAnnotationComposer get assetId {
+    final $$AssetsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.assetId,
+      referencedTable: $db.assets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AssetsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.assets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$TripsTableAnnotationComposer get tripId {
+    final $$TripsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.tripId,
+      referencedTable: $db.trips,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TripsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.trips,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$TripPhotosTableTableManager
+    extends
+        RootTableManager<
+          _$AlbumDatabase,
+          $TripPhotosTable,
+          TripPhoto,
+          $$TripPhotosTableFilterComposer,
+          $$TripPhotosTableOrderingComposer,
+          $$TripPhotosTableAnnotationComposer,
+          $$TripPhotosTableCreateCompanionBuilder,
+          $$TripPhotosTableUpdateCompanionBuilder,
+          (TripPhoto, $$TripPhotosTableReferences),
+          TripPhoto,
+          PrefetchHooks Function({bool assetId, bool tripId})
+        > {
+  $$TripPhotosTableTableManager(_$AlbumDatabase db, $TripPhotosTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$TripPhotosTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TripPhotosTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$TripPhotosTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> assetId = const Value.absent(),
+                Value<int> tripId = const Value.absent(),
+                Value<TripPhotoState> state = const Value.absent(),
+              }) => TripPhotosCompanion(
+                assetId: assetId,
+                tripId: tripId,
+                state: state,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> assetId = const Value.absent(),
+                required int tripId,
+                required TripPhotoState state,
+              }) => TripPhotosCompanion.insert(
+                assetId: assetId,
+                tripId: tripId,
+                state: state,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$TripPhotosTable, TripPhoto>(table),
+                  $$TripPhotosTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({assetId = false, tripId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (assetId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.assetId,
+                        referencedTable: $$TripPhotosTableReferences
+                            ._assetIdTable(db),
+                        referencedColumn: $$TripPhotosTableReferences
+                            ._assetIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+                    if (tripId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.tripId,
+                        referencedTable: $$TripPhotosTableReferences
+                            ._tripIdTable(db),
+                        referencedColumn: $$TripPhotosTableReferences
+                            ._tripIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$TripPhotosTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AlbumDatabase,
+      $TripPhotosTable,
+      TripPhoto,
+      $$TripPhotosTableFilterComposer,
+      $$TripPhotosTableOrderingComposer,
+      $$TripPhotosTableAnnotationComposer,
+      $$TripPhotosTableCreateCompanionBuilder,
+      $$TripPhotosTableUpdateCompanionBuilder,
+      (TripPhoto, $$TripPhotosTableReferences),
+      TripPhoto,
+      PrefetchHooks Function({bool assetId, bool tripId})
+    >;
 typedef $$SyncPointsTableCreateCompanionBuilder = SyncPointsCompanion Function({
   required String volume,
   required String version,
@@ -6475,6 +7907,10 @@ class $AlbumDatabaseManager {
       $$SimilarsTableTableManager(_db, _db.similars);
   $$KeptApartTableTableManager get keptApart =>
       $$KeptApartTableTableManager(_db, _db.keptApart);
+  $$TripsTableTableManager get trips =>
+      $$TripsTableTableManager(_db, _db.trips);
+  $$TripPhotosTableTableManager get tripPhotos =>
+      $$TripPhotosTableTableManager(_db, _db.tripPhotos);
   $$SyncPointsTableTableManager get syncPoints =>
       $$SyncPointsTableTableManager(_db, _db.syncPoints);
   $$SettingsTableTableManager get settings =>

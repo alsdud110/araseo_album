@@ -1,6 +1,6 @@
-# 아키텍처 (PART 2~3)
+# 아키텍처
 
-상태: Android 코드 작성과 릴리스 빌드까지 됨. **네이티브 코드는 아직 기기나 에뮬레이터에서 실행하지 않았다.** iOS는 창구만 있고 구현이 없다. 결정 근거는 [DECISIONS.md](DECISIONS.md) D-024~D-043.
+상태: Android 코드 작성과 릴리스 빌드까지 됨. **네이티브 코드는 아직 기기나 에뮬레이터에서 실행하지 않았다.** iOS(PhotoKit)는 코드만 있고 컴파일하지 않았다. 결정 근거는 [DECISIONS.md](DECISIONS.md) D-024~D-050.
 
 ## 1. 구조
 
@@ -17,6 +17,8 @@
 | `lib/services/photo_library/` | 사진첩 접근의 약속과 채널 연결 | DB |
 | `lib/services/geolocation/` | 장소 판정 단계와 별도 isolate | 화면 |
 | `lib/services/similar/` | 지문, 닮은 사진 묶기 | 화면, 플랫폼 API |
+| `lib/services/trips/` | 여행과 많이 찍은 날 찾기 | 화면, 플랫폼 API |
+| `ios/Runner/Photo*.swift` | iOS 사진첩 읽기. Android와 같은 창구 | DB |
 | `lib/core/database/` | 테이블, 이관, 집계 조회 | 플랫폼 API |
 | `android/.../PhotoReader.kt` | MediaStore와 사진 파일 읽기 | DB, 앱 상태 |
 | `packages/album_design/` | 색, 글꼴, 공통 컴포넌트 | 데이터 |
@@ -88,6 +90,6 @@ PoC는 Kotlin이 DB를 썼다. 제품에서는 네이티브가 읽은 결과를 
 
 ## 7. 한계
 
-- **iOS 구현 없음.** 실행하면 "아직 쓸 수 없어요" 화면이 나온다. 이 PC에서 Swift를 빌드할 수 없다.
+- **iOS는 문법만 확인했다.** 이 PC에서 Swift를 빌드할 수 없다. 원본이 iCloud에만 있는 사진은 기기에 작은 사진이 남아 있을 때만 닮은 사진을 찾는다. 바뀐 것이 있으면 목록 전체를 다시 읽는다. 시차 기록이 없는 사진은 경도로 시차를 짐작한다.
 - 앱을 닫으면 분석이 멈춘다. 백그라운드 실행은 넣지 않았다(D-005).
 - 촬영 시각에 시차가 없으면 지금 기기의 시간대로 본다. 해외여행 사진은 날짜가 어긋날 수 있다.

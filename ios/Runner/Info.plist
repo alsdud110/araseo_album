@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>PHPhotoLibraryPreventAutomaticLimitedAccessAlert</key>
+	<true/>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>사진을 날짜와 장소별로 묶어 보여 드려요. 사진은 이 기기 밖으로 보내지 않아요.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>

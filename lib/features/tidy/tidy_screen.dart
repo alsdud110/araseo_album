@@ -17,7 +17,7 @@ String _why(SimilarSet g) {
   final n = g.ids.indexOf(g.best) + 1;
   return switch (g.kind) {
     SimilarKind.same => '똑같은 파일이에요.',
-    SimilarKind.copy => '크기나 화질만 다른 사본 같아요. $n번이 가장 커요.',
+    SimilarKind.copy => '크기나 화질만 다른 사본 같아요. $n번을 추천해요.',
     SimilarKind.burst => '잇따라 찍은 사진이에요. $n번이 가장 또렷해요.',
   };
 }

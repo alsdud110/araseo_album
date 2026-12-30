@@ -14,7 +14,7 @@ Future<void> main() async {
   try {
     db = AlbumDatabase.open(await library.dataDirectory());
   } catch (_) {
-    // iOS처럼 사진 접근 구현이 아직 없는 플랫폼
+    // 사진 접근 구현이 없는 플랫폼이거나 기록 폴더를 만들지 못했다.
     return runApp(const UnsupportedApp());
   }
   runApp(ProviderScope(overrides: [databaseProvider.overrideWithValue(db), photoLibraryProvider.overrideWithValue(library)], child: const AlbumApp()));

@@ -7,6 +7,7 @@ import 'package:araseo_album/app/app.dart';
 import 'package:araseo_album/core/database/database.dart';
 import 'package:araseo_album/features/albums/map_screen.dart';
 import 'package:araseo_album/services/analysis_queue/organizer.dart';
+import 'package:araseo_album/features/trips/trip_widgets.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/rendering.dart' show OffsetLayer;
 import 'package:flutter/services.dart';
@@ -54,6 +55,12 @@ void main() {
     for (var i = 0; i < 5; i++) {
       lib.put(++id, lat: null, lon: null);
     }
+    // 평소 지내는 동네. 닷새마다 한 장
+    for (var i = 0; i < 30; i++) {
+      lib.put(++id, taken: DateTime.utc(2025, 9, 10 + i * 5, 3).millisecondsSinceEpoch, lat: 37.55, lon: 126.97);
+    }
+    // 제주 여행 중에 위치 없이 찍힌 사진
+    lib.put(10, taken: DateTime.utc(2026, 10, 3, 1, 9).millisecondsSinceEpoch, lat: null, lon: null);
     lib.put(++id, taken: DateTime.utc(2024, 3, 4).millisecondsSinceEpoch, lat: null, lon: null, name: 'Screenshot_1.png');
     // 다섯 장은 잇따라 찍은 사진, 두 장은 메신저로 다시 받은 사본
     for (var i = 0; i < 5; i++) {
@@ -192,10 +199,54 @@ void main() {
     await tap(t, find.text('묶음 풀기'));
     await t.pump(const Duration(seconds: 3));
     expect(text('2024년 6월 2일, 5장'), findsNothing);
-    expect(text('크기나 화질만 다른 사본 같아요. 2번이 가장 커요.').evaluate().length + text('크기나 화질만 다른 사본 같아요. 1번이 가장 커요.').evaluate().length, 1);
+    expect(text('크기나 화질만 다른 사본 같아요. 1번을 추천해요.').evaluate().length, 1);
     await tap(t, find.text('홈'));
     await tap(t, text('닮은 사진 묶음'));
     await shot(t, '18_from_home');
+    await tap(t, find.text('홈'));
+    await tap(t, text('제주 여행'));
+    expect(text('2026년 10월 3일 – 10월 5일, 60장'), findsOneWidget);
+    await shot(t, '19_trip');
+    await tap(t, find.text('이렇게 묶은 이유'));
+    expect(text('짐작한 사진 1장'), findsOneWidget);
+    await shot(t, '20_why');
+    await tap(t, find.text('짐작한 사진 보기'));
+    expect(find.byType(PhotoCell), findsOneWidget);
+    await back(t);
+    await t.ensureVisible(find.byType(PhotoCell).first);
+    await t.longPress(find.byType(PhotoCell).first);
+    await settle(t);
+    await shot(t, '21_photo');
+    await tap(t, text('이 여행에서 빼기'));
+    await tap(t, find.byTooltip('여행 고치기'));
+    expect(text('뒤 여행과 합치기'), findsNothing);
+    await tap(t, text('여기서 나누기'));
+    await shot(t, '22_edit');
+    await tap(t, find.text('두 여행으로 저장'));
+    await shot(t, '23_split');
+    expect(text('2026년 10월 3일 – 10월 5일, 59장'), findsNothing);
+    await tap(t, find.byTooltip('여행 고치기'));
+    await tap(t, text('뒤 여행과 합치기'));
+    await shot(t, '24_merge');
+    await tap(t, find.text('합치기'));
+    await t.drag(find.byType(CustomScrollView).last, const Offset(0, 5000));
+    await settle(t);
+    expect(text('2026년 10월 3일 – 10월 5일, 59장'), findsOneWidget);
+    await tap(t, find.byTooltip('더 보기'));
+    await tap(t, text('이름 바꾸기'));
+    await t.enterText(find.byType(TextField), '할머니랑 제주');
+    await tap(t, find.text('저장'));
+    expect(text('할머니랑 제주'), findsOneWidget);
+    await t.pump(const Duration(seconds: 6));
+    await tap(t, find.byTooltip('더 보기'));
+    await tap(t, text('여행이 아니에요'));
+    expect(text('할머니랑 제주'), findsNothing);
+    await tap(t, find.text('되돌리기'));
+    expect(text('할머니랑 제주'), findsOneWidget);
+    await tap(t, find.text('앨범'));
+    await tap(t, find.text('모두 보기'));
+    await shot(t, '25_trips');
+    expect([text('할머니랑 제주').evaluate().length, find.byType(TripRow).evaluate().length, text('부산 여행').evaluate().length], [1, 3, 1]);
   }
 
   for (final (name, scale, size, mode) in [('light', 1.0, const Size(390, 844), Brightness.light), ('dark', 1.0, const Size(390, 844), Brightness.dark), ('big', 2.0, const Size(360, 740), Brightness.light), ('small', 1.3, const Size(320, 640), Brightness.light), ('wide', 1.0, const Size(900, 420), Brightness.light)]) {

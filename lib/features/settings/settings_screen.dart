@@ -28,7 +28,7 @@ class SettingsScreen extends ConsumerWidget {
           LineRow('처음부터 다시 보기', note: '사진 파일의 날짜와 장소를 다시 읽어요', onTap: () => _confirm(context, ['처음부터', '다시 볼까요?'], '사진이 많으면 오래 걸려요.', '다시 보기', '처음부터 다시 봐요', organizer.reanalyze)),
           const SectionTitle('개인정보'),
           LineRow('사진 접근', note: switch (s.access.scope) { AccessScope.full => '모든 사진', AccessScope.partial => '고른 사진만', AccessScope.none => '꺼짐' }, onTap: organizer.openSettings),
-          LineRow('분석 기록 지우기', note: '원본 사진은 지워지지 않아요', onTap: () => _confirm(context, ['분석 기록을', '모두 지울까요?'], '날짜와 장소를 읽은 기록이 사라지고 첫 화면으로 돌아가요. 원본 사진은 그대로예요.', '지우기', '기록을 지웠어요', organizer.wipe, leave: true)),
+          LineRow('분석 기록 지우기', note: '원본 사진은 지워지지 않아요', onTap: () => _confirm(context, ['분석 기록을', '모두 지울까요?'], '날짜와 장소를 읽은 기록, 직접 고친 여행과 이름이 모두 사라지고 첫 화면으로 돌아가요. 원본 사진은 그대로예요.', '지우기', '기록을 지웠어요', organizer.wipe, leave: true)),
           const SectionTitle('앱'),
           LineRow('지도 자료 출처', onTap: () => push<void>(context, const SourcesScreen())),
           LineRow('오픈소스 라이선스', onTap: () => showLicensePage(context: context, applicationName: '알아서앨범')),

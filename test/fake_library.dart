@@ -21,7 +21,7 @@ class FakeLibrary implements PhotoLibrary {
   int? failPageAt;
   int _pages = 0;
 
-  void put(int id, {int? taken, int size = 100, int modified = 1, String? name, String path = 'DCIM/', int width = 10, int height = 10, double? lat = 37.5, double? lon = 127.0, int? fileTaken, String? error}) => photos[id] = FakePhoto(PhotoEntry(id: '$id', name: name ?? 'p$id.jpg', path: path, mime: 'image/jpeg', size: size, width: width, height: height, takenAt: taken, modifiedAt: modified), ++generation, lat, lon, fileTaken, error);
+  void put(int id, {int? taken, int size = 100, int modified = 1, String? name, String path = 'DCIM/', String mime = 'image/jpeg', int width = 10, int height = 10, double? lat = 37.5, double? lon = 127.0, int? fileTaken, String? error}) => photos[id] = FakePhoto(PhotoEntry(id: '$id', name: name ?? 'p$id.jpg', path: path, mime: mime, size: size, width: width, height: height, takenAt: taken, modifiedAt: modified), ++generation, lat, lon, fileTaken, error);
 
   void renumber(int by) {
     final old = Map.of(photos);
