@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/database/albums.dart';
 import '../../core/database/database.dart';
 import '../geolocation/geo_worker.dart';
+import '../image_ai/image_stages.dart';
+import '../image_ai/tag_set.dart';
 import '../geolocation/place_stage.dart';
 import '../photo_library/photo_library.dart';
 import 'analysis_engine.dart';
@@ -19,10 +21,14 @@ final placeResolverProvider = Provider<PlaceResolver>((ref) {
   ref.onDispose(worker.close);
   return worker;
 });
-final stagesProvider = Provider<List<AnalysisStage<Object?>>>((ref) => [MetadataStage(ref.watch(photoLibraryProvider)), PlaceStage(ref.watch(placeResolverProvider))]);
+final tagSetProvider = Provider<TagSet>((_) => throw UnimplementedError('main에서 넣는다'));
+final stagesProvider = Provider<List<AnalysisStage<Object?>>>((ref) {
+  final library = ref.watch(photoLibraryProvider);
+  return [MetadataStage(library), PlaceStage(ref.watch(placeResolverProvider)), EmbedStage(library), TagStage(ref.watch(databaseProvider), ref.watch(tagSetProvider))];
+});
 final countsProvider = StreamProvider<Counts>((ref) {
-  final db = ref.watch(databaseProvider);
-  return db.live(() => db.counts(MetadataStage.stageId));
+  final db = ref.watch(databaseProvider), limited = ref.watch(organizerProvider.select((s) => s.limited));
+  return db.live(() => db.progress([MetadataStage.stageId, if (!limited) EmbedStage.stageId]));
 });
 final organizerProvider = NotifierProvider<Organizer, OrganizerState>(Organizer.new);
 
@@ -30,11 +36,14 @@ enum Phase { loading, intro, idle, syncing, analyzing, cooling, failed }
 
 @immutable
 class OrganizerState {
-  const OrganizerState({this.phase = Phase.loading, this.access = const PhotoAccess(AccessScope.none, location: false), this.paused = false});
+  const OrganizerState({this.phase = Phase.loading, this.access = const PhotoAccess(AccessScope.none, location: false), this.paused = false, this.limited = false});
   final Phase phase;
   final PhotoAccess access;
   final bool paused;
-  OrganizerState copyWith({Phase? phase, PhotoAccess? access, bool? paused}) => OrganizerState(phase: phase ?? this.phase, access: access ?? this.access, paused: paused ?? this.paused);
+
+  /// 이미지 모델을 켜지 못해 내용은 살펴보지 못하는 상태
+  final bool limited;
+  OrganizerState copyWith({Phase? phase, PhotoAccess? access, bool? paused, bool? limited}) => OrganizerState(phase: phase ?? this.phase, access: access ?? this.access, paused: paused ?? this.paused, limited: limited ?? this.limited);
 }
 
 /// 권한 확인 → 동기화 → 분석의 순서를 맡는다. 앱을 열 때, 돌아올 때, 사진첩이 바뀔 때 다시 돈다.
@@ -97,7 +106,7 @@ class Organizer extends Notifier<OrganizerState> {
         state = state.copyWith(phase: Phase.analyzing);
         final why = await _engine.run();
         if (!ref.mounted) return;
-        state = state.copyWith(phase: why == StopReason.overheated ? Phase.cooling : Phase.idle);
+        state = state.copyWith(phase: why == StopReason.overheated ? Phase.cooling : Phase.idle, limited: switch (why) { StopReason.limited => true, StopReason.finished => false, _ => null });
         if (why == StopReason.overheated) _cooldown = Timer(const Duration(minutes: 1), refresh);
       } catch (e) {
         // 오류 내용에는 파일 경로가 들어갈 수 있다. 종류만, 개발 중에만 남긴다.

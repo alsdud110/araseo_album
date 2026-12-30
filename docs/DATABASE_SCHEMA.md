@@ -1,4 +1,4 @@
-# DB 스키마 v2
+# DB 스키마 v3
 
 정의: `lib/core/database/database.dart`. 스냅샷: `drift_schemas/`. SQLite(WAL), 파일은 `no_backup/album.db`.
 
@@ -10,6 +10,8 @@
 | `places` | 행정구역 | (`country_code`, `region`, `district`)가 유일. 해외의 `district`는 가까운 도시 |
 | `spot_names` | 사용자가 붙인 자리 이름 | 좌표로 기억한다. 재분석이 지우지 않고, 기록 지우기는 지운다 |
 | `stages` | 사진 × 분석 단계 | 기본 키 (`asset_id`, `stage`)가 중복 저장을 막는다. 상태, 버전, 시도 횟수, 실패 사유 |
+| `embeddings` | 사진 내용 벡터 | int8 768바이트. 태그 기준을 바꿀 때 사진을 다시 열지 않게 한다 |
+| `photo_tags` | 사진에 붙은 태그 | 기본 키 (`asset_id`, `tag`). `score`는 확률이 아니다. `source`: 0 모델, 1 규칙, 2 사용자가 붙임, 3 사용자가 뗌 |
 | `sync_points` | 저장소별 기준점 | `scope`가 비어 있으면 전체 조회가 필요하다 |
 | `settings` | 키와 값 | `started`, `paused` |
 
@@ -24,7 +26,8 @@
 | PhotoAsset, PhotoMetadata | `assets` 하나로 합침. 항상 함께 읽고 1:1이다 |
 | PhotoAnalysis, AnalysisJob, AnalysisCheckpoint, AnalysisModelVersion | `stages` 하나로 합침. 상태가 두 곳에 있으면 어긋날 수 있다 |
 | AppSettings | `settings` |
-| PhotoHash, PhotoEmbedding, PhotoLabel, SimilarPhotoGroup(+Member) | PART 4~5에서 더함 |
+| PhotoEmbedding, PhotoLabel | `embeddings`, `photo_tags`. 태그 이름은 DB가 아니라 `assets/tags.json`에 있다 |
+| PhotoHash, SimilarPhotoGroup(+Member) | PART 5에서 더함 |
 | LocationCluster | `places`와 `spot_names`. 찍은 자리는 저장하지 않고 볼 때 묶는다 |
 | EventAlbum(+Member) | PART 6에서 더함 |
 | VirtualAlbum(+Member) | 날짜·장소 앨범은 조건으로 대신함(D-030) |
@@ -41,6 +44,8 @@
 
 v1 → v2: `places`, `spot_names`를 만들고 `assets`에 `day`, `place_id`를 더한 뒤 `day`를 기존 촬영 시각으로 채운다. 자료가 든 v1로 시험했다. 장소는 다음 동기화 때 2단계가 채운다.
 
+v2 → v3: `embeddings`, `photo_tags`를 만든다. 기존 자료는 바꾸지 않는다. 사용자가 고친 태그(2, 3)는 재분석이 지우지 않고, 기록 지우기는 지운다.
+
 ## 용량
 
-PC에서 합성 10만 장(위치 5,000장)을 넣었을 때 약 21MB다. 임베딩은 모델이 정해진 뒤 계산한다.
+PC에서 합성 10만 장(위치 5,000장)을 넣었을 때 약 21MB다. 벡터는 5만 장에 약 38MB가 더해진다(계산값).

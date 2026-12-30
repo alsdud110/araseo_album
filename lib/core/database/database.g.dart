@@ -1724,6 +1724,517 @@ class SpotNamesCompanion extends UpdateCompanion<SpotName> {
   }
 }
 
+class $EmbeddingsTable extends Embeddings
+    with TableInfo<$EmbeddingsTable, Embedding> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $EmbeddingsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _assetIdMeta = const VerificationMeta(
+    'assetId',
+  );
+  @override
+  late final GeneratedColumn<int> assetId = GeneratedColumn<int>(
+    'asset_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES assets (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _vectorMeta = const VerificationMeta('vector');
+  @override
+  late final GeneratedColumn<Uint8List> vector = GeneratedColumn<Uint8List>(
+    'vector',
+    aliasedName,
+    false,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [assetId, vector];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'embeddings';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Embedding> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('asset_id')) {
+      context.handle(
+        _assetIdMeta,
+        assetId.isAcceptableOrUnknown(data['asset_id']!, _assetIdMeta),
+      );
+    }
+    if (data.containsKey('vector')) {
+      context.handle(
+        _vectorMeta,
+        vector.isAcceptableOrUnknown(data['vector']!, _vectorMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_vectorMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {assetId};
+  @override
+  Embedding map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Embedding(
+      assetId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}asset_id'],
+      )!,
+      vector: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}vector'],
+      )!,
+    );
+  }
+
+  @override
+  $EmbeddingsTable createAlias(String alias) {
+    return $EmbeddingsTable(attachedDatabase, alias);
+  }
+}
+
+class Embedding extends DataClass implements Insertable<Embedding> {
+  final int assetId;
+  final Uint8List vector;
+  const Embedding({required this.assetId, required this.vector});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['asset_id'] = Variable<int>(assetId);
+    map['vector'] = Variable<Uint8List>(vector);
+    return map;
+  }
+
+  EmbeddingsCompanion toCompanion(bool nullToAbsent) {
+    return EmbeddingsCompanion(assetId: Value(assetId), vector: Value(vector));
+  }
+
+  factory Embedding.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Embedding(
+      assetId: serializer.fromJson<int>(json['assetId']),
+      vector: serializer.fromJson<Uint8List>(json['vector']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'assetId': serializer.toJson<int>(assetId),
+      'vector': serializer.toJson<Uint8List>(vector),
+    };
+  }
+
+  Embedding copyWith({int? assetId, Uint8List? vector}) => Embedding(
+    assetId: assetId ?? this.assetId,
+    vector: vector ?? this.vector,
+  );
+  Embedding copyWithCompanion(EmbeddingsCompanion data) {
+    return Embedding(
+      assetId: data.assetId.present ? data.assetId.value : this.assetId,
+      vector: data.vector.present ? data.vector.value : this.vector,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Embedding(')
+          ..write('assetId: $assetId, ')
+          ..write('vector: $vector')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(assetId, $driftBlobEquality.hash(vector));
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Embedding &&
+          other.assetId == this.assetId &&
+          $driftBlobEquality.equals(other.vector, this.vector));
+}
+
+class EmbeddingsCompanion extends UpdateCompanion<Embedding> {
+  final Value<int> assetId;
+  final Value<Uint8List> vector;
+  const EmbeddingsCompanion({
+    this.assetId = const Value.absent(),
+    this.vector = const Value.absent(),
+  });
+  EmbeddingsCompanion.insert({
+    this.assetId = const Value.absent(),
+    required Uint8List vector,
+  }) : vector = Value(vector);
+  static Insertable<Embedding> custom({
+    Expression<int>? assetId,
+    Expression<Uint8List>? vector,
+  }) {
+    return RawValuesInsertable({
+      if (assetId != null) 'asset_id': assetId,
+      if (vector != null) 'vector': vector,
+    });
+  }
+
+  EmbeddingsCompanion copyWith({
+    Value<int>? assetId,
+    Value<Uint8List>? vector,
+  }) {
+    return EmbeddingsCompanion(
+      assetId: assetId ?? this.assetId,
+      vector: vector ?? this.vector,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (assetId.present) {
+      map['asset_id'] = Variable<int>(assetId.value);
+    }
+    if (vector.present) {
+      map['vector'] = Variable<Uint8List>(vector.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('EmbeddingsCompanion(')
+          ..write('assetId: $assetId, ')
+          ..write('vector: $vector')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $PhotoTagsTable extends PhotoTags
+    with TableInfo<$PhotoTagsTable, PhotoTag> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PhotoTagsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _assetIdMeta = const VerificationMeta(
+    'assetId',
+  );
+  @override
+  late final GeneratedColumn<int> assetId = GeneratedColumn<int>(
+    'asset_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES assets (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _tagMeta = const VerificationMeta('tag');
+  @override
+  late final GeneratedColumn<String> tag = GeneratedColumn<String>(
+    'tag',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _scoreMeta = const VerificationMeta('score');
+  @override
+  late final GeneratedColumn<double> score = GeneratedColumn<double>(
+    'score',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<TagSource, int> source =
+      GeneratedColumn<int>(
+        'source',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      ).withConverter<TagSource>($PhotoTagsTable.$convertersource);
+  @override
+  List<GeneratedColumn> get $columns => [assetId, tag, score, source];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'photo_tags';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PhotoTag> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('asset_id')) {
+      context.handle(
+        _assetIdMeta,
+        assetId.isAcceptableOrUnknown(data['asset_id']!, _assetIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_assetIdMeta);
+    }
+    if (data.containsKey('tag')) {
+      context.handle(
+        _tagMeta,
+        tag.isAcceptableOrUnknown(data['tag']!, _tagMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tagMeta);
+    }
+    if (data.containsKey('score')) {
+      context.handle(
+        _scoreMeta,
+        score.isAcceptableOrUnknown(data['score']!, _scoreMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_scoreMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {assetId, tag};
+  @override
+  PhotoTag map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PhotoTag(
+      assetId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}asset_id'],
+      )!,
+      tag: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tag'],
+      )!,
+      score: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}score'],
+      )!,
+      source: $PhotoTagsTable.$convertersource.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}source'],
+        )!,
+      ),
+    );
+  }
+
+  @override
+  $PhotoTagsTable createAlias(String alias) {
+    return $PhotoTagsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<TagSource, int, int> $convertersource =
+      const EnumIndexConverter<TagSource>(TagSource.values);
+  @override
+  bool get withoutRowId => true;
+}
+
+class PhotoTag extends DataClass implements Insertable<PhotoTag> {
+  final int assetId;
+  final String tag;
+  final double score;
+  final TagSource source;
+  const PhotoTag({
+    required this.assetId,
+    required this.tag,
+    required this.score,
+    required this.source,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['asset_id'] = Variable<int>(assetId);
+    map['tag'] = Variable<String>(tag);
+    map['score'] = Variable<double>(score);
+    {
+      map['source'] = Variable<int>(
+        $PhotoTagsTable.$convertersource.toSql(source),
+      );
+    }
+    return map;
+  }
+
+  PhotoTagsCompanion toCompanion(bool nullToAbsent) {
+    return PhotoTagsCompanion(
+      assetId: Value(assetId),
+      tag: Value(tag),
+      score: Value(score),
+      source: Value(source),
+    );
+  }
+
+  factory PhotoTag.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PhotoTag(
+      assetId: serializer.fromJson<int>(json['assetId']),
+      tag: serializer.fromJson<String>(json['tag']),
+      score: serializer.fromJson<double>(json['score']),
+      source: $PhotoTagsTable.$convertersource.fromJson(
+        serializer.fromJson<int>(json['source']),
+      ),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'assetId': serializer.toJson<int>(assetId),
+      'tag': serializer.toJson<String>(tag),
+      'score': serializer.toJson<double>(score),
+      'source': serializer.toJson<int>(
+        $PhotoTagsTable.$convertersource.toJson(source),
+      ),
+    };
+  }
+
+  PhotoTag copyWith({
+    int? assetId,
+    String? tag,
+    double? score,
+    TagSource? source,
+  }) => PhotoTag(
+    assetId: assetId ?? this.assetId,
+    tag: tag ?? this.tag,
+    score: score ?? this.score,
+    source: source ?? this.source,
+  );
+  PhotoTag copyWithCompanion(PhotoTagsCompanion data) {
+    return PhotoTag(
+      assetId: data.assetId.present ? data.assetId.value : this.assetId,
+      tag: data.tag.present ? data.tag.value : this.tag,
+      score: data.score.present ? data.score.value : this.score,
+      source: data.source.present ? data.source.value : this.source,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PhotoTag(')
+          ..write('assetId: $assetId, ')
+          ..write('tag: $tag, ')
+          ..write('score: $score, ')
+          ..write('source: $source')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(assetId, tag, score, source);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PhotoTag &&
+          other.assetId == this.assetId &&
+          other.tag == this.tag &&
+          other.score == this.score &&
+          other.source == this.source);
+}
+
+class PhotoTagsCompanion extends UpdateCompanion<PhotoTag> {
+  final Value<int> assetId;
+  final Value<String> tag;
+  final Value<double> score;
+  final Value<TagSource> source;
+  const PhotoTagsCompanion({
+    this.assetId = const Value.absent(),
+    this.tag = const Value.absent(),
+    this.score = const Value.absent(),
+    this.source = const Value.absent(),
+  });
+  PhotoTagsCompanion.insert({
+    required int assetId,
+    required String tag,
+    required double score,
+    required TagSource source,
+  }) : assetId = Value(assetId),
+       tag = Value(tag),
+       score = Value(score),
+       source = Value(source);
+  static Insertable<PhotoTag> custom({
+    Expression<int>? assetId,
+    Expression<String>? tag,
+    Expression<double>? score,
+    Expression<int>? source,
+  }) {
+    return RawValuesInsertable({
+      if (assetId != null) 'asset_id': assetId,
+      if (tag != null) 'tag': tag,
+      if (score != null) 'score': score,
+      if (source != null) 'source': source,
+    });
+  }
+
+  PhotoTagsCompanion copyWith({
+    Value<int>? assetId,
+    Value<String>? tag,
+    Value<double>? score,
+    Value<TagSource>? source,
+  }) {
+    return PhotoTagsCompanion(
+      assetId: assetId ?? this.assetId,
+      tag: tag ?? this.tag,
+      score: score ?? this.score,
+      source: source ?? this.source,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (assetId.present) {
+      map['asset_id'] = Variable<int>(assetId.value);
+    }
+    if (tag.present) {
+      map['tag'] = Variable<String>(tag.value);
+    }
+    if (score.present) {
+      map['score'] = Variable<double>(score.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<int>(
+        $PhotoTagsTable.$convertersource.toSql(source.value),
+      );
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PhotoTagsCompanion(')
+          ..write('assetId: $assetId, ')
+          ..write('tag: $tag, ')
+          ..write('score: $score, ')
+          ..write('source: $source')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $StagesTable extends Stages with TableInfo<$StagesTable, Stage> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -2655,6 +3166,8 @@ abstract class _$AlbumDatabase extends GeneratedDatabase {
   late final $PlacesTable places = $PlacesTable(this);
   late final $AssetsTable assets = $AssetsTable(this);
   late final $SpotNamesTable spotNames = $SpotNamesTable(this);
+  late final $EmbeddingsTable embeddings = $EmbeddingsTable(this);
+  late final $PhotoTagsTable photoTags = $PhotoTagsTable(this);
   late final $StagesTable stages = $StagesTable(this);
   late final $SyncPointsTable syncPoints = $SyncPointsTable(this);
   late final $SettingsTable settings = $SettingsTable(this);
@@ -2674,6 +3187,10 @@ abstract class _$AlbumDatabase extends GeneratedDatabase {
     'assets_print',
     'CREATE INDEX assets_print ON assets (volume, name, path, size)',
   );
+  late final Index photoTagsTag = Index(
+    'photo_tags_tag',
+    'CREATE INDEX photo_tags_tag ON photo_tags (tag, asset_id)',
+  );
   late final Index stagesTodo = Index(
     'stages_todo',
     'CREATE INDEX stages_todo ON stages (stage, state)',
@@ -2686,6 +3203,8 @@ abstract class _$AlbumDatabase extends GeneratedDatabase {
     places,
     assets,
     spotNames,
+    embeddings,
+    photoTags,
     stages,
     syncPoints,
     settings,
@@ -2693,10 +3212,25 @@ abstract class _$AlbumDatabase extends GeneratedDatabase {
     assetsDay,
     assetsPlace,
     assetsPrint,
+    photoTagsTag,
     stagesTodo,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'assets',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('embeddings', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'assets',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('photo_tags', kind: UpdateKind.delete)],
+    ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
         'assets',
@@ -3065,6 +3599,42 @@ final class $$AssetsTableReferences
     );
   }
 
+  static MultiTypedResultKey<$EmbeddingsTable, List<Embedding>>
+  _embeddingsRefsTable(_$AlbumDatabase db) => MultiTypedResultKey.fromTable(
+    db.embeddings,
+    aliasName: 'assets__id__embeddings__asset_id',
+  );
+
+  $$EmbeddingsTableProcessedTableManager get embeddingsRefs {
+    final manager = $$EmbeddingsTableTableManager(
+      $_db,
+      $_db.embeddings,
+    ).filter((f) => f.assetId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_embeddingsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$PhotoTagsTable, List<PhotoTag>>
+  _photoTagsRefsTable(_$AlbumDatabase db) => MultiTypedResultKey.fromTable(
+    db.photoTags,
+    aliasName: 'assets__id__photo_tags__asset_id',
+  );
+
+  $$PhotoTagsTableProcessedTableManager get photoTagsRefs {
+    final manager = $$PhotoTagsTableTableManager(
+      $_db,
+      $_db.photoTags,
+    ).filter((f) => f.assetId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_photoTagsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
   static MultiTypedResultKey<$StagesTable, List<Stage>> _stagesRefsTable(
     _$AlbumDatabase db,
   ) => MultiTypedResultKey.fromTable(
@@ -3206,6 +3776,56 @@ class $$AssetsTableFilterComposer
           ),
     );
     return composer;
+  }
+
+  Expression<bool> embeddingsRefs(
+    Expression<bool> Function($$EmbeddingsTableFilterComposer f) f,
+  ) {
+    final $$EmbeddingsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.embeddings,
+      getReferencedColumn: (t) => t.assetId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EmbeddingsTableFilterComposer(
+            $db: $db,
+            $table: $db.embeddings,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> photoTagsRefs(
+    Expression<bool> Function($$PhotoTagsTableFilterComposer f) f,
+  ) {
+    final $$PhotoTagsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.photoTags,
+      getReferencedColumn: (t) => t.assetId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PhotoTagsTableFilterComposer(
+            $db: $db,
+            $table: $db.photoTags,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
   }
 
   Expression<bool> stagesRefs(
@@ -3456,6 +4076,56 @@ class $$AssetsTableAnnotationComposer
     return composer;
   }
 
+  Expression<T> embeddingsRefs<T extends Object>(
+    Expression<T> Function($$EmbeddingsTableAnnotationComposer a) f,
+  ) {
+    final $$EmbeddingsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.embeddings,
+      getReferencedColumn: (t) => t.assetId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EmbeddingsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.embeddings,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> photoTagsRefs<T extends Object>(
+    Expression<T> Function($$PhotoTagsTableAnnotationComposer a) f,
+  ) {
+    final $$PhotoTagsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.photoTags,
+      getReferencedColumn: (t) => t.assetId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PhotoTagsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.photoTags,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> stagesRefs<T extends Object>(
     Expression<T> Function($$StagesTableAnnotationComposer a) f,
   ) {
@@ -3495,7 +4165,12 @@ class $$AssetsTableTableManager
           $$AssetsTableUpdateCompanionBuilder,
           (Asset, $$AssetsTableReferences),
           Asset,
-          PrefetchHooks Function({bool placeId, bool stagesRefs})
+          PrefetchHooks Function({
+            bool placeId,
+            bool embeddingsRefs,
+            bool photoTagsRefs,
+            bool stagesRefs,
+          })
         > {
   $$AssetsTableTableManager(_$AlbumDatabase db, $AssetsTable table)
     : super(
@@ -3600,64 +4275,112 @@ class $$AssetsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({placeId = false, stagesRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [if (stagesRefs) db.stages],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (placeId) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.placeId,
-                        referencedTable: $$AssetsTableReferences._placeIdTable(
-                          db,
-                        ),
-                        referencedColumn: $$AssetsTableReferences
-                            ._placeIdTable(db)
-                            .id,
-                      ) as T;
-                    }
+          prefetchHooksCallback:
+              ({
+                placeId = false,
+                embeddingsRefs = false,
+                photoTagsRefs = false,
+                stagesRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (embeddingsRefs) db.embeddings,
+                    if (photoTagsRefs) db.photoTags,
+                    if (stagesRefs) db.stages,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (placeId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.placeId,
+                            referencedTable: $$AssetsTableReferences
+                                ._placeIdTable(db),
+                            referencedColumn: $$AssetsTableReferences
+                                ._placeIdTable(db)
+                                .id,
+                          ) as T;
+                        }
 
-                    return state;
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (embeddingsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Asset,
+                          $AssetsTable,
+                          Embedding,
+                          $EmbeddingsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$AssetsTableReferences
+                              ._embeddingsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$AssetsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).embeddingsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'asset_id',
+                          typedResults: items,
+                        ),
+                      if (photoTagsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Asset,
+                          $AssetsTable,
+                          PhotoTag,
+                          $PhotoTagsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$AssetsTableReferences
+                              ._photoTagsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$AssetsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).photoTagsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'asset_id',
+                          typedResults: items,
+                        ),
+                      if (stagesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Asset,
+                          $AssetsTable,
+                          Stage,
+                          $StagesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$AssetsTableReferences
+                              ._stagesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$AssetsTableReferences(db, table, p0).stagesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'asset_id',
+                          typedResults: items,
+                        ),
+                    ];
                   },
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (stagesRefs)
-                    await $_getPrefetchedDataByColumns<
-                      Asset,
-                      $AssetsTable,
-                      Stage,
-                      $StagesTable
-                    >(
-                      currentTable: table,
-                      referencedTable: $$AssetsTableReferences._stagesRefsTable(
-                        db,
-                      ),
-                      managerFromTypedResult: (p0) =>
-                          $$AssetsTableReferences(db, table, p0).stagesRefs,
-                      currentColumn: 'id',
-                      referencedColumn: 'asset_id',
-                      typedResults: items,
-                    ),
-                ];
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -3674,7 +4397,12 @@ typedef $$AssetsTableProcessedTableManager =
       $$AssetsTableUpdateCompanionBuilder,
       (Asset, $$AssetsTableReferences),
       Asset,
-      PrefetchHooks Function({bool placeId, bool stagesRefs})
+      PrefetchHooks Function({
+        bool placeId,
+        bool embeddingsRefs,
+        bool photoTagsRefs,
+        bool stagesRefs,
+      })
     >;
 typedef $$SpotNamesTableCreateCompanionBuilder = SpotNamesCompanion Function({
   Value<int> id,
@@ -3854,6 +4582,537 @@ typedef $$SpotNamesTableProcessedTableManager =
       (SpotName, BaseReferences<_$AlbumDatabase, $SpotNamesTable, SpotName>),
       SpotName,
       PrefetchHooks Function()
+    >;
+typedef $$EmbeddingsTableCreateCompanionBuilder = EmbeddingsCompanion Function({
+  Value<int> assetId,
+  required Uint8List vector,
+});
+typedef $$EmbeddingsTableUpdateCompanionBuilder = EmbeddingsCompanion Function({
+  Value<int> assetId,
+  Value<Uint8List> vector,
+});
+
+final class $$EmbeddingsTableReferences
+    extends BaseReferences<_$AlbumDatabase, $EmbeddingsTable, Embedding> {
+  $$EmbeddingsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $AssetsTable _assetIdTable(_$AlbumDatabase db) =>
+      db.assets.createAlias('embeddings__asset_id__assets__id');
+
+  $$AssetsTableProcessedTableManager get assetId {
+    final $_column = $_itemColumn<int>('asset_id')!;
+
+    final manager = $$AssetsTableTableManager(
+      $_db,
+      $_db.assets,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_assetIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$EmbeddingsTableFilterComposer
+    extends Composer<_$AlbumDatabase, $EmbeddingsTable> {
+  $$EmbeddingsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<Uint8List> get vector => $composableBuilder(
+    column: $table.vector,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$AssetsTableFilterComposer get assetId {
+    final $$AssetsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.assetId,
+      referencedTable: $db.assets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AssetsTableFilterComposer(
+            $db: $db,
+            $table: $db.assets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$EmbeddingsTableOrderingComposer
+    extends Composer<_$AlbumDatabase, $EmbeddingsTable> {
+  $$EmbeddingsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<Uint8List> get vector => $composableBuilder(
+    column: $table.vector,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$AssetsTableOrderingComposer get assetId {
+    final $$AssetsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.assetId,
+      referencedTable: $db.assets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AssetsTableOrderingComposer(
+            $db: $db,
+            $table: $db.assets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$EmbeddingsTableAnnotationComposer
+    extends Composer<_$AlbumDatabase, $EmbeddingsTable> {
+  $$EmbeddingsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<Uint8List> get vector =>
+      $composableBuilder(column: $table.vector, builder: (column) => column);
+
+  $$AssetsTableAnnotationComposer get assetId {
+    final $$AssetsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.assetId,
+      referencedTable: $db.assets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AssetsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.assets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$EmbeddingsTableTableManager
+    extends
+        RootTableManager<
+          _$AlbumDatabase,
+          $EmbeddingsTable,
+          Embedding,
+          $$EmbeddingsTableFilterComposer,
+          $$EmbeddingsTableOrderingComposer,
+          $$EmbeddingsTableAnnotationComposer,
+          $$EmbeddingsTableCreateCompanionBuilder,
+          $$EmbeddingsTableUpdateCompanionBuilder,
+          (Embedding, $$EmbeddingsTableReferences),
+          Embedding,
+          PrefetchHooks Function({bool assetId})
+        > {
+  $$EmbeddingsTableTableManager(_$AlbumDatabase db, $EmbeddingsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$EmbeddingsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$EmbeddingsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$EmbeddingsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> assetId = const Value.absent(),
+            Value<Uint8List> vector = const Value.absent(),
+          }) => EmbeddingsCompanion(assetId: assetId, vector: vector),
+          createCompanionCallback: ({
+            Value<int> assetId = const Value.absent(),
+            required Uint8List vector,
+          }) => EmbeddingsCompanion.insert(assetId: assetId, vector: vector),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$EmbeddingsTable, Embedding>(table),
+                  $$EmbeddingsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({assetId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (assetId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.assetId,
+                        referencedTable: $$EmbeddingsTableReferences
+                            ._assetIdTable(db),
+                        referencedColumn: $$EmbeddingsTableReferences
+                            ._assetIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$EmbeddingsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AlbumDatabase,
+      $EmbeddingsTable,
+      Embedding,
+      $$EmbeddingsTableFilterComposer,
+      $$EmbeddingsTableOrderingComposer,
+      $$EmbeddingsTableAnnotationComposer,
+      $$EmbeddingsTableCreateCompanionBuilder,
+      $$EmbeddingsTableUpdateCompanionBuilder,
+      (Embedding, $$EmbeddingsTableReferences),
+      Embedding,
+      PrefetchHooks Function({bool assetId})
+    >;
+typedef $$PhotoTagsTableCreateCompanionBuilder = PhotoTagsCompanion Function({
+  required int assetId,
+  required String tag,
+  required double score,
+  required TagSource source,
+});
+typedef $$PhotoTagsTableUpdateCompanionBuilder = PhotoTagsCompanion Function({
+  Value<int> assetId,
+  Value<String> tag,
+  Value<double> score,
+  Value<TagSource> source,
+});
+
+final class $$PhotoTagsTableReferences
+    extends BaseReferences<_$AlbumDatabase, $PhotoTagsTable, PhotoTag> {
+  $$PhotoTagsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $AssetsTable _assetIdTable(_$AlbumDatabase db) =>
+      db.assets.createAlias('photo_tags__asset_id__assets__id');
+
+  $$AssetsTableProcessedTableManager get assetId {
+    final $_column = $_itemColumn<int>('asset_id')!;
+
+    final manager = $$AssetsTableTableManager(
+      $_db,
+      $_db.assets,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_assetIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$PhotoTagsTableFilterComposer
+    extends Composer<_$AlbumDatabase, $PhotoTagsTable> {
+  $$PhotoTagsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get tag => $composableBuilder(
+    column: $table.tag,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get score => $composableBuilder(
+    column: $table.score,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<TagSource, TagSource, int> get source =>
+      $composableBuilder(
+        column: $table.source,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  $$AssetsTableFilterComposer get assetId {
+    final $$AssetsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.assetId,
+      referencedTable: $db.assets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AssetsTableFilterComposer(
+            $db: $db,
+            $table: $db.assets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PhotoTagsTableOrderingComposer
+    extends Composer<_$AlbumDatabase, $PhotoTagsTable> {
+  $$PhotoTagsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get tag => $composableBuilder(
+    column: $table.tag,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get score => $composableBuilder(
+    column: $table.score,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$AssetsTableOrderingComposer get assetId {
+    final $$AssetsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.assetId,
+      referencedTable: $db.assets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AssetsTableOrderingComposer(
+            $db: $db,
+            $table: $db.assets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PhotoTagsTableAnnotationComposer
+    extends Composer<_$AlbumDatabase, $PhotoTagsTable> {
+  $$PhotoTagsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get tag =>
+      $composableBuilder(column: $table.tag, builder: (column) => column);
+
+  GeneratedColumn<double> get score =>
+      $composableBuilder(column: $table.score, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<TagSource, int> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+
+  $$AssetsTableAnnotationComposer get assetId {
+    final $$AssetsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.assetId,
+      referencedTable: $db.assets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AssetsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.assets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PhotoTagsTableTableManager
+    extends
+        RootTableManager<
+          _$AlbumDatabase,
+          $PhotoTagsTable,
+          PhotoTag,
+          $$PhotoTagsTableFilterComposer,
+          $$PhotoTagsTableOrderingComposer,
+          $$PhotoTagsTableAnnotationComposer,
+          $$PhotoTagsTableCreateCompanionBuilder,
+          $$PhotoTagsTableUpdateCompanionBuilder,
+          (PhotoTag, $$PhotoTagsTableReferences),
+          PhotoTag,
+          PrefetchHooks Function({bool assetId})
+        > {
+  $$PhotoTagsTableTableManager(_$AlbumDatabase db, $PhotoTagsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PhotoTagsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PhotoTagsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PhotoTagsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> assetId = const Value.absent(),
+                Value<String> tag = const Value.absent(),
+                Value<double> score = const Value.absent(),
+                Value<TagSource> source = const Value.absent(),
+              }) => PhotoTagsCompanion(
+                assetId: assetId,
+                tag: tag,
+                score: score,
+                source: source,
+              ),
+          createCompanionCallback:
+              ({
+                required int assetId,
+                required String tag,
+                required double score,
+                required TagSource source,
+              }) => PhotoTagsCompanion.insert(
+                assetId: assetId,
+                tag: tag,
+                score: score,
+                source: source,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PhotoTagsTable, PhotoTag>(table),
+                  $$PhotoTagsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({assetId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (assetId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.assetId,
+                        referencedTable: $$PhotoTagsTableReferences
+                            ._assetIdTable(db),
+                        referencedColumn: $$PhotoTagsTableReferences
+                            ._assetIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$PhotoTagsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AlbumDatabase,
+      $PhotoTagsTable,
+      PhotoTag,
+      $$PhotoTagsTableFilterComposer,
+      $$PhotoTagsTableOrderingComposer,
+      $$PhotoTagsTableAnnotationComposer,
+      $$PhotoTagsTableCreateCompanionBuilder,
+      $$PhotoTagsTableUpdateCompanionBuilder,
+      (PhotoTag, $$PhotoTagsTableReferences),
+      PhotoTag,
+      PrefetchHooks Function({bool assetId})
     >;
 typedef $$StagesTableCreateCompanionBuilder = StagesCompanion Function({
   required int assetId,
@@ -4514,6 +5773,10 @@ class $AlbumDatabaseManager {
       $$AssetsTableTableManager(_db, _db.assets);
   $$SpotNamesTableTableManager get spotNames =>
       $$SpotNamesTableTableManager(_db, _db.spotNames);
+  $$EmbeddingsTableTableManager get embeddings =>
+      $$EmbeddingsTableTableManager(_db, _db.embeddings);
+  $$PhotoTagsTableTableManager get photoTags =>
+      $$PhotoTagsTableTableManager(_db, _db.photoTags);
   $$StagesTableTableManager get stages =>
       $$StagesTableTableManager(_db, _db.stages);
   $$SyncPointsTableTableManager get syncPoints =>

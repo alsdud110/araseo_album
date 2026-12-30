@@ -18,7 +18,7 @@ class AlbumsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final years = ref.watch(yearsProvider), countries = ref.watch(countriesProvider), unknown = ref.watch(unknownProvider).value;
+    final years = ref.watch(yearsProvider), countries = ref.watch(countriesProvider), unknown = ref.watch(unknownProvider).value, tags = ref.watch(tagsProvider).value ?? const [], unsure = ref.watch(countProvider(const AlbumFilter(noTag: true))).value ?? 0;
     final access = ref.watch(organizerProvider.select((s) => s.access)), y = years.value ?? const [], p = countries.value ?? const [];
     return SafeArea(
       bottom: false,
@@ -38,10 +38,15 @@ class AlbumsScreen extends ConsumerWidget {
           Padding(padding: const EdgeInsets.symmetric(horizontal: Gap.page), child: FlowText(access.location ? '위치가 담긴 사진이 아직 없어요. 카메라 설정에서 위치 저장을 켜고 찍으면 여기에 모여요.' : '사진 속 위치를 볼 권한이 꺼져 있어요.', style: Type.body)),
         ],
         if (!access.location && access.scope != AccessScope.none && y.isNotEmpty) Padding(padding: const EdgeInsets.only(left: Gap.md), child: Align(alignment: Alignment.centerLeft, child: AlbumButton('위치 보기 허용하기', kind: ButtonKind.quiet, onTap: ref.read(organizerProvider.notifier).requestAccess))),
-        if (unknown != null && unknown.date + unknown.place > 0) ...[
-          const SectionTitle('날짜나 장소를 모르는 사진'),
-          if (unknown.date > 0) LineRow('날짜를 모르는 사진', value: comma(unknown.date), onTap: () => push<void>(context, const PhotoListScreen(title: '날짜를 모르는 사진', filter: AlbumFilter(noDate: true)))),
-          if (unknown.place > 0) LineRow('장소를 모르는 사진', value: comma(unknown.place), onTap: () => push<void>(context, const PhotoListScreen(title: '장소를 모르는 사진', filter: AlbumFilter(noPlace: true)))),
+        if (tags.isNotEmpty) ...[
+          const SectionTitle('내용'),
+          for (final g in tags) LineRow(g.name, value: comma(g.count), leading: Cover(g.cover), onTap: () => push<void>(context, PhotoListScreen(title: g.name, filter: AlbumFilter(tag: g.key as String)))),
+        ],
+        if ((unknown?.date ?? 0) + (unknown?.place ?? 0) + unsure > 0) ...[
+          const SectionTitle('잘 모르는 사진'),
+          if ((unknown?.date ?? 0) > 0) LineRow('날짜를 모르는 사진', value: comma(unknown!.date), onTap: () => push<void>(context, const PhotoListScreen(title: '날짜를 모르는 사진', filter: AlbumFilter(noDate: true)))),
+          if ((unknown?.place ?? 0) > 0) LineRow('장소를 모르는 사진', value: comma(unknown!.place), onTap: () => push<void>(context, const PhotoListScreen(title: '장소를 모르는 사진', filter: AlbumFilter(noPlace: true)))),
+          if (unsure > 0) LineRow('내용을 모르는 사진', value: comma(unsure), onTap: () => push<void>(context, const PhotoListScreen(title: '내용을 모르는 사진', filter: AlbumFilter(noTag: true)))),
         ],
       ]),
     );

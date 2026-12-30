@@ -1,6 +1,6 @@
-# 아키텍처 (PART 2~3)
+# 아키텍처 (PART 2~4)
 
-상태: Android 코드 작성과 릴리스 빌드까지 됨. **네이티브 코드는 아직 기기나 에뮬레이터에서 실행하지 않았다.** iOS는 창구만 있고 구현이 없다. 결정 근거는 [DECISIONS.md](DECISIONS.md) D-024~D-034.
+상태: Android 코드 작성과 릴리스 빌드까지 됨. **네이티브 코드는 아직 기기나 에뮬레이터에서 실행하지 않았다.** iOS는 창구만 있고 구현이 없다. 결정 근거는 [DECISIONS.md](DECISIONS.md) D-024~D-041.
 
 ## 1. 구조
 
@@ -16,8 +16,10 @@
 | `lib/services/analysis_queue/` | 동기화, 분석 순서, 멈춤과 재개 | 플랫폼 API, 화면 |
 | `lib/services/photo_library/` | 사진첩 접근의 약속과 채널 연결 | DB |
 | `lib/services/geolocation/` | 장소 판정 단계와 별도 isolate | 화면 |
+| `lib/services/image_ai/` | 사진 벡터와 태그 단계, 태그 자료 | 화면, 모델 실행 방법 |
 | `lib/core/database/` | 테이블, 이관, 집계 조회 | 플랫폼 API |
 | `android/.../PhotoReader.kt` | MediaStore와 사진 파일 읽기 | DB, 앱 상태 |
+| `android/.../ImageEncoder.kt` | 작은 사진 → 벡터(ONNX Runtime) | DB, 태그 |
 | `packages/album_design/` | 색, 글꼴, 공통 컴포넌트 | 데이터 |
 | `packages/album_geo/` | 좌표 → 나라·지역·도시, 경계 자료 | DB, 화면 |
 
@@ -55,6 +57,10 @@ PoC는 Kotlin이 DB를 썼다. 제품에서는 네이티브가 읽은 결과를 
 |---|---|---|
 | 1 | 파일에서 위치·촬영일 읽기 | 연다 |
 | 2 | 좌표를 행정구역으로 바꾸기 | 열지 않는다 |
+| 3 | 이미지 모델로 벡터 만들기 | 작은 사진을 연다 |
+| 4 | 벡터와 이름으로 태그 붙이기 | 열지 않는다 |
+
+모델과 태그는 [AI_MODEL_SPEC.md](AI_MODEL_SPEC.md)에 있다. 모델을 켤 수 없으면 3단계만 건너뛰고 사진을 실패로 적지 않는다.
 
 ## 5-1. 앨범
 
@@ -62,7 +68,7 @@ PoC는 Kotlin이 DB를 썼다. 제품에서는 네이티브가 읽은 결과를 
 
 ## 6. 개인정보
 
-- 출시 빌드에 INTERNET 권한이 없다. 개발(debug·profile) 빌드에는 Flutter 도구용으로 들어 있다.
+- 출시 빌드에 INTERNET 권한이 없다. 라이브러리가 넣으려 해도 출시용 매니페스트에서 뺀다. 개발(debug·profile) 빌드에는 Flutter 도구용으로 들어 있다.
 - DB는 `noBackupFilesDir`에 두고 클라우드 백업과 기기 이전에서 뺀다.
 - 사진 원본과 작은 사진을 파일로 저장하지 않는다.
 - 로그에는 오류의 종류만, debug 빌드에서만 남긴다.

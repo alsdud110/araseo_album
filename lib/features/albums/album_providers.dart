@@ -15,6 +15,15 @@ StreamProvider<T> _live<T>(Future<T> Function(AlbumDatabase) load) => StreamProv
 final yearsProvider = _live((db) => db.dates(DateUnit.year));
 final countriesProvider = _live((db) => db.placeGroups(PlaceLevel.country));
 final unknownProvider = _live((db) async => (date: await db.countOf(const AlbumFilter(noDate: true)), place: await db.countOf(const AlbumFilter(noPlace: true))));
+/// 지금 태그 목록에 있는 것만 보인다. 뺀 태그의 옛 기록은 다시 분석할 때 지워진다.
+final tagsProvider = StreamProvider.autoDispose((ref) {
+  final db = ref.watch(databaseProvider), known = ref.watch(tagSetProvider);
+  return db.live(() async => [for (final g in await db.tagGroups()) if (known.byKey.containsKey(g.key)) AlbumGroup(g.key, g.count, g.cover, name: known.labelOf(g.key as String))]);
+});
+final photoTagsProvider = StreamProvider.autoDispose.family<List<PhotoTag>, int>((ref, id) {
+  final db = ref.watch(databaseProvider);
+  return db.live(() => db.tagsOf(id), rest: const Duration(milliseconds: 100));
+});
 final recentProvider = _live((db) => db.recent(12));
 
 final sectionsProvider = StreamProvider.autoDispose.family<List<DaySection>, AlbumFilter>((ref, f) {

@@ -46,6 +46,7 @@ class HomeScreen extends ConsumerWidget {
                 _ => AnalysisBar(done: counts.done + counts.failed, total: counts.total, paused: s.paused, onToggle: () => organizer.setPaused(!s.paused)),
               },
             ),
+            if (s.limited) SliverToBoxAdapter(child: Padding(padding: const EdgeInsets.fromLTRB(Gap.page, Gap.sm, Gap.page, 0), child: FlowText('이 폰에서는 사진 내용을 알아보지 못했어요. 날짜와 장소 앨범은 그대로 쓸 수 있어요.', style: Type.small.copyWith(color: context.c.inkSoft)))),
             if (photos.isNotEmpty) SliverToBoxAdapter(child: SectionTitle('최근 사진', action: '모두 보기', onAction: () => push<void>(context, const PhotoListScreen(title: '모든 사진', filter: AlbumFilter())))),
             SliverGrid.builder(
               gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 120, mainAxisSpacing: 2, crossAxisSpacing: 2),

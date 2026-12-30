@@ -46,3 +46,6 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# 이미지 모델(104MB). tools/ai/make_model.py로 만든다
+/android/app/src/main/assets/image_encoder.onnx

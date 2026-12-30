@@ -12,6 +12,9 @@ enum Visibility { visible, hidden, deleted, detached }
 
 enum StageState { pending, done, failed }
 
+/// 태그가 붙은 까닭. [added]와 [removed]는 사용자가 고친 것이라 분석이 덮어쓰지 않는다.
+enum TagSource { model, rule, added, removed }
+
 /// 사진 한 장. [id]는 앱이 붙인 번호라 OS가 ID를 바꿔도 그대로다. 앨범과 사용자의 수정은 이 번호를 가리킨다.
 @TableIndex(name: 'assets_timeline', columns: {#visibility, #takenAt})
 @TableIndex(name: 'assets_day', columns: {#visibility, #day, #takenAt})
@@ -73,6 +76,31 @@ class SpotNames extends Table {
   TextColumn get name => text()();
 }
 
+/// 사진 내용을 나타내는 벡터(int8). 태그 기준만 바뀌면 사진을 다시 열지 않고 이것으로 다시 고른다.
+/// 어느 모델이 만들었는지는 stages의 version이 말한다.
+class Embeddings extends Table {
+  IntColumn get assetId => integer().references(Assets, #id, onDelete: KeyAction.cascade)();
+  BlobColumn get vector => blob()();
+
+  @override
+  Set<Column> get primaryKey => {assetId};
+}
+
+/// 사진 × 태그. 한 장에 여러 개가 붙는다. 기준에 못 미친 태그는 저장하지 않는다.
+/// [score]는 태그끼리 비교하거나 확률로 보여 줄 수 있는 값이 아니다.
+@TableIndex(name: 'photo_tags_tag', columns: {#tag, #assetId})
+class PhotoTags extends Table {
+  IntColumn get assetId => integer().references(Assets, #id, onDelete: KeyAction.cascade)();
+  TextColumn get tag => text()();
+  RealColumn get score => real()();
+  IntColumn get source => intEnum<TagSource>()();
+
+  @override
+  Set<Column> get primaryKey => {assetId, tag};
+  @override
+  bool get withoutRowId => true;
+}
+
 /// 사진 × 분석 단계의 상태. 작업 큐이자 체크포인트이자 모델 버전 기록이다.
 @TableIndex(name: 'stages_todo', columns: {#stage, #state})
 class Stages extends Table {
@@ -123,7 +151,7 @@ int? dayOf(int? takenAt, int? offsetMinutes) {
   return d.year * 10000 + d.month * 100 + d.day;
 }
 
-@DriftDatabase(tables: [Assets, Places, SpotNames, Stages, SyncPoints, Settings])
+@DriftDatabase(tables: [Assets, Places, SpotNames, Embeddings, PhotoTags, Stages, SyncPoints, Settings])
 class AlbumDatabase extends _$AlbumDatabase {
   AlbumDatabase(super.e);
 
@@ -135,7 +163,7 @@ class AlbumDatabase extends _$AlbumDatabase {
       }));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -152,6 +180,11 @@ class AlbumDatabase extends _$AlbumDatabase {
             await m.createIndex(assetsDay);
             await m.createIndex(assetsPlace);
           }
+          if (from < 3) {
+            await m.createTable(embeddings);
+            await m.createTable(photoTags);
+            await m.createIndex(photoTagsTag);
+          }
         },
         beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
       );
@@ -161,6 +194,12 @@ class AlbumDatabase extends _$AlbumDatabase {
            FROM assets a LEFT JOIN stages s ON s.asset_id=a.id AND s.stage=? WHERE a.visibility=0''',
         variables: [Variable(stage)],
       ).getSingle().then((r) => Counts(total: r.read('t'), done: r.read('d'), failed: r.read('f'), noDate: r.read('nd'), noPlace: r.read('np')));
+
+  /// [stages]를 모두 마친 사진을 본 것으로 센다. 하나라도 실패했으면 실패다.
+  Future<Counts> progress(List<int> stages) => customSelect(
+        '''SELECT COUNT(*) t, COALESCE(SUM(x.p=0 AND x.f=0),0) d, COALESCE(SUM(x.p=0 AND x.f>0),0) f
+           FROM assets a JOIN (SELECT asset_id, SUM(state=0) p, SUM(state=2) f FROM stages WHERE stage IN (${stages.join(',')}) GROUP BY asset_id) x ON x.asset_id=a.id WHERE a.visibility=0''',
+      ).getSingle().then((r) => Counts(total: r.read('t'), done: r.read('d'), failed: r.read('f')));
 
   Future<List<Asset>> recent(int limit) => (select(assets)
         ..where((a) => a.visibility.equalsValue(Visibility.visible))
