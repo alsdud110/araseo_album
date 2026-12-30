@@ -2130,6 +2130,816 @@ class StagesCompanion extends UpdateCompanion<Stage> {
   }
 }
 
+class $PrintsTable extends Prints with TableInfo<$PrintsTable, Print> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PrintsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _assetIdMeta = const VerificationMeta(
+    'assetId',
+  );
+  @override
+  late final GeneratedColumn<int> assetId = GeneratedColumn<int>(
+    'asset_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES assets (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _hashMeta = const VerificationMeta('hash');
+  @override
+  late final GeneratedColumn<Uint8List> hash = GeneratedColumn<Uint8List>(
+    'hash',
+    aliasedName,
+    false,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _qualityMeta = const VerificationMeta(
+    'quality',
+  );
+  @override
+  late final GeneratedColumn<double> quality = GeneratedColumn<double>(
+    'quality',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sharpnessMeta = const VerificationMeta(
+    'sharpness',
+  );
+  @override
+  late final GeneratedColumn<double> sharpness = GeneratedColumn<double>(
+    'sharpness',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _digestMeta = const VerificationMeta('digest');
+  @override
+  late final GeneratedColumn<String> digest = GeneratedColumn<String>(
+    'digest',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    assetId,
+    hash,
+    quality,
+    sharpness,
+    digest,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'prints';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Print> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('asset_id')) {
+      context.handle(
+        _assetIdMeta,
+        assetId.isAcceptableOrUnknown(data['asset_id']!, _assetIdMeta),
+      );
+    }
+    if (data.containsKey('hash')) {
+      context.handle(
+        _hashMeta,
+        hash.isAcceptableOrUnknown(data['hash']!, _hashMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_hashMeta);
+    }
+    if (data.containsKey('quality')) {
+      context.handle(
+        _qualityMeta,
+        quality.isAcceptableOrUnknown(data['quality']!, _qualityMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_qualityMeta);
+    }
+    if (data.containsKey('sharpness')) {
+      context.handle(
+        _sharpnessMeta,
+        sharpness.isAcceptableOrUnknown(data['sharpness']!, _sharpnessMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sharpnessMeta);
+    }
+    if (data.containsKey('digest')) {
+      context.handle(
+        _digestMeta,
+        digest.isAcceptableOrUnknown(data['digest']!, _digestMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {assetId};
+  @override
+  Print map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Print(
+      assetId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}asset_id'],
+      )!,
+      hash: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}hash'],
+      )!,
+      quality: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}quality'],
+      )!,
+      sharpness: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}sharpness'],
+      )!,
+      digest: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}digest'],
+      ),
+    );
+  }
+
+  @override
+  $PrintsTable createAlias(String alias) {
+    return $PrintsTable(attachedDatabase, alias);
+  }
+}
+
+class Print extends DataClass implements Insertable<Print> {
+  final int assetId;
+  final Uint8List hash;
+  final double quality;
+  final double sharpness;
+
+  /// 파일 전체의 SHA-256. 크기가 같은 다른 사진이 있을 때만 구한다. 빈 값은 읽지 못한 것이다.
+  final String? digest;
+  const Print({
+    required this.assetId,
+    required this.hash,
+    required this.quality,
+    required this.sharpness,
+    this.digest,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['asset_id'] = Variable<int>(assetId);
+    map['hash'] = Variable<Uint8List>(hash);
+    map['quality'] = Variable<double>(quality);
+    map['sharpness'] = Variable<double>(sharpness);
+    if (!nullToAbsent || digest != null) {
+      map['digest'] = Variable<String>(digest);
+    }
+    return map;
+  }
+
+  PrintsCompanion toCompanion(bool nullToAbsent) {
+    return PrintsCompanion(
+      assetId: Value(assetId),
+      hash: Value(hash),
+      quality: Value(quality),
+      sharpness: Value(sharpness),
+      digest: digest == null && nullToAbsent
+          ? const Value.absent()
+          : Value(digest),
+    );
+  }
+
+  factory Print.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Print(
+      assetId: serializer.fromJson<int>(json['assetId']),
+      hash: serializer.fromJson<Uint8List>(json['hash']),
+      quality: serializer.fromJson<double>(json['quality']),
+      sharpness: serializer.fromJson<double>(json['sharpness']),
+      digest: serializer.fromJson<String?>(json['digest']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'assetId': serializer.toJson<int>(assetId),
+      'hash': serializer.toJson<Uint8List>(hash),
+      'quality': serializer.toJson<double>(quality),
+      'sharpness': serializer.toJson<double>(sharpness),
+      'digest': serializer.toJson<String?>(digest),
+    };
+  }
+
+  Print copyWith({
+    int? assetId,
+    Uint8List? hash,
+    double? quality,
+    double? sharpness,
+    Value<String?> digest = const Value.absent(),
+  }) => Print(
+    assetId: assetId ?? this.assetId,
+    hash: hash ?? this.hash,
+    quality: quality ?? this.quality,
+    sharpness: sharpness ?? this.sharpness,
+    digest: digest.present ? digest.value : this.digest,
+  );
+  Print copyWithCompanion(PrintsCompanion data) {
+    return Print(
+      assetId: data.assetId.present ? data.assetId.value : this.assetId,
+      hash: data.hash.present ? data.hash.value : this.hash,
+      quality: data.quality.present ? data.quality.value : this.quality,
+      sharpness: data.sharpness.present ? data.sharpness.value : this.sharpness,
+      digest: data.digest.present ? data.digest.value : this.digest,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Print(')
+          ..write('assetId: $assetId, ')
+          ..write('hash: $hash, ')
+          ..write('quality: $quality, ')
+          ..write('sharpness: $sharpness, ')
+          ..write('digest: $digest')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    assetId,
+    $driftBlobEquality.hash(hash),
+    quality,
+    sharpness,
+    digest,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Print &&
+          other.assetId == this.assetId &&
+          $driftBlobEquality.equals(other.hash, this.hash) &&
+          other.quality == this.quality &&
+          other.sharpness == this.sharpness &&
+          other.digest == this.digest);
+}
+
+class PrintsCompanion extends UpdateCompanion<Print> {
+  final Value<int> assetId;
+  final Value<Uint8List> hash;
+  final Value<double> quality;
+  final Value<double> sharpness;
+  final Value<String?> digest;
+  const PrintsCompanion({
+    this.assetId = const Value.absent(),
+    this.hash = const Value.absent(),
+    this.quality = const Value.absent(),
+    this.sharpness = const Value.absent(),
+    this.digest = const Value.absent(),
+  });
+  PrintsCompanion.insert({
+    this.assetId = const Value.absent(),
+    required Uint8List hash,
+    required double quality,
+    required double sharpness,
+    this.digest = const Value.absent(),
+  }) : hash = Value(hash),
+       quality = Value(quality),
+       sharpness = Value(sharpness);
+  static Insertable<Print> custom({
+    Expression<int>? assetId,
+    Expression<Uint8List>? hash,
+    Expression<double>? quality,
+    Expression<double>? sharpness,
+    Expression<String>? digest,
+  }) {
+    return RawValuesInsertable({
+      if (assetId != null) 'asset_id': assetId,
+      if (hash != null) 'hash': hash,
+      if (quality != null) 'quality': quality,
+      if (sharpness != null) 'sharpness': sharpness,
+      if (digest != null) 'digest': digest,
+    });
+  }
+
+  PrintsCompanion copyWith({
+    Value<int>? assetId,
+    Value<Uint8List>? hash,
+    Value<double>? quality,
+    Value<double>? sharpness,
+    Value<String?>? digest,
+  }) {
+    return PrintsCompanion(
+      assetId: assetId ?? this.assetId,
+      hash: hash ?? this.hash,
+      quality: quality ?? this.quality,
+      sharpness: sharpness ?? this.sharpness,
+      digest: digest ?? this.digest,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (assetId.present) {
+      map['asset_id'] = Variable<int>(assetId.value);
+    }
+    if (hash.present) {
+      map['hash'] = Variable<Uint8List>(hash.value);
+    }
+    if (quality.present) {
+      map['quality'] = Variable<double>(quality.value);
+    }
+    if (sharpness.present) {
+      map['sharpness'] = Variable<double>(sharpness.value);
+    }
+    if (digest.present) {
+      map['digest'] = Variable<String>(digest.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PrintsCompanion(')
+          ..write('assetId: $assetId, ')
+          ..write('hash: $hash, ')
+          ..write('quality: $quality, ')
+          ..write('sharpness: $sharpness, ')
+          ..write('digest: $digest')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SimilarsTable extends Similars with TableInfo<$SimilarsTable, Similar> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SimilarsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _assetIdMeta = const VerificationMeta(
+    'assetId',
+  );
+  @override
+  late final GeneratedColumn<int> assetId = GeneratedColumn<int>(
+    'asset_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES assets (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _groupIdMeta = const VerificationMeta(
+    'groupId',
+  );
+  @override
+  late final GeneratedColumn<int> groupId = GeneratedColumn<int>(
+    'group_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<SimilarKind, int> kind =
+      GeneratedColumn<int>(
+        'kind',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      ).withConverter<SimilarKind>($SimilarsTable.$converterkind);
+  static const VerificationMeta _bestMeta = const VerificationMeta('best');
+  @override
+  late final GeneratedColumn<bool> best = GeneratedColumn<bool>(
+    'best',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("best" IN (0, 1))',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [assetId, groupId, kind, best];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'similars';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Similar> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('asset_id')) {
+      context.handle(
+        _assetIdMeta,
+        assetId.isAcceptableOrUnknown(data['asset_id']!, _assetIdMeta),
+      );
+    }
+    if (data.containsKey('group_id')) {
+      context.handle(
+        _groupIdMeta,
+        groupId.isAcceptableOrUnknown(data['group_id']!, _groupIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_groupIdMeta);
+    }
+    if (data.containsKey('best')) {
+      context.handle(
+        _bestMeta,
+        best.isAcceptableOrUnknown(data['best']!, _bestMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bestMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {assetId};
+  @override
+  Similar map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Similar(
+      assetId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}asset_id'],
+      )!,
+      groupId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}group_id'],
+      )!,
+      kind: $SimilarsTable.$converterkind.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}kind'],
+        )!,
+      ),
+      best: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}best'],
+      )!,
+    );
+  }
+
+  @override
+  $SimilarsTable createAlias(String alias) {
+    return $SimilarsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<SimilarKind, int, int> $converterkind =
+      const EnumIndexConverter<SimilarKind>(SimilarKind.values);
+}
+
+class Similar extends DataClass implements Insertable<Similar> {
+  final int assetId;
+  final int groupId;
+  final SimilarKind kind;
+  final bool best;
+  const Similar({
+    required this.assetId,
+    required this.groupId,
+    required this.kind,
+    required this.best,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['asset_id'] = Variable<int>(assetId);
+    map['group_id'] = Variable<int>(groupId);
+    {
+      map['kind'] = Variable<int>($SimilarsTable.$converterkind.toSql(kind));
+    }
+    map['best'] = Variable<bool>(best);
+    return map;
+  }
+
+  SimilarsCompanion toCompanion(bool nullToAbsent) {
+    return SimilarsCompanion(
+      assetId: Value(assetId),
+      groupId: Value(groupId),
+      kind: Value(kind),
+      best: Value(best),
+    );
+  }
+
+  factory Similar.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Similar(
+      assetId: serializer.fromJson<int>(json['assetId']),
+      groupId: serializer.fromJson<int>(json['groupId']),
+      kind: $SimilarsTable.$converterkind.fromJson(
+        serializer.fromJson<int>(json['kind']),
+      ),
+      best: serializer.fromJson<bool>(json['best']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'assetId': serializer.toJson<int>(assetId),
+      'groupId': serializer.toJson<int>(groupId),
+      'kind': serializer.toJson<int>(
+        $SimilarsTable.$converterkind.toJson(kind),
+      ),
+      'best': serializer.toJson<bool>(best),
+    };
+  }
+
+  Similar copyWith({
+    int? assetId,
+    int? groupId,
+    SimilarKind? kind,
+    bool? best,
+  }) => Similar(
+    assetId: assetId ?? this.assetId,
+    groupId: groupId ?? this.groupId,
+    kind: kind ?? this.kind,
+    best: best ?? this.best,
+  );
+  Similar copyWithCompanion(SimilarsCompanion data) {
+    return Similar(
+      assetId: data.assetId.present ? data.assetId.value : this.assetId,
+      groupId: data.groupId.present ? data.groupId.value : this.groupId,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      best: data.best.present ? data.best.value : this.best,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Similar(')
+          ..write('assetId: $assetId, ')
+          ..write('groupId: $groupId, ')
+          ..write('kind: $kind, ')
+          ..write('best: $best')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(assetId, groupId, kind, best);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Similar &&
+          other.assetId == this.assetId &&
+          other.groupId == this.groupId &&
+          other.kind == this.kind &&
+          other.best == this.best);
+}
+
+class SimilarsCompanion extends UpdateCompanion<Similar> {
+  final Value<int> assetId;
+  final Value<int> groupId;
+  final Value<SimilarKind> kind;
+  final Value<bool> best;
+  const SimilarsCompanion({
+    this.assetId = const Value.absent(),
+    this.groupId = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.best = const Value.absent(),
+  });
+  SimilarsCompanion.insert({
+    this.assetId = const Value.absent(),
+    required int groupId,
+    required SimilarKind kind,
+    required bool best,
+  }) : groupId = Value(groupId),
+       kind = Value(kind),
+       best = Value(best);
+  static Insertable<Similar> custom({
+    Expression<int>? assetId,
+    Expression<int>? groupId,
+    Expression<int>? kind,
+    Expression<bool>? best,
+  }) {
+    return RawValuesInsertable({
+      if (assetId != null) 'asset_id': assetId,
+      if (groupId != null) 'group_id': groupId,
+      if (kind != null) 'kind': kind,
+      if (best != null) 'best': best,
+    });
+  }
+
+  SimilarsCompanion copyWith({
+    Value<int>? assetId,
+    Value<int>? groupId,
+    Value<SimilarKind>? kind,
+    Value<bool>? best,
+  }) {
+    return SimilarsCompanion(
+      assetId: assetId ?? this.assetId,
+      groupId: groupId ?? this.groupId,
+      kind: kind ?? this.kind,
+      best: best ?? this.best,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (assetId.present) {
+      map['asset_id'] = Variable<int>(assetId.value);
+    }
+    if (groupId.present) {
+      map['group_id'] = Variable<int>(groupId.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<int>(
+        $SimilarsTable.$converterkind.toSql(kind.value),
+      );
+    }
+    if (best.present) {
+      map['best'] = Variable<bool>(best.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SimilarsCompanion(')
+          ..write('assetId: $assetId, ')
+          ..write('groupId: $groupId, ')
+          ..write('kind: $kind, ')
+          ..write('best: $best')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $KeptApartTable extends KeptApart
+    with TableInfo<$KeptApartTable, KeptApartData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $KeptApartTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _assetIdMeta = const VerificationMeta(
+    'assetId',
+  );
+  @override
+  late final GeneratedColumn<int> assetId = GeneratedColumn<int>(
+    'asset_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES assets (id) ON DELETE CASCADE',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [assetId];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'kept_apart';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<KeptApartData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('asset_id')) {
+      context.handle(
+        _assetIdMeta,
+        assetId.isAcceptableOrUnknown(data['asset_id']!, _assetIdMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {assetId};
+  @override
+  KeptApartData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return KeptApartData(
+      assetId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}asset_id'],
+      )!,
+    );
+  }
+
+  @override
+  $KeptApartTable createAlias(String alias) {
+    return $KeptApartTable(attachedDatabase, alias);
+  }
+}
+
+class KeptApartData extends DataClass implements Insertable<KeptApartData> {
+  final int assetId;
+  const KeptApartData({required this.assetId});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['asset_id'] = Variable<int>(assetId);
+    return map;
+  }
+
+  KeptApartCompanion toCompanion(bool nullToAbsent) {
+    return KeptApartCompanion(assetId: Value(assetId));
+  }
+
+  factory KeptApartData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return KeptApartData(assetId: serializer.fromJson<int>(json['assetId']));
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{'assetId': serializer.toJson<int>(assetId)};
+  }
+
+  KeptApartData copyWith({int? assetId}) =>
+      KeptApartData(assetId: assetId ?? this.assetId);
+  KeptApartData copyWithCompanion(KeptApartCompanion data) {
+    return KeptApartData(
+      assetId: data.assetId.present ? data.assetId.value : this.assetId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('KeptApartData(')
+          ..write('assetId: $assetId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => assetId.hashCode;
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is KeptApartData && other.assetId == this.assetId);
+}
+
+class KeptApartCompanion extends UpdateCompanion<KeptApartData> {
+  final Value<int> assetId;
+  const KeptApartCompanion({this.assetId = const Value.absent()});
+  KeptApartCompanion.insert({this.assetId = const Value.absent()});
+  static Insertable<KeptApartData> custom({Expression<int>? assetId}) {
+    return RawValuesInsertable({if (assetId != null) 'asset_id': assetId});
+  }
+
+  KeptApartCompanion copyWith({Value<int>? assetId}) {
+    return KeptApartCompanion(assetId: assetId ?? this.assetId);
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (assetId.present) {
+      map['asset_id'] = Variable<int>(assetId.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('KeptApartCompanion(')
+          ..write('assetId: $assetId')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $SyncPointsTable extends SyncPoints
     with TableInfo<$SyncPointsTable, SyncPoint> {
   @override
@@ -2656,6 +3466,9 @@ abstract class _$AlbumDatabase extends GeneratedDatabase {
   late final $AssetsTable assets = $AssetsTable(this);
   late final $SpotNamesTable spotNames = $SpotNamesTable(this);
   late final $StagesTable stages = $StagesTable(this);
+  late final $PrintsTable prints = $PrintsTable(this);
+  late final $SimilarsTable similars = $SimilarsTable(this);
+  late final $KeptApartTable keptApart = $KeptApartTable(this);
   late final $SyncPointsTable syncPoints = $SyncPointsTable(this);
   late final $SettingsTable settings = $SettingsTable(this);
   late final Index assetsTimeline = Index(
@@ -2674,9 +3487,17 @@ abstract class _$AlbumDatabase extends GeneratedDatabase {
     'assets_print',
     'CREATE INDEX assets_print ON assets (volume, name, path, size)',
   );
+  late final Index assetsBytes = Index(
+    'assets_bytes',
+    'CREATE INDEX assets_bytes ON assets (size, width, height)',
+  );
   late final Index stagesTodo = Index(
     'stages_todo',
     'CREATE INDEX stages_todo ON stages (stage, state)',
+  );
+  late final Index similarsGroup = Index(
+    'similars_group',
+    'CREATE INDEX similars_group ON similars (group_id)',
   );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -2687,13 +3508,18 @@ abstract class _$AlbumDatabase extends GeneratedDatabase {
     assets,
     spotNames,
     stages,
+    prints,
+    similars,
+    keptApart,
     syncPoints,
     settings,
     assetsTimeline,
     assetsDay,
     assetsPlace,
     assetsPrint,
+    assetsBytes,
     stagesTodo,
+    similarsGroup,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -2703,6 +3529,27 @@ abstract class _$AlbumDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('stages', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'assets',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('prints', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'assets',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('similars', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'assets',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('kept_apart', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -3083,6 +3930,62 @@ final class $$AssetsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$PrintsTable, List<Print>> _printsRefsTable(
+    _$AlbumDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.prints,
+    aliasName: 'assets__id__prints__asset_id',
+  );
+
+  $$PrintsTableProcessedTableManager get printsRefs {
+    final manager = $$PrintsTableTableManager(
+      $_db,
+      $_db.prints,
+    ).filter((f) => f.assetId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_printsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$SimilarsTable, List<Similar>> _similarsRefsTable(
+    _$AlbumDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.similars,
+    aliasName: 'assets__id__similars__asset_id',
+  );
+
+  $$SimilarsTableProcessedTableManager get similarsRefs {
+    final manager = $$SimilarsTableTableManager(
+      $_db,
+      $_db.similars,
+    ).filter((f) => f.assetId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_similarsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$KeptApartTable, List<KeptApartData>>
+  _keptApartRefsTable(_$AlbumDatabase db) => MultiTypedResultKey.fromTable(
+    db.keptApart,
+    aliasName: 'assets__id__kept_apart__asset_id',
+  );
+
+  $$KeptApartTableProcessedTableManager get keptApartRefs {
+    final manager = $$KeptApartTableTableManager(
+      $_db,
+      $_db.keptApart,
+    ).filter((f) => f.assetId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_keptApartRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$AssetsTableFilterComposer
@@ -3224,6 +4127,81 @@ class $$AssetsTableFilterComposer
           }) => $$StagesTableFilterComposer(
             $db: $db,
             $table: $db.stages,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> printsRefs(
+    Expression<bool> Function($$PrintsTableFilterComposer f) f,
+  ) {
+    final $$PrintsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.prints,
+      getReferencedColumn: (t) => t.assetId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PrintsTableFilterComposer(
+            $db: $db,
+            $table: $db.prints,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> similarsRefs(
+    Expression<bool> Function($$SimilarsTableFilterComposer f) f,
+  ) {
+    final $$SimilarsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.similars,
+      getReferencedColumn: (t) => t.assetId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SimilarsTableFilterComposer(
+            $db: $db,
+            $table: $db.similars,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> keptApartRefs(
+    Expression<bool> Function($$KeptApartTableFilterComposer f) f,
+  ) {
+    final $$KeptApartTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.keptApart,
+      getReferencedColumn: (t) => t.assetId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$KeptApartTableFilterComposer(
+            $db: $db,
+            $table: $db.keptApart,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -3480,6 +4458,81 @@ class $$AssetsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> printsRefs<T extends Object>(
+    Expression<T> Function($$PrintsTableAnnotationComposer a) f,
+  ) {
+    final $$PrintsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.prints,
+      getReferencedColumn: (t) => t.assetId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PrintsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.prints,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> similarsRefs<T extends Object>(
+    Expression<T> Function($$SimilarsTableAnnotationComposer a) f,
+  ) {
+    final $$SimilarsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.similars,
+      getReferencedColumn: (t) => t.assetId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SimilarsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.similars,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> keptApartRefs<T extends Object>(
+    Expression<T> Function($$KeptApartTableAnnotationComposer a) f,
+  ) {
+    final $$KeptApartTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.keptApart,
+      getReferencedColumn: (t) => t.assetId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$KeptApartTableAnnotationComposer(
+            $db: $db,
+            $table: $db.keptApart,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$AssetsTableTableManager
@@ -3495,7 +4548,13 @@ class $$AssetsTableTableManager
           $$AssetsTableUpdateCompanionBuilder,
           (Asset, $$AssetsTableReferences),
           Asset,
-          PrefetchHooks Function({bool placeId, bool stagesRefs})
+          PrefetchHooks Function({
+            bool placeId,
+            bool stagesRefs,
+            bool printsRefs,
+            bool similarsRefs,
+            bool keptApartRefs,
+          })
         > {
   $$AssetsTableTableManager(_$AlbumDatabase db, $AssetsTable table)
     : super(
@@ -3600,64 +4659,130 @@ class $$AssetsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({placeId = false, stagesRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [if (stagesRefs) db.stages],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (placeId) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.placeId,
-                        referencedTable: $$AssetsTableReferences._placeIdTable(
-                          db,
-                        ),
-                        referencedColumn: $$AssetsTableReferences
-                            ._placeIdTable(db)
-                            .id,
-                      ) as T;
-                    }
+          prefetchHooksCallback:
+              ({
+                placeId = false,
+                stagesRefs = false,
+                printsRefs = false,
+                similarsRefs = false,
+                keptApartRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (stagesRefs) db.stages,
+                    if (printsRefs) db.prints,
+                    if (similarsRefs) db.similars,
+                    if (keptApartRefs) db.keptApart,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (placeId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.placeId,
+                            referencedTable: $$AssetsTableReferences
+                                ._placeIdTable(db),
+                            referencedColumn: $$AssetsTableReferences
+                                ._placeIdTable(db)
+                                .id,
+                          ) as T;
+                        }
 
-                    return state;
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (stagesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Asset,
+                          $AssetsTable,
+                          Stage,
+                          $StagesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$AssetsTableReferences
+                              ._stagesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$AssetsTableReferences(db, table, p0).stagesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'asset_id',
+                          typedResults: items,
+                        ),
+                      if (printsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Asset,
+                          $AssetsTable,
+                          Print,
+                          $PrintsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$AssetsTableReferences
+                              ._printsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$AssetsTableReferences(db, table, p0).printsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'asset_id',
+                          typedResults: items,
+                        ),
+                      if (similarsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Asset,
+                          $AssetsTable,
+                          Similar,
+                          $SimilarsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$AssetsTableReferences
+                              ._similarsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$AssetsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).similarsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'asset_id',
+                          typedResults: items,
+                        ),
+                      if (keptApartRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Asset,
+                          $AssetsTable,
+                          KeptApartData,
+                          $KeptApartTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$AssetsTableReferences
+                              ._keptApartRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$AssetsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).keptApartRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'asset_id',
+                          typedResults: items,
+                        ),
+                    ];
                   },
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (stagesRefs)
-                    await $_getPrefetchedDataByColumns<
-                      Asset,
-                      $AssetsTable,
-                      Stage,
-                      $StagesTable
-                    >(
-                      currentTable: table,
-                      referencedTable: $$AssetsTableReferences._stagesRefsTable(
-                        db,
-                      ),
-                      managerFromTypedResult: (p0) =>
-                          $$AssetsTableReferences(db, table, p0).stagesRefs,
-                      currentColumn: 'id',
-                      referencedColumn: 'asset_id',
-                      typedResults: items,
-                    ),
-                ];
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -3674,7 +4799,13 @@ typedef $$AssetsTableProcessedTableManager =
       $$AssetsTableUpdateCompanionBuilder,
       (Asset, $$AssetsTableReferences),
       Asset,
-      PrefetchHooks Function({bool placeId, bool stagesRefs})
+      PrefetchHooks Function({
+        bool placeId,
+        bool stagesRefs,
+        bool printsRefs,
+        bool similarsRefs,
+        bool keptApartRefs,
+      })
     >;
 typedef $$SpotNamesTableCreateCompanionBuilder = SpotNamesCompanion Function({
   Value<int> id,
@@ -4183,6 +5314,828 @@ typedef $$StagesTableProcessedTableManager =
       Stage,
       PrefetchHooks Function({bool assetId})
     >;
+typedef $$PrintsTableCreateCompanionBuilder = PrintsCompanion Function({
+  Value<int> assetId,
+  required Uint8List hash,
+  required double quality,
+  required double sharpness,
+  Value<String?> digest,
+});
+typedef $$PrintsTableUpdateCompanionBuilder = PrintsCompanion Function({
+  Value<int> assetId,
+  Value<Uint8List> hash,
+  Value<double> quality,
+  Value<double> sharpness,
+  Value<String?> digest,
+});
+
+final class $$PrintsTableReferences
+    extends BaseReferences<_$AlbumDatabase, $PrintsTable, Print> {
+  $$PrintsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $AssetsTable _assetIdTable(_$AlbumDatabase db) =>
+      db.assets.createAlias('prints__asset_id__assets__id');
+
+  $$AssetsTableProcessedTableManager get assetId {
+    final $_column = $_itemColumn<int>('asset_id')!;
+
+    final manager = $$AssetsTableTableManager(
+      $_db,
+      $_db.assets,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_assetIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$PrintsTableFilterComposer
+    extends Composer<_$AlbumDatabase, $PrintsTable> {
+  $$PrintsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<Uint8List> get hash => $composableBuilder(
+    column: $table.hash,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get quality => $composableBuilder(
+    column: $table.quality,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get sharpness => $composableBuilder(
+    column: $table.sharpness,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get digest => $composableBuilder(
+    column: $table.digest,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$AssetsTableFilterComposer get assetId {
+    final $$AssetsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.assetId,
+      referencedTable: $db.assets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AssetsTableFilterComposer(
+            $db: $db,
+            $table: $db.assets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PrintsTableOrderingComposer
+    extends Composer<_$AlbumDatabase, $PrintsTable> {
+  $$PrintsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<Uint8List> get hash => $composableBuilder(
+    column: $table.hash,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get quality => $composableBuilder(
+    column: $table.quality,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get sharpness => $composableBuilder(
+    column: $table.sharpness,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get digest => $composableBuilder(
+    column: $table.digest,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$AssetsTableOrderingComposer get assetId {
+    final $$AssetsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.assetId,
+      referencedTable: $db.assets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AssetsTableOrderingComposer(
+            $db: $db,
+            $table: $db.assets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PrintsTableAnnotationComposer
+    extends Composer<_$AlbumDatabase, $PrintsTable> {
+  $$PrintsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<Uint8List> get hash =>
+      $composableBuilder(column: $table.hash, builder: (column) => column);
+
+  GeneratedColumn<double> get quality =>
+      $composableBuilder(column: $table.quality, builder: (column) => column);
+
+  GeneratedColumn<double> get sharpness =>
+      $composableBuilder(column: $table.sharpness, builder: (column) => column);
+
+  GeneratedColumn<String> get digest =>
+      $composableBuilder(column: $table.digest, builder: (column) => column);
+
+  $$AssetsTableAnnotationComposer get assetId {
+    final $$AssetsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.assetId,
+      referencedTable: $db.assets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AssetsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.assets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PrintsTableTableManager
+    extends
+        RootTableManager<
+          _$AlbumDatabase,
+          $PrintsTable,
+          Print,
+          $$PrintsTableFilterComposer,
+          $$PrintsTableOrderingComposer,
+          $$PrintsTableAnnotationComposer,
+          $$PrintsTableCreateCompanionBuilder,
+          $$PrintsTableUpdateCompanionBuilder,
+          (Print, $$PrintsTableReferences),
+          Print,
+          PrefetchHooks Function({bool assetId})
+        > {
+  $$PrintsTableTableManager(_$AlbumDatabase db, $PrintsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PrintsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PrintsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PrintsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> assetId = const Value.absent(),
+                Value<Uint8List> hash = const Value.absent(),
+                Value<double> quality = const Value.absent(),
+                Value<double> sharpness = const Value.absent(),
+                Value<String?> digest = const Value.absent(),
+              }) => PrintsCompanion(
+                assetId: assetId,
+                hash: hash,
+                quality: quality,
+                sharpness: sharpness,
+                digest: digest,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> assetId = const Value.absent(),
+                required Uint8List hash,
+                required double quality,
+                required double sharpness,
+                Value<String?> digest = const Value.absent(),
+              }) => PrintsCompanion.insert(
+                assetId: assetId,
+                hash: hash,
+                quality: quality,
+                sharpness: sharpness,
+                digest: digest,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PrintsTable, Print>(table),
+                  $$PrintsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({assetId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (assetId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.assetId,
+                        referencedTable: $$PrintsTableReferences._assetIdTable(
+                          db,
+                        ),
+                        referencedColumn: $$PrintsTableReferences
+                            ._assetIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$PrintsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AlbumDatabase,
+      $PrintsTable,
+      Print,
+      $$PrintsTableFilterComposer,
+      $$PrintsTableOrderingComposer,
+      $$PrintsTableAnnotationComposer,
+      $$PrintsTableCreateCompanionBuilder,
+      $$PrintsTableUpdateCompanionBuilder,
+      (Print, $$PrintsTableReferences),
+      Print,
+      PrefetchHooks Function({bool assetId})
+    >;
+typedef $$SimilarsTableCreateCompanionBuilder = SimilarsCompanion Function({
+  Value<int> assetId,
+  required int groupId,
+  required SimilarKind kind,
+  required bool best,
+});
+typedef $$SimilarsTableUpdateCompanionBuilder = SimilarsCompanion Function({
+  Value<int> assetId,
+  Value<int> groupId,
+  Value<SimilarKind> kind,
+  Value<bool> best,
+});
+
+final class $$SimilarsTableReferences
+    extends BaseReferences<_$AlbumDatabase, $SimilarsTable, Similar> {
+  $$SimilarsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $AssetsTable _assetIdTable(_$AlbumDatabase db) =>
+      db.assets.createAlias('similars__asset_id__assets__id');
+
+  $$AssetsTableProcessedTableManager get assetId {
+    final $_column = $_itemColumn<int>('asset_id')!;
+
+    final manager = $$AssetsTableTableManager(
+      $_db,
+      $_db.assets,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_assetIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$SimilarsTableFilterComposer
+    extends Composer<_$AlbumDatabase, $SimilarsTable> {
+  $$SimilarsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get groupId => $composableBuilder(
+    column: $table.groupId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<SimilarKind, SimilarKind, int> get kind =>
+      $composableBuilder(
+        column: $table.kind,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<bool> get best => $composableBuilder(
+    column: $table.best,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$AssetsTableFilterComposer get assetId {
+    final $$AssetsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.assetId,
+      referencedTable: $db.assets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AssetsTableFilterComposer(
+            $db: $db,
+            $table: $db.assets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SimilarsTableOrderingComposer
+    extends Composer<_$AlbumDatabase, $SimilarsTable> {
+  $$SimilarsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get groupId => $composableBuilder(
+    column: $table.groupId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get best => $composableBuilder(
+    column: $table.best,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$AssetsTableOrderingComposer get assetId {
+    final $$AssetsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.assetId,
+      referencedTable: $db.assets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AssetsTableOrderingComposer(
+            $db: $db,
+            $table: $db.assets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SimilarsTableAnnotationComposer
+    extends Composer<_$AlbumDatabase, $SimilarsTable> {
+  $$SimilarsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get groupId =>
+      $composableBuilder(column: $table.groupId, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<SimilarKind, int> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<bool> get best =>
+      $composableBuilder(column: $table.best, builder: (column) => column);
+
+  $$AssetsTableAnnotationComposer get assetId {
+    final $$AssetsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.assetId,
+      referencedTable: $db.assets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AssetsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.assets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SimilarsTableTableManager
+    extends
+        RootTableManager<
+          _$AlbumDatabase,
+          $SimilarsTable,
+          Similar,
+          $$SimilarsTableFilterComposer,
+          $$SimilarsTableOrderingComposer,
+          $$SimilarsTableAnnotationComposer,
+          $$SimilarsTableCreateCompanionBuilder,
+          $$SimilarsTableUpdateCompanionBuilder,
+          (Similar, $$SimilarsTableReferences),
+          Similar,
+          PrefetchHooks Function({bool assetId})
+        > {
+  $$SimilarsTableTableManager(_$AlbumDatabase db, $SimilarsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SimilarsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SimilarsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SimilarsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> assetId = const Value.absent(),
+                Value<int> groupId = const Value.absent(),
+                Value<SimilarKind> kind = const Value.absent(),
+                Value<bool> best = const Value.absent(),
+              }) => SimilarsCompanion(
+                assetId: assetId,
+                groupId: groupId,
+                kind: kind,
+                best: best,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> assetId = const Value.absent(),
+                required int groupId,
+                required SimilarKind kind,
+                required bool best,
+              }) => SimilarsCompanion.insert(
+                assetId: assetId,
+                groupId: groupId,
+                kind: kind,
+                best: best,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SimilarsTable, Similar>(table),
+                  $$SimilarsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({assetId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (assetId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.assetId,
+                        referencedTable: $$SimilarsTableReferences
+                            ._assetIdTable(db),
+                        referencedColumn: $$SimilarsTableReferences
+                            ._assetIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$SimilarsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AlbumDatabase,
+      $SimilarsTable,
+      Similar,
+      $$SimilarsTableFilterComposer,
+      $$SimilarsTableOrderingComposer,
+      $$SimilarsTableAnnotationComposer,
+      $$SimilarsTableCreateCompanionBuilder,
+      $$SimilarsTableUpdateCompanionBuilder,
+      (Similar, $$SimilarsTableReferences),
+      Similar,
+      PrefetchHooks Function({bool assetId})
+    >;
+typedef $$KeptApartTableCreateCompanionBuilder = KeptApartCompanion Function({
+  Value<int> assetId,
+});
+typedef $$KeptApartTableUpdateCompanionBuilder = KeptApartCompanion Function({
+  Value<int> assetId,
+});
+
+final class $$KeptApartTableReferences
+    extends BaseReferences<_$AlbumDatabase, $KeptApartTable, KeptApartData> {
+  $$KeptApartTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $AssetsTable _assetIdTable(_$AlbumDatabase db) =>
+      db.assets.createAlias('kept_apart__asset_id__assets__id');
+
+  $$AssetsTableProcessedTableManager get assetId {
+    final $_column = $_itemColumn<int>('asset_id')!;
+
+    final manager = $$AssetsTableTableManager(
+      $_db,
+      $_db.assets,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_assetIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$KeptApartTableFilterComposer
+    extends Composer<_$AlbumDatabase, $KeptApartTable> {
+  $$KeptApartTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$AssetsTableFilterComposer get assetId {
+    final $$AssetsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.assetId,
+      referencedTable: $db.assets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AssetsTableFilterComposer(
+            $db: $db,
+            $table: $db.assets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$KeptApartTableOrderingComposer
+    extends Composer<_$AlbumDatabase, $KeptApartTable> {
+  $$KeptApartTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$AssetsTableOrderingComposer get assetId {
+    final $$AssetsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.assetId,
+      referencedTable: $db.assets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AssetsTableOrderingComposer(
+            $db: $db,
+            $table: $db.assets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$KeptApartTableAnnotationComposer
+    extends Composer<_$AlbumDatabase, $KeptApartTable> {
+  $$KeptApartTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$AssetsTableAnnotationComposer get assetId {
+    final $$AssetsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.assetId,
+      referencedTable: $db.assets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AssetsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.assets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$KeptApartTableTableManager
+    extends
+        RootTableManager<
+          _$AlbumDatabase,
+          $KeptApartTable,
+          KeptApartData,
+          $$KeptApartTableFilterComposer,
+          $$KeptApartTableOrderingComposer,
+          $$KeptApartTableAnnotationComposer,
+          $$KeptApartTableCreateCompanionBuilder,
+          $$KeptApartTableUpdateCompanionBuilder,
+          (KeptApartData, $$KeptApartTableReferences),
+          KeptApartData,
+          PrefetchHooks Function({bool assetId})
+        > {
+  $$KeptApartTableTableManager(_$AlbumDatabase db, $KeptApartTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$KeptApartTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$KeptApartTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$KeptApartTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> assetId = const Value.absent(),
+          }) => KeptApartCompanion(assetId: assetId),
+          createCompanionCallback: ({
+            Value<int> assetId = const Value.absent(),
+          }) => KeptApartCompanion.insert(assetId: assetId),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$KeptApartTable, KeptApartData>(table),
+                  $$KeptApartTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({assetId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (assetId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.assetId,
+                        referencedTable: $$KeptApartTableReferences
+                            ._assetIdTable(db),
+                        referencedColumn: $$KeptApartTableReferences
+                            ._assetIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$KeptApartTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AlbumDatabase,
+      $KeptApartTable,
+      KeptApartData,
+      $$KeptApartTableFilterComposer,
+      $$KeptApartTableOrderingComposer,
+      $$KeptApartTableAnnotationComposer,
+      $$KeptApartTableCreateCompanionBuilder,
+      $$KeptApartTableUpdateCompanionBuilder,
+      (KeptApartData, $$KeptApartTableReferences),
+      KeptApartData,
+      PrefetchHooks Function({bool assetId})
+    >;
 typedef $$SyncPointsTableCreateCompanionBuilder = SyncPointsCompanion Function({
   required String volume,
   required String version,
@@ -4516,6 +6469,12 @@ class $AlbumDatabaseManager {
       $$SpotNamesTableTableManager(_db, _db.spotNames);
   $$StagesTableTableManager get stages =>
       $$StagesTableTableManager(_db, _db.stages);
+  $$PrintsTableTableManager get prints =>
+      $$PrintsTableTableManager(_db, _db.prints);
+  $$SimilarsTableTableManager get similars =>
+      $$SimilarsTableTableManager(_db, _db.similars);
+  $$KeptApartTableTableManager get keptApart =>
+      $$KeptApartTableTableManager(_db, _db.keptApart);
   $$SyncPointsTableTableManager get syncPoints =>
       $$SyncPointsTableTableManager(_db, _db.syncPoints);
   $$SettingsTableTableManager get settings =>

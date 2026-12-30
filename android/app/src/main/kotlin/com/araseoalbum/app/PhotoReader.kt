@@ -19,6 +19,7 @@ import android.provider.MediaStore
 import android.provider.MediaStore.MediaColumns as M
 import android.util.Size
 import java.io.ByteArrayOutputStream
+import java.security.MessageDigest
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
@@ -100,6 +101,37 @@ class PhotoReader(private val ctx: Context) {
     private fun time(s: String?, offset: Int?): Long? = s?.let { t ->
         runCatching { SimpleDateFormat("yyyy:MM:dd HH:mm:ss", Locale.US).apply { isLenient = false; if (offset != null) timeZone = TimeZone.getTimeZone("UTC") }.parse(t)?.time?.minus((offset ?: 0) * 60_000L) }.getOrNull()
     }
+
+    fun prints(volume: String, ids: List<String>): List<Map<String, Any?>> = files.invokeAll(ids.map { id -> Callable { fingerprint(uri(volume, id)) } }).map { it.get() }
+
+    /** 작은 사진을 64×64 밝기로 줄이고 또렷함(이웃과의 밝기 차이)을 잰다. */
+    private fun fingerprint(uri: Uri): Map<String, Any?> = try {
+        val b = ctx.contentResolver.loadThumbnail(uri, Size(512, 512), null)
+        val w = b.width; val h = b.height; val px = IntArray(w * h)
+        try { b.getPixels(px, 0, w, 0, 0, w, h) } finally { b.recycle() }
+        for (i in px.indices) { val p = px[i]; px[i] = ((p shr 16 and 255) * 299 + (p shr 8 and 255) * 587 + (p and 255) * 114) / 1000 }
+        val luma = ByteArray(64 * 64)
+        for (y in 0 until 64) for (x in 0 until 64) {
+            val y0 = y * h / 64; val y1 = maxOf(y0 + 1, (y + 1) * h / 64); val x0 = x * w / 64; val x1 = maxOf(x0 + 1, (x + 1) * w / 64)
+            var s = 0
+            for (j in y0 until y1) for (i in x0 until x1) s += px[j * w + i]
+            luma[y * 64 + x] = (s / ((y1 - y0) * (x1 - x0))).toByte()
+        }
+        var sum = 0.0
+        for (y in 1 until h - 1) for (x in 1 until w - 1) { val i = y * w + x; val d = 4 * px[i] - px[i - 1] - px[i + 1] - px[i - w] - px[i + w]; sum += d * d }
+        mapOf("luma" to luma, "sharpness" to sum / maxOf(1, (w - 2) * (h - 2)))
+    } catch (e: Exception) { mapOf("error" to e.javaClass.simpleName) } catch (_: OutOfMemoryError) { mapOf("error" to "OutOfMemory") }
+
+    fun digests(volume: String, ids: List<String>): List<String?> {
+        val original = has(ACCESS_MEDIA_LOCATION)
+        return files.invokeAll(ids.map { id -> Callable { digest(uri(volume, id), original) } }).map { it.get() }
+    }
+
+    private fun digest(uri: Uri, original: Boolean): String? = try {
+        val md = MessageDigest.getInstance("SHA-256"); val buf = ByteArray(1 shl 16)
+        ctx.contentResolver.openInputStream(if (original) MediaStore.setRequireOriginal(uri) else uri)!!.use { s -> while (true) { val n = s.read(buf); if (n < 0) break; md.update(buf, 0, n) } }
+        md.digest().joinToString("") { "%02x".format(it) }
+    } catch (_: Exception) { null }
 
     fun thumbnail(volume: String, id: String, size: Int): ByteArray {
         val b = ctx.contentResolver.loadThumbnail(uri(volume, id), Size(size, size), null)

@@ -1,3 +1,4 @@
+import 'package:araseo_album/core/database/albums.dart';
 import 'package:araseo_album/core/database/database.dart';
 import 'package:drift/native.dart';
 import 'package:drift_dev/api/migrations_native.dart';
@@ -6,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'generated/schema.dart';
 
 void main() {
-  test('v1 기록을 v2로 옮겨도 사진과 상태가 남고 날짜가 채워진다', () async {
+  test('v1 기록을 v3으로 옮겨도 사진과 상태가 남고 날짜가 채워진다', () async {
     final v = SchemaVerifier(GeneratedHelper()), schema = await v.schemaAt(1);
     final t = DateTime.utc(2026, 10, 3, 20).millisecondsSinceEpoch;
     void add(int id, int? taken, int? offset) => schema.rawDatabase.execute("INSERT INTO assets(id,volume,platform_id,name,path,mime,size,width,height,taken_at,offset_minutes,modified_at) VALUES(?,'m',?,'n','p','i',1,1,1,?,?,1)", [id, '$id', taken, offset]);
@@ -16,16 +17,26 @@ void main() {
     add(4, null, null);
     schema.rawDatabase.execute('INSERT INTO stages(asset_id,stage,state,version) VALUES(1,1,1,1)');
     final db = AlbumDatabase(schema.newConnection());
-    await v.migrateAndValidate(db, 2);
+    await v.migrateAndValidate(db, 3);
     final a = await db.select(db.assets).get();
     expect([for (final x in a) x.day], [20261004, 20261003, dayOf(t, null), null]);
     expect((await db.counts(1)).done, 1);
     await db.close();
   });
 
+  test('v2 기록을 v3으로 옮겨도 사진과 상태가 남는다', () async {
+    final v = SchemaVerifier(GeneratedHelper()), schema = await v.schemaAt(2);
+    schema.rawDatabase.execute("INSERT INTO assets(id,volume,platform_id,name,path,mime,size,width,height,modified_at) VALUES(1,'m','1','n','p','i',1,1,1,1)");
+    schema.rawDatabase.execute('INSERT INTO stages(asset_id,stage,state,version) VALUES(1,1,1,1)');
+    final db = AlbumDatabase(schema.newConnection());
+    await v.migrateAndValidate(db, 3);
+    expect([(await db.counts(1)).done, (await db.progress([1, 5])).done, await db.similarSets()], [1, 0, isEmpty]);
+    await db.close();
+  });
+
   test('지금 코드의 스키마가 저장해 둔 스냅샷과 같다', () async {
-    final v = SchemaVerifier(GeneratedHelper()), db = AlbumDatabase(await v.startAt(2));
-    await v.migrateAndValidate(db, 2);
+    final v = SchemaVerifier(GeneratedHelper()), db = AlbumDatabase(await v.startAt(3));
+    await v.migrateAndValidate(db, 3);
     await db.close();
     final fresh = AlbumDatabase(NativeDatabase.memory());
     await fresh.validateDatabaseSchema();

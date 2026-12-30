@@ -43,6 +43,8 @@ class PhotoLibraryBridge(private val activity: Activity, messenger: BinaryMessen
             "entries" -> work(query, r) { reader.entries(m.argument<String>("volume")!!, m.argument<String>("cursor"), m.argument<Number>("since")?.toLong(), m.argument<Int>("limit")!!) }
             "ids" -> work(query, r) { reader.ids(m.argument<String>("volume")!!, m.argument<String>("cursor"), m.argument<Int>("limit")!!) }
             "readMeta" -> work(query, r) { reader.meta(m.argument<String>("volume")!!, m.argument<List<String>>("ids")!!) }
+            "prints" -> work(query, r) { reader.prints(m.argument<String>("volume")!!, m.argument<List<String>>("ids")!!) }
+            "digests" -> work(query, r) { reader.digests(m.argument<String>("volume")!!, m.argument<List<String>>("ids")!!) }
             "thumbnail" -> work(thumbs, r) { reader.thumbnail(m.argument<String>("volume")!!, m.argument<String>("id")!!, m.argument<Int>("size")!!) }
             else -> r.notImplemented()
         }

@@ -8,6 +8,8 @@ import '../../core/database/database.dart';
 import '../geolocation/geo_worker.dart';
 import '../geolocation/place_stage.dart';
 import '../photo_library/photo_library.dart';
+import '../similar/print_stage.dart';
+import '../similar/similar_finder.dart';
 import 'analysis_engine.dart';
 import 'analysis_stage.dart';
 import 'library_sync.dart';
@@ -19,10 +21,10 @@ final placeResolverProvider = Provider<PlaceResolver>((ref) {
   ref.onDispose(worker.close);
   return worker;
 });
-final stagesProvider = Provider<List<AnalysisStage<Object?>>>((ref) => [MetadataStage(ref.watch(photoLibraryProvider)), PlaceStage(ref.watch(placeResolverProvider))]);
+final stagesProvider = Provider<List<AnalysisStage<Object?>>>((ref) => [MetadataStage(ref.watch(photoLibraryProvider)), PlaceStage(ref.watch(placeResolverProvider)), PrintStage(ref.watch(photoLibraryProvider))]);
 final countsProvider = StreamProvider<Counts>((ref) {
   final db = ref.watch(databaseProvider);
-  return db.live(() => db.counts(MetadataStage.stageId));
+  return db.live(() => db.progress(const [MetadataStage.stageId, PrintStage.stageId]));
 });
 final organizerProvider = NotifierProvider<Organizer, OrganizerState>(Organizer.new);
 
@@ -95,7 +97,15 @@ class Organizer extends Notifier<OrganizerState> {
           continue;
         }
         state = state.copyWith(phase: Phase.analyzing);
+        // 사진이 많으면 분석이 여러 날 걸린다. 지난번까지 본 사진은 먼저 묶어서 보여 준다.
+        final similar = SimilarFinder(_db, _library);
+        bool stop() => _again || _hold || !ref.mounted;
+        await similar.run(stop: stop);
+        if (!ref.mounted) return;
+        if (_again || _hold) continue;
         final why = await _engine.run();
+        if (!ref.mounted) return;
+        if (why == StopReason.finished) await similar.run(stop: stop);
         if (!ref.mounted) return;
         state = state.copyWith(phase: why == StopReason.overheated ? Phase.cooling : Phase.idle);
         if (why == StopReason.overheated) _cooldown = Timer(const Duration(minutes: 1), refresh);

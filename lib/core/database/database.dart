@@ -12,11 +12,15 @@ enum Visibility { visible, hidden, deleted, detached }
 
 enum StageState { pending, done, failed }
 
+/// 닮은 까닭. [same]은 똑같은 파일, [copy]는 크기나 화질이 다르거나 조금 고친 사본, [burst]는 잇따라 찍은 비슷한 사진.
+enum SimilarKind { same, copy, burst }
+
 /// 사진 한 장. [id]는 앱이 붙인 번호라 OS가 ID를 바꿔도 그대로다. 앨범과 사용자의 수정은 이 번호를 가리킨다.
 @TableIndex(name: 'assets_timeline', columns: {#visibility, #takenAt})
 @TableIndex(name: 'assets_day', columns: {#visibility, #day, #takenAt})
 @TableIndex(name: 'assets_place', columns: {#visibility, #placeId, #day})
 @TableIndex(name: 'assets_print', columns: {#volume, #name, #path, #size})
+@TableIndex(name: 'assets_bytes', columns: {#size, #width, #height})
 class Assets extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get volume => text()();
@@ -91,6 +95,40 @@ class Stages extends Table {
   bool get withoutRowId => true;
 }
 
+/// 사진의 지문. 이것으로 원래 사진을 되살릴 수 없다.
+class Prints extends Table {
+  IntColumn get assetId => integer().references(Assets, #id, onDelete: KeyAction.cascade)();
+  BlobColumn get hash => blob()();
+  RealColumn get quality => real()();
+  RealColumn get sharpness => real()();
+
+  /// 파일 전체의 SHA-256. 크기가 같은 다른 사진이 있을 때만 구한다. 빈 값은 읽지 못한 것이다.
+  TextColumn get digest => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {assetId};
+}
+
+/// 닮은 사진 묶음. 언제든 다시 만들 수 있다. [groupId]는 묶음에서 가장 작은 사진 번호다.
+@TableIndex(name: 'similars_group', columns: {#groupId})
+class Similars extends Table {
+  IntColumn get assetId => integer().references(Assets, #id, onDelete: KeyAction.cascade)();
+  IntColumn get groupId => integer()();
+  IntColumn get kind => intEnum<SimilarKind>()();
+  BoolColumn get best => boolean()();
+
+  @override
+  Set<Column> get primaryKey => {assetId};
+}
+
+/// 사용자가 묶음을 푼 사진. 분석을 다시 해도 묶지 않는다.
+class KeptApart extends Table {
+  IntColumn get assetId => integer().references(Assets, #id, onDelete: KeyAction.cascade)();
+
+  @override
+  Set<Column> get primaryKey => {assetId};
+}
+
 /// 저장소별 동기화 기준점. [scope]가 null이면 전체 조회가 끝나지 않은 상태다.
 class SyncPoints extends Table {
   TextColumn get volume => text()();
@@ -123,7 +161,7 @@ int? dayOf(int? takenAt, int? offsetMinutes) {
   return d.year * 10000 + d.month * 100 + d.day;
 }
 
-@DriftDatabase(tables: [Assets, Places, SpotNames, Stages, SyncPoints, Settings])
+@DriftDatabase(tables: [Assets, Places, SpotNames, Stages, Prints, Similars, KeptApart, SyncPoints, Settings])
 class AlbumDatabase extends _$AlbumDatabase {
   AlbumDatabase(super.e);
 
@@ -135,7 +173,7 @@ class AlbumDatabase extends _$AlbumDatabase {
       }));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -152,6 +190,13 @@ class AlbumDatabase extends _$AlbumDatabase {
             await m.createIndex(assetsDay);
             await m.createIndex(assetsPlace);
           }
+          if (from < 3) {
+            await m.createTable(prints);
+            await m.createTable(similars);
+            await m.createTable(keptApart);
+            await m.createIndex(similarsGroup);
+            await m.createIndex(assetsBytes);
+          }
         },
         beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
       );
@@ -161,6 +206,13 @@ class AlbumDatabase extends _$AlbumDatabase {
            FROM assets a LEFT JOIN stages s ON s.asset_id=a.id AND s.stage=? WHERE a.visibility=0''',
         variables: [Variable(stage)],
       ).getSingle().then((r) => Counts(total: r.read('t'), done: r.read('d'), failed: r.read('f'), noDate: r.read('nd'), noPlace: r.read('np')));
+
+  /// [ids] 단계를 모두 마친 사진을 센다. 하나라도 실패하고 나머지가 끝났으면 실패로 본다.
+  Future<Counts> progress(List<int> ids) => customSelect(
+        '''SELECT COUNT(*) t, COALESCE(SUM(d=?1),0) d, COALESCE(SUM(f>0 AND d+f=?1),0) f FROM (
+           SELECT COALESCE(SUM(s.state=1),0) d, COALESCE(SUM(s.state=2),0) f FROM assets a LEFT JOIN stages s ON s.asset_id=a.id AND s.stage IN (${ids.join(',')}) WHERE a.visibility=0 GROUP BY a.id)''',
+        variables: [Variable(ids.length)],
+      ).getSingle().then((r) => Counts(total: r.read('t'), done: r.read('d'), failed: r.read('f')));
 
   Future<List<Asset>> recent(int limit) => (select(assets)
         ..where((a) => a.visibility.equalsValue(Visibility.visible))

@@ -15,6 +15,7 @@ StreamProvider<T> _live<T>(Future<T> Function(AlbumDatabase) load) => StreamProv
 final yearsProvider = _live((db) => db.dates(DateUnit.year));
 final countriesProvider = _live((db) => db.placeGroups(PlaceLevel.country));
 final unknownProvider = _live((db) async => (date: await db.countOf(const AlbumFilter(noDate: true)), place: await db.countOf(const AlbumFilter(noPlace: true))));
+final similarProvider = _live((db) => db.similarSets());
 final recentProvider = _live((db) => db.recent(12));
 
 final sectionsProvider = StreamProvider.autoDispose.family<List<DaySection>, AlbumFilter>((ref, f) {

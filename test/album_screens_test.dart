@@ -55,6 +55,16 @@ void main() {
       lib.put(++id, lat: null, lon: null);
     }
     lib.put(++id, taken: DateTime.utc(2024, 3, 4).millisecondsSinceEpoch, lat: null, lon: null, name: 'Screenshot_1.png');
+    // 다섯 장은 잇따라 찍은 사진, 두 장은 메신저로 다시 받은 사본
+    for (var i = 0; i < 5; i++) {
+      lib.lumas[++id] = pattern(9001, shift: i * .3);
+      lib.sharp[id] = i == 4 ? 9 : 1;
+      lib.put(id, taken: DateTime.utc(2024, 6, 2, 3, 0, i * 2).millisecondsSinceEpoch, lat: null, lon: null, width: 400, height: 300);
+    }
+    for (var i = 0; i < 2; i++) {
+      lib.lumas[++id] = pattern(9002, noise: i);
+      lib.put(id, taken: DateTime.utc(2024, 5, 12 + i * 9).millisecondsSinceEpoch, lat: null, lon: null, width: 400 >> i, height: 300 >> i, size: 900 >> i);
+    }
     await db.putSetting('started', '1');
   });
 
@@ -170,6 +180,22 @@ void main() {
     await tap(t, text('스크린샷'));
     expect(text('1장'), findsOneWidget);
     await shot(t, '15_screenshots');
+    await back(t);
+    await tap(t, find.text('정리'));
+    expect([text('2024년 6월 2일, 5장').evaluate().length, text('잇따라 찍은 사진이에요. 5번이 가장 또렷해요.').evaluate().length], [1, 1]);
+    await shot(t, '16_tidy');
+    await tap(t, find.text('펼치기'));
+    await shot(t, '17_group');
+    await tap(t, find.byType(PhotoCell));
+    expect(find.text('1 / 5'), findsOneWidget);
+    await back(t);
+    await tap(t, find.text('묶음 풀기'));
+    await t.pump(const Duration(seconds: 3));
+    expect(text('2024년 6월 2일, 5장'), findsNothing);
+    expect(text('크기나 화질만 다른 사본 같아요. 2번이 가장 커요.').evaluate().length + text('크기나 화질만 다른 사본 같아요. 1번이 가장 커요.').evaluate().length, 1);
+    await tap(t, find.text('홈'));
+    await tap(t, text('닮은 사진 묶음'));
+    await shot(t, '18_from_home');
   }
 
   for (final (name, scale, size, mode) in [('light', 1.0, const Size(390, 844), Brightness.light), ('dark', 1.0, const Size(390, 844), Brightness.dark), ('big', 2.0, const Size(360, 740), Brightness.light), ('small', 1.3, const Size(320, 640), Brightness.light), ('wide', 1.0, const Size(900, 420), Brightness.light)]) {

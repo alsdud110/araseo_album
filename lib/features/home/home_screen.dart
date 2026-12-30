@@ -16,14 +16,15 @@ import 'photo_thumb.dart';
 
 /// 진행 상태, 최근 사진, 살펴볼 사진. 여행은 PART 6에서 맨 위에 더한다.
 class HomeScreen extends ConsumerWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({super.key, required this.onTidy});
+  final VoidCallback onTidy;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(organizerProvider), organizer = ref.read(organizerProvider.notifier);
     final counts = ref.watch(countsProvider).value ?? const Counts(), photos = ref.watch(recentProvider).value ?? const <Asset>[];
     final noAccess = s.access.scope == AccessScope.none, looking = s.phase == Phase.syncing;
-    final now = DateTime.now(), lastYear = AlbumFilter(from: dayNumber(now) - 10000, to: dayNumber(now) - 10000), memories = ref.watch(countProvider(lastYear)).value ?? 0, unknown = ref.watch(unknownProvider).value;
+    final now = DateTime.now(), lastYear = AlbumFilter(from: dayNumber(now) - 10000, to: dayNumber(now) - 10000), memories = ref.watch(countProvider(lastYear)).value ?? 0, unknown = ref.watch(unknownProvider).value, similar = ref.watch(similarProvider).value?.length ?? 0;
     return SafeArea(
         bottom: false,
         child: CustomScrollView(slivers: [
@@ -52,10 +53,11 @@ class HomeScreen extends ConsumerWidget {
               itemCount: photos.length,
               itemBuilder: (context, i) => PhotoCell(key: ValueKey(photos[i].id), image: PhotoThumb(photos[i]), label: photoLabel(photos[i]), onTap: () => push<void>(context, PhotoViewer(ids: [for (final p in photos) p.id], initial: i))),
             ),
-            if (memories + (unknown?.date ?? 0) + (unknown?.place ?? 0) > 0)
+            if (memories + (unknown?.date ?? 0) + (unknown?.place ?? 0) + similar > 0)
               SliverList.list(children: [
                 const SectionTitle('살펴볼 사진'),
                 if (memories > 0) LineRow('작년 오늘', value: comma(memories), onTap: () => push<void>(context, PhotoListScreen(title: '작년 오늘', filter: lastYear))),
+                if (similar > 0) LineRow('닮은 사진 묶음', value: comma(similar), onTap: onTidy),
                 if ((unknown?.date ?? 0) > 0) LineRow('날짜를 모르는 사진', value: comma(unknown!.date), onTap: () => push<void>(context, const PhotoListScreen(title: '날짜를 모르는 사진', filter: AlbumFilter(noDate: true)))),
                 if ((unknown?.place ?? 0) > 0) LineRow('장소를 모르는 사진', value: comma(unknown!.place), onTap: () => push<void>(context, const PhotoListScreen(title: '장소를 모르는 사진', filter: AlbumFilter(noPlace: true)))),
               ]),

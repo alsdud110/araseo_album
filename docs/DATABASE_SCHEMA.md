@@ -1,4 +1,4 @@
-# DB 스키마 v2
+# DB 스키마 v3
 
 정의: `lib/core/database/database.dart`. 스냅샷: `drift_schemas/`. SQLite(WAL), 파일은 `no_backup/album.db`.
 
@@ -10,8 +10,11 @@
 | `places` | 행정구역 | (`country_code`, `region`, `district`)가 유일. 해외의 `district`는 가까운 도시 |
 | `spot_names` | 사용자가 붙인 자리 이름 | 좌표로 기억한다. 재분석이 지우지 않고, 기록 지우기는 지운다 |
 | `stages` | 사진 × 분석 단계 | 기본 키 (`asset_id`, `stage`)가 중복 저장을 막는다. 상태, 버전, 시도 횟수, 실패 사유 |
+| `prints` | 사진의 지문 | 256비트 지문, 품질, 또렷함. `digest`(SHA-256)는 크기가 같은 사진이 있을 때만 |
+| `similars` | 닮은 사진 묶음의 구성원 | 까닭(0 똑같은 파일, 1 사본, 2 잇따라 찍음)과 추천 사진. 언제든 다시 만들 수 있다 |
+| `kept_apart` | 사용자가 묶음을 푼 사진 | 재분석이 지우지 않고, 기록 지우기는 지운다 |
 | `sync_points` | 저장소별 기준점 | `scope`가 비어 있으면 전체 조회가 필요하다 |
-| `settings` | 키와 값 | `started`, `paused` |
+| `settings` | 키와 값 | `started`, `paused`, `similar`(마지막으로 묶었을 때의 표시) |
 
 `assets.day`는 찍은 곳의 날짜(20261003)로 날짜 앨범의 기준이다. `assets.modified_at`은 파일 시각이며 촬영일로 쓰지 않는다.
 
@@ -24,7 +27,9 @@
 | PhotoAsset, PhotoMetadata | `assets` 하나로 합침. 항상 함께 읽고 1:1이다 |
 | PhotoAnalysis, AnalysisJob, AnalysisCheckpoint, AnalysisModelVersion | `stages` 하나로 합침. 상태가 두 곳에 있으면 어긋날 수 있다 |
 | AppSettings | `settings` |
-| PhotoHash, PhotoEmbedding, PhotoLabel, SimilarPhotoGroup(+Member) | 유사 사진을 만들 때 필요한 것만 더함. 벡터와 태그는 AI 태그와 함께 뺐다(D-043) |
+| PhotoHash | `prints` |
+| SimilarPhotoGroup(+Member) | `similars` 하나로 합침 |
+| PhotoEmbedding, PhotoLabel | AI 태그와 함께 뺐다(D-043) |
 | LocationCluster | `places`와 `spot_names`. 찍은 자리는 저장하지 않고 볼 때 묶는다 |
 | EventAlbum(+Member) | PART 6에서 더함 |
 | VirtualAlbum(+Member) | 날짜·장소 앨범은 조건으로 대신함(D-030) |
@@ -40,6 +45,8 @@
 4. `test/migration_test.dart`에 이전 버전 → 새 버전 시험을 더한다.
 
 v1 → v2: `places`, `spot_names`를 만들고 `assets`에 `day`, `place_id`를 더한 뒤 `day`를 기존 촬영 시각으로 채운다. 자료가 든 v1로 시험했다. 장소는 다음 동기화 때 2단계가 채운다.
+
+v2 → v3: `prints`, `similars`, `kept_apart`와 인덱스를 만든다. 자료가 든 v2로 시험했다.
 
 ## 용량
 

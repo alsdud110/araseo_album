@@ -39,9 +39,11 @@ class AlbumFilter {
       sql.write(')');
     }
     if (cells != null) add("$cellY||':'||$cellX IN (SELECT value FROM json_each(?))", jsonEncode(cells!.split(',')));
-    if (screenshots) add("('/'||a.path LIKE '%/screenshots/%' OR '/'||a.path LIKE '%/screenshot/%' OR '/'||a.path LIKE '%/스크린샷/%' OR a.name LIKE 'screenshot%' OR a.name LIKE '스크린샷%')");
+    if (screenshots) add(isScreenshot);
     return ('$sql', v);
   }
+
+  static const isScreenshot = "('/'||a.path LIKE '%/screenshots/%' OR '/'||a.path LIKE '%/screenshot/%' OR '/'||a.path LIKE '%/스크린샷/%' OR a.name LIKE 'screenshot%' OR a.name LIKE '스크린샷%')";
 
   /// 약 200m 격자. 값을 양수로 옮겨 두면 버림이 어디서나 같은 방향이다.
   static const cellY = 'CAST((a.latitude+90)*500 AS INTEGER)', cellX = 'CAST((a.longitude+180)*500 AS INTEGER)';
@@ -76,6 +78,21 @@ class AlbumGroup {
   bool operator ==(Object other) => other is AlbumGroup && other.key == key && other.count == count && other.cover == cover && other.name == name;
   @override
   int get hashCode => Object.hash(key, count, cover, name);
+}
+
+/// 닮은 사진 한 묶음. [ids]는 찍은 순서다. [best]는 가장 크거나 또렷한 사진이다.
+@immutable
+class SimilarSet {
+  SimilarSet(this.id, this.kind, this.day, this.best, this._ids);
+  final int id, best;
+  final SimilarKind kind;
+  final int? day;
+  final String _ids;
+  late final List<int> ids = [for (final s in _ids.split(',')) int.parse(s)];
+  @override
+  bool operator ==(Object other) => other is SimilarSet && other.id == id && other.kind == kind && other.day == day && other.best == best && other._ids == _ids;
+  @override
+  int get hashCode => Object.hash(id, kind, day, best, _ids);
 }
 
 enum DateUnit {
@@ -130,7 +147,7 @@ extension AlbumQueries on AlbumDatabase {
     };
     out = StreamController<T>(
       onListen: () {
-        sub = tableUpdates(TableUpdateQuery.onAllTables([assets, stages, places, spotNames])).listen((_) => later());
+        sub = tableUpdates(TableUpdateQuery.onAllTables([assets, stages, places, spotNames, similars])).listen((_) => later());
         unawaited(run());
       },
       onCancel: () async {
@@ -182,6 +199,19 @@ extension AlbumQueries on AlbumDatabase {
     ).get();
     return [for (final r in rows) SpotCell(y: r.read('y'), x: r.read('x'), count: r.read('n'), latitude: r.read('lat'), longitude: r.read('lon'), cover: r.read('cover'), firstDay: r.read('d0'), lastDay: r.read('d1'))];
   }
+
+  /// 닮은 사진 묶음. 최근 것이 앞이다. 사진이 지워져 한 장만 남은 묶음은 뺀다.
+  Future<List<SimilarSet>> similarSets() async {
+    final rows = await customSelect("""SELECT s.group_id g, MIN(s.kind) k, MAX(a.day) d, COALESCE(MAX(CASE WHEN s.best THEN a.id END), MIN(a.id)) b, group_concat(a.id, ',' ORDER BY a.taken_at, a.id) ids
+      FROM similars s JOIN assets a ON a.id=s.asset_id WHERE a.visibility=0 GROUP BY s.group_id HAVING COUNT(*)>1 ORDER BY MAX(a.taken_at) DESC NULLS LAST, s.group_id DESC""").get();
+    return [for (final r in rows) SimilarSet(r.read('g'), SimilarKind.values[r.read<int>('k')], r.read('d'), r.read('b'), r.read('ids'))];
+  }
+
+  /// 묶음을 푼다. 다시 분석해도 이 사진들은 묶지 않는다.
+  Future<void> keepApart(List<int> ids) => transaction(() async {
+        await batch((b) => b.insertAll(keptApart, [for (final id in ids) KeptApartCompanion.insert(assetId: Value(id))], mode: InsertMode.insertOrIgnore));
+        await (delete(similars)..where((s) => s.assetId.isIn(ids))).go();
+      });
 
   Future<List<Asset>> byIds(List<int> ids) => (select(assets)..where((a) => a.id.isIn(ids))).get();
 

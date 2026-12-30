@@ -21,7 +21,7 @@ class FakeLibrary implements PhotoLibrary {
   int? failPageAt;
   int _pages = 0;
 
-  void put(int id, {int? taken, int size = 100, int modified = 1, String? name, String path = 'DCIM/', double? lat = 37.5, double? lon = 127.0, int? fileTaken, String? error}) => photos[id] = FakePhoto(PhotoEntry(id: '$id', name: name ?? 'p$id.jpg', path: path, mime: 'image/jpeg', size: size, width: 10, height: 10, takenAt: taken, modifiedAt: modified), ++generation, lat, lon, fileTaken, error);
+  void put(int id, {int? taken, int size = 100, int modified = 1, String? name, String path = 'DCIM/', int width = 10, int height = 10, double? lat = 37.5, double? lon = 127.0, int? fileTaken, String? error}) => photos[id] = FakePhoto(PhotoEntry(id: '$id', name: name ?? 'p$id.jpg', path: path, mime: 'image/jpeg', size: size, width: width, height: height, takenAt: taken, modifiedAt: modified), ++generation, lat, lon, fileTaken, error);
 
   void renumber(int by) {
     final old = Map.of(photos);
@@ -76,6 +76,23 @@ class FakeLibrary implements PhotoLibrary {
     ];
   }
 
+  /// 사진 번호 → 밝기. 없으면 번호마다 다른 무늬, null이면 읽기 실패.
+  final lumas = <int, Uint8List?>{};
+  final sharp = <int, double>{};
+
+  /// 사진 번호 → 파일 내용. 없으면 번호마다 다르다.
+  final bytes = <int, String>{};
+  final digested = <String>[];
+  @override
+  Future<List<PhotoPrint>> prints(String volume, List<String> ids) async => [
+        for (final id in ids.map(int.parse)) lumas.containsKey(id) && lumas[id] == null ? const PhotoPrint(null, error: 'broken') : PhotoPrint(lumas[id] ?? pattern(id), sharpness: sharp[id] ?? 1),
+      ];
+  @override
+  Future<List<String?>> digests(String volume, List<String> ids) async {
+    digested.addAll(ids);
+    return [for (final id in ids) bytes[int.parse(id)] ?? 'file-$id'];
+  }
+
   @override
   Future<Uint8List> thumbnail(String volume, String id, int size) async => image ?? (throw StateError('그림 없음'));
   Uint8List? image;
@@ -83,6 +100,15 @@ class FakeLibrary implements PhotoLibrary {
   Future<bool> overheated() async => hot;
   @override
   Stream<void> get changes => const Stream.empty();
+}
+
+/// 씨앗마다 다른 부드러운 무늬. [shift]만큼 옆으로 밀고 [noise]만큼 잡티를 넣는다.
+Uint8List pattern(int seed, {double shift = 0, int noise = 0}) {
+  final r = Random(seed), n = Random(seed * 7 + noise), waves = [for (var i = 0; i < 24; i++) (r.nextDouble() * 8, r.nextDouble() * 8, r.nextDouble() * 2 * pi, 6 + r.nextDouble() * 10)];
+  return Uint8List.fromList([
+    for (var y = 0; y < 64; y++)
+      for (var x = 0; x < 64; x++) (128 + waves.fold(0.0, (s, w) => s + w.$4 * sin((w.$1 * (x + shift) + w.$2 * y) * pi / 64 + w.$3)) + (noise == 0 ? 0 : n.nextInt(noise * 2 + 1) - noise)).round().clamp(0, 255),
+  ]);
 }
 
 class FakePhoto {

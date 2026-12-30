@@ -45,6 +45,14 @@ class ChannelPhotoLibrary implements PhotoLibrary {
       ];
 
   @override
+  Future<List<PhotoPrint>> prints(String volume, List<String> ids) async => [
+        for (final m in (await _m.invokeListMethod<Map<Object?, Object?>>('prints', {'volume': volume, 'ids': ids}))!) PhotoPrint(m['luma'] as Uint8List?, sharpness: m['sharpness'] as double? ?? 0, error: m['error'] as String?),
+      ];
+
+  @override
+  Future<List<String?>> digests(String volume, List<String> ids) async => (await _m.invokeListMethod<String?>('digests', {'volume': volume, 'ids': ids}))!;
+
+  @override
   Future<Uint8List> thumbnail(String volume, String id, int size) async => (await _m.invokeMethod<Uint8List>('thumbnail', {'volume': volume, 'id': id, 'size': size}))!;
 
   @override

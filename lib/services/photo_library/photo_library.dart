@@ -47,6 +47,14 @@ class PhotoMeta {
   final String? error;
 }
 
+/// 작은 사진에서 얻은 값. [luma]는 64×64 밝기, [sharpness]는 같은 묶음 안에서만 견준다.
+class PhotoPrint {
+  const PhotoPrint(this.luma, {this.sharpness = 0, this.error});
+  final Uint8List? luma;
+  final double sharpness;
+  final String? error;
+}
+
 /// 플랫폼 차이를 가리는 창구. 구현은 상태를 갖지 않는다. DB는 Dart 쪽에만 있다.
 abstract interface class PhotoLibrary {
   Future<PhotoAccess> access();
@@ -64,6 +72,10 @@ abstract interface class PhotoLibrary {
 
   /// [ids]와 같은 순서로 돌려준다. 사진 하나의 실패가 전체를 실패시키지 않는다.
   Future<List<PhotoMeta>> readMeta(String volume, List<String> ids);
+  Future<List<PhotoPrint>> prints(String volume, List<String> ids);
+
+  /// 파일 전체의 SHA-256. 읽지 못하면 null.
+  Future<List<String?>> digests(String volume, List<String> ids);
   Future<Uint8List> thumbnail(String volume, String id, int size);
 
   /// 기기가 뜨거워 쉬어야 하는가.
