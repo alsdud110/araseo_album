@@ -1,15 +1,19 @@
-# DB 스키마 v1
+# DB 스키마 v2
 
-정의: `lib/core/database/database.dart`. 스냅샷: `drift_schemas/drift_schema_v1.json`. SQLite(WAL), 파일은 `no_backup/album.db`.
+정의: `lib/core/database/database.dart`. 스냅샷: `drift_schemas/`. SQLite(WAL), 파일은 `no_backup/album.db`.
 
 ## 테이블
 
 | 테이블 | 한 줄의 뜻 | 핵심 |
 |---|---|---|
 | `assets` | 사진 한 장 | `id`는 앱이 붙인 번호로 바뀌지 않는다. (`volume`, `platform_id`)는 유일. 원본 데이터는 없다 |
+| `places` | 행정구역 | (`country_code`, `region`, `district`)가 유일. 해외의 `district`는 가까운 도시 |
+| `spot_names` | 사용자가 붙인 자리 이름 | 좌표로 기억한다. 재분석이 지우지 않고, 기록 지우기는 지운다 |
 | `stages` | 사진 × 분석 단계 | 기본 키 (`asset_id`, `stage`)가 중복 저장을 막는다. 상태, 버전, 시도 횟수, 실패 사유 |
 | `sync_points` | 저장소별 기준점 | `scope`가 비어 있으면 전체 조회가 필요하다 |
 | `settings` | 키와 값 | `started`, `paused` |
+
+`assets.day`는 찍은 곳의 날짜(20261003)로 날짜 앨범의 기준이다. `assets.modified_at`은 파일 시각이며 촬영일로 쓰지 않는다.
 
 `visibility`: 0 보임, 1 권한 밖, 2 삭제됨, 3 저장소 분리됨. `state`: 0 대기, 1 완료, 2 실패. 번호로 저장하므로 순서를 바꾸지 않는다.
 
@@ -20,10 +24,11 @@
 | PhotoAsset, PhotoMetadata | `assets` 하나로 합침. 항상 함께 읽고 1:1이다 |
 | PhotoAnalysis, AnalysisJob, AnalysisCheckpoint, AnalysisModelVersion | `stages` 하나로 합침. 상태가 두 곳에 있으면 어긋날 수 있다 |
 | AppSettings | `settings` |
-| PhotoHash, PhotoEmbedding, PhotoLabel, SimilarPhotoGroup(+Member) | PART 7~8에서 더함 |
-| LocationCluster, EventAlbum(+Member) | PART 5~6에서 더함 |
-| VirtualAlbum(+Member) | PART 3 이후에 더함 |
-| Person, FaceEmbedding, PersonPhoto | PART 9. 모델·법률 조건을 통과해야 한다 |
+| PhotoHash, PhotoEmbedding, PhotoLabel, SimilarPhotoGroup(+Member) | PART 4~5에서 더함 |
+| LocationCluster | `places`와 `spot_names`. 찍은 자리는 저장하지 않고 볼 때 묶는다 |
+| EventAlbum(+Member) | PART 6에서 더함 |
+| VirtualAlbum(+Member) | 날짜·장소 앨범은 조건으로 대신함(D-030) |
+| Person, FaceEmbedding, PersonPhoto | PART 7. 모델·법률 조건을 통과해야 한다 |
 
 쓰지 않는 테이블을 미리 만들지 않았다. 모두 `assets.id`를 가리키게 더하면 된다. 여행 앨범에는 사용자가 고친 내용을 자동 결과와 따로 저장해야 한다(UX_SPEC 3장).
 
@@ -34,8 +39,8 @@
 3. `dart run drift_dev schema generate drift_schemas/ test/generated/`
 4. `test/migration_test.dart`에 이전 버전 → 새 버전 시험을 더한다.
 
-아직 v1뿐이라 실제 이관은 시험되지 않았다. 지금은 스냅샷 일치와 더 새로운 DB 거부만 확인한다.
+v1 → v2: `places`, `spot_names`를 만들고 `assets`에 `day`, `place_id`를 더한 뒤 `day`를 기존 촬영 시각으로 채운다. 자료가 든 v1로 시험했다. 장소는 다음 동기화 때 2단계가 채운다.
 
 ## 용량
 
-PC에서 합성 10만 장(위치 5,000장)을 넣었을 때 약 16MB다. 임베딩은 모델이 정해진 뒤 계산한다.
+PC에서 합성 10만 장(위치 5,000장)을 넣었을 때 약 21MB다. 임베딩은 모델이 정해진 뒤 계산한다.

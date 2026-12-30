@@ -14,14 +14,14 @@ const DB=`/data/data/${P}/no_backup/album.db`,sql=q=>sh(`sqlite3 -cmd '.timeout 
 const stop=()=>sh(`am force-stop ${P}`),open=()=>sh(`am start -n ${P}/.MainActivity`),G=p=>sh(`pm grant ${P} android.permission.${p}`),R=p=>sh(`pm revoke ${P} android.permission.${p}`);
 let fail=0;const ck=(n,ok,d='')=>{if(!ok)fail++;console.log(ok?'통과':'실패',n,JSON.stringify(d))};
 const ids=()=>[...sh('content query --uri content://media/external/images/media --projection _id:_data').matchAll(/_id=(\d+), _data=(\S+)/g)].map(m=>[+m[1],m[2]]);
-const st=()=>{const v=sql("SELECT SUM(visibility=0),SUM(visibility=1),SUM(visibility=2),SUM(visibility=0 AND latitude IS NOT NULL),SUM(visibility=0 AND taken_at IS NULL),SUM(visibility=0 AND taken_from_file),(SELECT COUNT(*) FROM stages JOIN assets ON id=asset_id WHERE visibility=0 AND state=1),(SELECT COUNT(*) FROM stages JOIN assets ON id=asset_id WHERE visibility=0 AND state=0),(SELECT COUNT(*) FROM stages WHERE state=2),(SELECT SUM(attempts) FROM stages),(SELECT COALESCE(SUM(generation),0) FROM sync_points WHERE scope IS NOT NULL) FROM assets").split('|').map(Number);return Object.fromEntries(['visible','hidden','deleted','gps','noDate','fromFile','done','pending','failed','attempts','gen'].map((k,i)=>[k,v[i]]))};
+const st=()=>{const v=sql("SELECT SUM(visibility=0),SUM(visibility=1),SUM(visibility=2),SUM(visibility=0 AND latitude IS NOT NULL),SUM(visibility=0 AND taken_at IS NULL),SUM(visibility=0 AND taken_from_file),(SELECT COUNT(*) FROM stages JOIN assets ON id=asset_id WHERE visibility=0 AND stage=1 AND state=1),(SELECT COUNT(*) FROM stages JOIN assets ON id=asset_id WHERE visibility=0 AND state=0),(SELECT COUNT(*) FROM stages WHERE stage=1 AND state=2),(SELECT SUM(attempts) FROM stages WHERE stage=1),(SELECT COALESCE(SUM(generation),0) FROM sync_points WHERE scope IS NOT NULL),SUM(visibility=0 AND place_id IS NOT NULL) FROM assets").split('|').map(Number);return Object.fromEntries(['visible','hidden','deleted','gps','noDate','fromFile','done','pending','failed','attempts','gen','placed'].map((k,i)=>[k,v[i]]))};
 async function until(f,ms=60000){const t=Date.now();let s;while(Date.now()-t<ms){s=st();if(f(s))return{ok:true,ms:Date.now()-t,...s};await sleep(400)}return{ok:false,...s}}
 const N=()=>ids().length,finished=n=>s=>s.visible===n&&s.pending===0&&s.done+s.failed===n;
 async function fresh(...grants){sh(`pm clear ${P}`);for(const g of grants)G(g);open();await sleep(2500);stop();sql("INSERT OR REPLACE INTO settings VALUES('started','1')")}
 if(ids().length<300)throw Error('사진이 부족하다');
 if(part==='first'){
  await fresh('READ_MEDIA_IMAGES');const n=N();open();let s=await until(finished(n));ck('위치 권한 없이 최초 색인과 분석',s.ok&&s.gps===0,{n,...s});
- stop();G('ACCESS_MEDIA_LOCATION');open();s=await until(x=>x.gps>0&&x.pending===0);ck('위치 권한을 받으면 GPS가 채워진다',s.ok&&s.done===n,s);
+ stop();G('ACCESS_MEDIA_LOCATION');open();s=await until(x=>x.gps>0&&x.pending===0);ck('위치 권한을 받으면 GPS와 장소가 채워진다',s.ok&&s.done===n&&s.placed===s.gps,s);
  const a=s.attempts;stop();open();await sleep(4000);s=st();ck('다시 열어도 재분석 없음',s.attempts===a,{a,now:s.attempts});
  ck('촬영일을 파일에서 보완',s.fromFile>0,{fromFile:s.fromFile,noDate:s.noDate});
  ck('INTERNET 권한 없음',!/android.permission.INTERNET/.test(sh(`dumpsys package ${P}`)));

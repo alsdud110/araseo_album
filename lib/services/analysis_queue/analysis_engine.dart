@@ -10,7 +10,7 @@ class AnalysisEngine {
   AnalysisEngine(this.db, this.stages, {this.overheated});
   final AlbumDatabase db;
 
-  /// 앞에 있는 단계를 먼저 끝낸다.
+  /// 앞에 있는 단계부터 돌아가며 처리한다.
   final List<AnalysisStage<Object?>> stages;
   final Future<bool> Function()? overheated;
   static const maxAttempts = 3;
@@ -34,15 +34,20 @@ class AnalysisEngine {
   }
 
   Future<StopReason> _loop() async {
-    for (final stage in stages) {
-      while (true) {
-        if (_stop) return StopReason.paused;
-        if (await overheated?.call() ?? false) return StopReason.overheated;
-        final batch = await _claim(stage);
-        if (batch.isEmpty) break;
-        final results = await stage.process(batch.first.volume, batch);
-        if (results.length != batch.length) throw StateError('단계 ${stage.id}: 결과 수가 다릅니다');
-        await _commit(stage, batch, results);
+    var worked = true;
+    while (worked) {
+      worked = false;
+      for (final stage in stages) {
+        for (var i = 0; i < stage.burst; i++) {
+          if (_stop) return StopReason.paused;
+          if (await overheated?.call() ?? false) return StopReason.overheated;
+          final batch = await _claim(stage);
+          if (batch.isEmpty) break;
+          worked = true;
+          final results = await stage.process(batch.first.volume, batch);
+          if (results.length != batch.length) throw StateError('단계 ${stage.id}: 결과 수가 다릅니다');
+          await _commit(stage, batch, results);
+        }
       }
     }
     return StopReason.finished;
@@ -56,6 +61,10 @@ class AnalysisEngine {
             ..where(db.stages.stage.equals(stage.id) & db.stages.state.equalsValue(StageState.pending) & db.assets.visibility.equalsValue(Visibility.visible) & db.assets.platformId.isNotNull())
             ..orderBy([OrderingTerm(expression: db.assets.takenAt, mode: OrderingMode.desc, nulls: NullsOrder.last), OrderingTerm.desc(db.assets.id)])
             ..limit(stage.batchSize);
+          if (stage.after case final after?) {
+            final before = db.alias(db.stages, 'before');
+            q.where(existsQuery(db.select(before)..where((b) => b.assetId.equalsExp(db.assets.id) & b.stage.equals(after) & b.state.equalsValue(StageState.pending).not())));
+          }
           final rows = await q.get();
           if (rows.isEmpty) return const [];
           final first = rows.first, tried = first.readTable(db.stages).attempts;
@@ -88,6 +97,9 @@ class AnalysisEngine {
           }
         });
         await _mark(stage, done, StagesCompanion(state: const Value(StageState.done), version: Value(stage.version), error: const Value(null)));
+        for (final next in stages.where((s) => s.after == stage.id)) {
+          await (db.update(db.stages)..where((s) => s.stage.equals(next.id) & s.assetId.isIn(done) & s.state.equalsValue(StageState.pending).not())).write(const StagesCompanion(state: Value(StageState.pending), attempts: Value(0), error: Value(null)));
+        }
         for (final MapEntry(key: id, value: error) in failed.entries) {
           await _mark(stage, [id], StagesCompanion(state: const Value(StageState.failed), version: Value(stage.version), error: Value(error)));
         }

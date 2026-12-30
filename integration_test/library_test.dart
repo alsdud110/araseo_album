@@ -50,7 +50,7 @@ void main() {
       final db = AlbumDatabase(NativeDatabase.memory());
       await LibrarySync(db, lib, stages: {1: 1}).run(await lib.access());
       expect(await AnalysisEngine(db, [const MetadataStage(lib)]).run(), StopReason.finished);
-      final c = await db.watchCounts(1).first;
+      final c = await db.counts(1);
       expect([c.total, c.done, c.failed], [all.length, all.length, 0]);
       await db.close();
     });

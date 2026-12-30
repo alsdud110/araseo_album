@@ -77,7 +77,7 @@ class LibrarySync {
       } else if (old.size == e.size && old.width == e.width && old.height == e.height && old.modifiedAt == e.modifiedAt) {
         final taken = e.takenAt ?? (old.takenFromFile ? old.takenAt : null);
         if (old.name != e.name || old.path != e.path || old.takenAt != taken || old.visibility != Visibility.visible) {
-          edits[old.id] = AssetsCompanion(name: Value(e.name), path: Value(e.path), takenAt: Value(taken), takenFromFile: Value(e.takenAt == null && taken != null), visibility: const Value(Visibility.visible));
+          edits[old.id] = AssetsCompanion(name: Value(e.name), path: Value(e.path), takenAt: Value(taken), takenFromFile: Value(e.takenAt == null && taken != null), day: Value(dayOf(taken, old.offsetMinutes)), visibility: const Value(Visibility.visible));
         }
       } else {
         // 내용이 바뀌었다. 앱 번호는 지키고 분석만 다시 한다.
@@ -114,7 +114,7 @@ class LibrarySync {
 
   AssetsCompanion _row(String volume, PhotoEntry e) => AssetsCompanion(
         volume: Value(volume), platformId: Value(e.id), name: Value(e.name), path: Value(e.path), mime: Value(e.mime), size: Value(e.size), width: Value(e.width), height: Value(e.height),
-        takenAt: Value(e.takenAt), takenFromFile: const Value(false), offsetMinutes: const Value(null), modifiedAt: Value(e.modifiedAt),
+        takenAt: Value(e.takenAt), day: Value(dayOf(e.takenAt, null)), placeId: const Value(null), takenFromFile: const Value(false), offsetMinutes: const Value(null), modifiedAt: Value(e.modifiedAt),
         latitude: const Value(null), longitude: const Value(null), locationRead: const Value(false), visibility: const Value(Visibility.visible),
       );
 

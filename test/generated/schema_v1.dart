@@ -4,7 +4,7 @@
 //
 import 'package:drift/drift.dart';
 
-class Assets extends Table with TableInfo {
+class Assets extends Table with TableInfo<Assets, AssetsData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -181,8 +181,78 @@ class Assets extends Table with TableInfo {
     {volume, platformId},
   ];
   @override
-  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
-    throw UnsupportedError('TableInfo.map in schema verification code');
+  AssetsData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AssetsData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      volume: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}volume'],
+      )!,
+      platformId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}platform_id'],
+      ),
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      path: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}path'],
+      )!,
+      mime: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}mime'],
+      )!,
+      size: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}size'],
+      )!,
+      width: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}width'],
+      )!,
+      height: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}height'],
+      )!,
+      takenAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}taken_at'],
+      ),
+      takenFromFile: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}taken_from_file'],
+      )!,
+      offsetMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}offset_minutes'],
+      ),
+      modifiedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}modified_at'],
+      )!,
+      latitude: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}latitude'],
+      ),
+      longitude: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}longitude'],
+      ),
+      locationRead: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}location_read'],
+      )!,
+      visibility: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}visibility'],
+      )!,
+    );
   }
 
   @override
@@ -196,7 +266,523 @@ class Assets extends Table with TableInfo {
   bool get dontWriteConstraints => true;
 }
 
-class Stages extends Table with TableInfo {
+class AssetsData extends DataClass implements Insertable<AssetsData> {
+  final int id;
+  final String volume;
+  final String? platformId;
+  final String name;
+  final String path;
+  final String mime;
+  final int size;
+  final int width;
+  final int height;
+  final int? takenAt;
+  final int takenFromFile;
+  final int? offsetMinutes;
+  final int modifiedAt;
+  final double? latitude;
+  final double? longitude;
+  final int locationRead;
+  final int visibility;
+  const AssetsData({
+    required this.id,
+    required this.volume,
+    this.platformId,
+    required this.name,
+    required this.path,
+    required this.mime,
+    required this.size,
+    required this.width,
+    required this.height,
+    this.takenAt,
+    required this.takenFromFile,
+    this.offsetMinutes,
+    required this.modifiedAt,
+    this.latitude,
+    this.longitude,
+    required this.locationRead,
+    required this.visibility,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['volume'] = Variable<String>(volume);
+    if (!nullToAbsent || platformId != null) {
+      map['platform_id'] = Variable<String>(platformId);
+    }
+    map['name'] = Variable<String>(name);
+    map['path'] = Variable<String>(path);
+    map['mime'] = Variable<String>(mime);
+    map['size'] = Variable<int>(size);
+    map['width'] = Variable<int>(width);
+    map['height'] = Variable<int>(height);
+    if (!nullToAbsent || takenAt != null) {
+      map['taken_at'] = Variable<int>(takenAt);
+    }
+    map['taken_from_file'] = Variable<int>(takenFromFile);
+    if (!nullToAbsent || offsetMinutes != null) {
+      map['offset_minutes'] = Variable<int>(offsetMinutes);
+    }
+    map['modified_at'] = Variable<int>(modifiedAt);
+    if (!nullToAbsent || latitude != null) {
+      map['latitude'] = Variable<double>(latitude);
+    }
+    if (!nullToAbsent || longitude != null) {
+      map['longitude'] = Variable<double>(longitude);
+    }
+    map['location_read'] = Variable<int>(locationRead);
+    map['visibility'] = Variable<int>(visibility);
+    return map;
+  }
+
+  AssetsCompanion toCompanion(bool nullToAbsent) {
+    return AssetsCompanion(
+      id: Value(id),
+      volume: Value(volume),
+      platformId: platformId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(platformId),
+      name: Value(name),
+      path: Value(path),
+      mime: Value(mime),
+      size: Value(size),
+      width: Value(width),
+      height: Value(height),
+      takenAt: takenAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(takenAt),
+      takenFromFile: Value(takenFromFile),
+      offsetMinutes: offsetMinutes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(offsetMinutes),
+      modifiedAt: Value(modifiedAt),
+      latitude: latitude == null && nullToAbsent
+          ? const Value.absent()
+          : Value(latitude),
+      longitude: longitude == null && nullToAbsent
+          ? const Value.absent()
+          : Value(longitude),
+      locationRead: Value(locationRead),
+      visibility: Value(visibility),
+    );
+  }
+
+  factory AssetsData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AssetsData(
+      id: serializer.fromJson<int>(json['id']),
+      volume: serializer.fromJson<String>(json['volume']),
+      platformId: serializer.fromJson<String?>(json['platformId']),
+      name: serializer.fromJson<String>(json['name']),
+      path: serializer.fromJson<String>(json['path']),
+      mime: serializer.fromJson<String>(json['mime']),
+      size: serializer.fromJson<int>(json['size']),
+      width: serializer.fromJson<int>(json['width']),
+      height: serializer.fromJson<int>(json['height']),
+      takenAt: serializer.fromJson<int?>(json['takenAt']),
+      takenFromFile: serializer.fromJson<int>(json['takenFromFile']),
+      offsetMinutes: serializer.fromJson<int?>(json['offsetMinutes']),
+      modifiedAt: serializer.fromJson<int>(json['modifiedAt']),
+      latitude: serializer.fromJson<double?>(json['latitude']),
+      longitude: serializer.fromJson<double?>(json['longitude']),
+      locationRead: serializer.fromJson<int>(json['locationRead']),
+      visibility: serializer.fromJson<int>(json['visibility']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'volume': serializer.toJson<String>(volume),
+      'platformId': serializer.toJson<String?>(platformId),
+      'name': serializer.toJson<String>(name),
+      'path': serializer.toJson<String>(path),
+      'mime': serializer.toJson<String>(mime),
+      'size': serializer.toJson<int>(size),
+      'width': serializer.toJson<int>(width),
+      'height': serializer.toJson<int>(height),
+      'takenAt': serializer.toJson<int?>(takenAt),
+      'takenFromFile': serializer.toJson<int>(takenFromFile),
+      'offsetMinutes': serializer.toJson<int?>(offsetMinutes),
+      'modifiedAt': serializer.toJson<int>(modifiedAt),
+      'latitude': serializer.toJson<double?>(latitude),
+      'longitude': serializer.toJson<double?>(longitude),
+      'locationRead': serializer.toJson<int>(locationRead),
+      'visibility': serializer.toJson<int>(visibility),
+    };
+  }
+
+  AssetsData copyWith({
+    int? id,
+    String? volume,
+    Value<String?> platformId = const Value.absent(),
+    String? name,
+    String? path,
+    String? mime,
+    int? size,
+    int? width,
+    int? height,
+    Value<int?> takenAt = const Value.absent(),
+    int? takenFromFile,
+    Value<int?> offsetMinutes = const Value.absent(),
+    int? modifiedAt,
+    Value<double?> latitude = const Value.absent(),
+    Value<double?> longitude = const Value.absent(),
+    int? locationRead,
+    int? visibility,
+  }) => AssetsData(
+    id: id ?? this.id,
+    volume: volume ?? this.volume,
+    platformId: platformId.present ? platformId.value : this.platformId,
+    name: name ?? this.name,
+    path: path ?? this.path,
+    mime: mime ?? this.mime,
+    size: size ?? this.size,
+    width: width ?? this.width,
+    height: height ?? this.height,
+    takenAt: takenAt.present ? takenAt.value : this.takenAt,
+    takenFromFile: takenFromFile ?? this.takenFromFile,
+    offsetMinutes: offsetMinutes.present
+        ? offsetMinutes.value
+        : this.offsetMinutes,
+    modifiedAt: modifiedAt ?? this.modifiedAt,
+    latitude: latitude.present ? latitude.value : this.latitude,
+    longitude: longitude.present ? longitude.value : this.longitude,
+    locationRead: locationRead ?? this.locationRead,
+    visibility: visibility ?? this.visibility,
+  );
+  AssetsData copyWithCompanion(AssetsCompanion data) {
+    return AssetsData(
+      id: data.id.present ? data.id.value : this.id,
+      volume: data.volume.present ? data.volume.value : this.volume,
+      platformId: data.platformId.present
+          ? data.platformId.value
+          : this.platformId,
+      name: data.name.present ? data.name.value : this.name,
+      path: data.path.present ? data.path.value : this.path,
+      mime: data.mime.present ? data.mime.value : this.mime,
+      size: data.size.present ? data.size.value : this.size,
+      width: data.width.present ? data.width.value : this.width,
+      height: data.height.present ? data.height.value : this.height,
+      takenAt: data.takenAt.present ? data.takenAt.value : this.takenAt,
+      takenFromFile: data.takenFromFile.present
+          ? data.takenFromFile.value
+          : this.takenFromFile,
+      offsetMinutes: data.offsetMinutes.present
+          ? data.offsetMinutes.value
+          : this.offsetMinutes,
+      modifiedAt: data.modifiedAt.present
+          ? data.modifiedAt.value
+          : this.modifiedAt,
+      latitude: data.latitude.present ? data.latitude.value : this.latitude,
+      longitude: data.longitude.present ? data.longitude.value : this.longitude,
+      locationRead: data.locationRead.present
+          ? data.locationRead.value
+          : this.locationRead,
+      visibility: data.visibility.present
+          ? data.visibility.value
+          : this.visibility,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AssetsData(')
+          ..write('id: $id, ')
+          ..write('volume: $volume, ')
+          ..write('platformId: $platformId, ')
+          ..write('name: $name, ')
+          ..write('path: $path, ')
+          ..write('mime: $mime, ')
+          ..write('size: $size, ')
+          ..write('width: $width, ')
+          ..write('height: $height, ')
+          ..write('takenAt: $takenAt, ')
+          ..write('takenFromFile: $takenFromFile, ')
+          ..write('offsetMinutes: $offsetMinutes, ')
+          ..write('modifiedAt: $modifiedAt, ')
+          ..write('latitude: $latitude, ')
+          ..write('longitude: $longitude, ')
+          ..write('locationRead: $locationRead, ')
+          ..write('visibility: $visibility')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    volume,
+    platformId,
+    name,
+    path,
+    mime,
+    size,
+    width,
+    height,
+    takenAt,
+    takenFromFile,
+    offsetMinutes,
+    modifiedAt,
+    latitude,
+    longitude,
+    locationRead,
+    visibility,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AssetsData &&
+          other.id == this.id &&
+          other.volume == this.volume &&
+          other.platformId == this.platformId &&
+          other.name == this.name &&
+          other.path == this.path &&
+          other.mime == this.mime &&
+          other.size == this.size &&
+          other.width == this.width &&
+          other.height == this.height &&
+          other.takenAt == this.takenAt &&
+          other.takenFromFile == this.takenFromFile &&
+          other.offsetMinutes == this.offsetMinutes &&
+          other.modifiedAt == this.modifiedAt &&
+          other.latitude == this.latitude &&
+          other.longitude == this.longitude &&
+          other.locationRead == this.locationRead &&
+          other.visibility == this.visibility);
+}
+
+class AssetsCompanion extends UpdateCompanion<AssetsData> {
+  final Value<int> id;
+  final Value<String> volume;
+  final Value<String?> platformId;
+  final Value<String> name;
+  final Value<String> path;
+  final Value<String> mime;
+  final Value<int> size;
+  final Value<int> width;
+  final Value<int> height;
+  final Value<int?> takenAt;
+  final Value<int> takenFromFile;
+  final Value<int?> offsetMinutes;
+  final Value<int> modifiedAt;
+  final Value<double?> latitude;
+  final Value<double?> longitude;
+  final Value<int> locationRead;
+  final Value<int> visibility;
+  const AssetsCompanion({
+    this.id = const Value.absent(),
+    this.volume = const Value.absent(),
+    this.platformId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.path = const Value.absent(),
+    this.mime = const Value.absent(),
+    this.size = const Value.absent(),
+    this.width = const Value.absent(),
+    this.height = const Value.absent(),
+    this.takenAt = const Value.absent(),
+    this.takenFromFile = const Value.absent(),
+    this.offsetMinutes = const Value.absent(),
+    this.modifiedAt = const Value.absent(),
+    this.latitude = const Value.absent(),
+    this.longitude = const Value.absent(),
+    this.locationRead = const Value.absent(),
+    this.visibility = const Value.absent(),
+  });
+  AssetsCompanion.insert({
+    this.id = const Value.absent(),
+    required String volume,
+    this.platformId = const Value.absent(),
+    required String name,
+    required String path,
+    required String mime,
+    required int size,
+    required int width,
+    required int height,
+    this.takenAt = const Value.absent(),
+    this.takenFromFile = const Value.absent(),
+    this.offsetMinutes = const Value.absent(),
+    required int modifiedAt,
+    this.latitude = const Value.absent(),
+    this.longitude = const Value.absent(),
+    this.locationRead = const Value.absent(),
+    this.visibility = const Value.absent(),
+  }) : volume = Value(volume),
+       name = Value(name),
+       path = Value(path),
+       mime = Value(mime),
+       size = Value(size),
+       width = Value(width),
+       height = Value(height),
+       modifiedAt = Value(modifiedAt);
+  static Insertable<AssetsData> custom({
+    Expression<int>? id,
+    Expression<String>? volume,
+    Expression<String>? platformId,
+    Expression<String>? name,
+    Expression<String>? path,
+    Expression<String>? mime,
+    Expression<int>? size,
+    Expression<int>? width,
+    Expression<int>? height,
+    Expression<int>? takenAt,
+    Expression<int>? takenFromFile,
+    Expression<int>? offsetMinutes,
+    Expression<int>? modifiedAt,
+    Expression<double>? latitude,
+    Expression<double>? longitude,
+    Expression<int>? locationRead,
+    Expression<int>? visibility,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (volume != null) 'volume': volume,
+      if (platformId != null) 'platform_id': platformId,
+      if (name != null) 'name': name,
+      if (path != null) 'path': path,
+      if (mime != null) 'mime': mime,
+      if (size != null) 'size': size,
+      if (width != null) 'width': width,
+      if (height != null) 'height': height,
+      if (takenAt != null) 'taken_at': takenAt,
+      if (takenFromFile != null) 'taken_from_file': takenFromFile,
+      if (offsetMinutes != null) 'offset_minutes': offsetMinutes,
+      if (modifiedAt != null) 'modified_at': modifiedAt,
+      if (latitude != null) 'latitude': latitude,
+      if (longitude != null) 'longitude': longitude,
+      if (locationRead != null) 'location_read': locationRead,
+      if (visibility != null) 'visibility': visibility,
+    });
+  }
+
+  AssetsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? volume,
+    Value<String?>? platformId,
+    Value<String>? name,
+    Value<String>? path,
+    Value<String>? mime,
+    Value<int>? size,
+    Value<int>? width,
+    Value<int>? height,
+    Value<int?>? takenAt,
+    Value<int>? takenFromFile,
+    Value<int?>? offsetMinutes,
+    Value<int>? modifiedAt,
+    Value<double?>? latitude,
+    Value<double?>? longitude,
+    Value<int>? locationRead,
+    Value<int>? visibility,
+  }) {
+    return AssetsCompanion(
+      id: id ?? this.id,
+      volume: volume ?? this.volume,
+      platformId: platformId ?? this.platformId,
+      name: name ?? this.name,
+      path: path ?? this.path,
+      mime: mime ?? this.mime,
+      size: size ?? this.size,
+      width: width ?? this.width,
+      height: height ?? this.height,
+      takenAt: takenAt ?? this.takenAt,
+      takenFromFile: takenFromFile ?? this.takenFromFile,
+      offsetMinutes: offsetMinutes ?? this.offsetMinutes,
+      modifiedAt: modifiedAt ?? this.modifiedAt,
+      latitude: latitude ?? this.latitude,
+      longitude: longitude ?? this.longitude,
+      locationRead: locationRead ?? this.locationRead,
+      visibility: visibility ?? this.visibility,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (volume.present) {
+      map['volume'] = Variable<String>(volume.value);
+    }
+    if (platformId.present) {
+      map['platform_id'] = Variable<String>(platformId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (path.present) {
+      map['path'] = Variable<String>(path.value);
+    }
+    if (mime.present) {
+      map['mime'] = Variable<String>(mime.value);
+    }
+    if (size.present) {
+      map['size'] = Variable<int>(size.value);
+    }
+    if (width.present) {
+      map['width'] = Variable<int>(width.value);
+    }
+    if (height.present) {
+      map['height'] = Variable<int>(height.value);
+    }
+    if (takenAt.present) {
+      map['taken_at'] = Variable<int>(takenAt.value);
+    }
+    if (takenFromFile.present) {
+      map['taken_from_file'] = Variable<int>(takenFromFile.value);
+    }
+    if (offsetMinutes.present) {
+      map['offset_minutes'] = Variable<int>(offsetMinutes.value);
+    }
+    if (modifiedAt.present) {
+      map['modified_at'] = Variable<int>(modifiedAt.value);
+    }
+    if (latitude.present) {
+      map['latitude'] = Variable<double>(latitude.value);
+    }
+    if (longitude.present) {
+      map['longitude'] = Variable<double>(longitude.value);
+    }
+    if (locationRead.present) {
+      map['location_read'] = Variable<int>(locationRead.value);
+    }
+    if (visibility.present) {
+      map['visibility'] = Variable<int>(visibility.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AssetsCompanion(')
+          ..write('id: $id, ')
+          ..write('volume: $volume, ')
+          ..write('platformId: $platformId, ')
+          ..write('name: $name, ')
+          ..write('path: $path, ')
+          ..write('mime: $mime, ')
+          ..write('size: $size, ')
+          ..write('width: $width, ')
+          ..write('height: $height, ')
+          ..write('takenAt: $takenAt, ')
+          ..write('takenFromFile: $takenFromFile, ')
+          ..write('offsetMinutes: $offsetMinutes, ')
+          ..write('modifiedAt: $modifiedAt, ')
+          ..write('latitude: $latitude, ')
+          ..write('longitude: $longitude, ')
+          ..write('locationRead: $locationRead, ')
+          ..write('visibility: $visibility')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class Stages extends Table with TableInfo<Stages, StagesData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -269,8 +855,34 @@ class Stages extends Table with TableInfo {
   @override
   Set<GeneratedColumn> get $primaryKey => {assetId, stage};
   @override
-  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
-    throw UnsupportedError('TableInfo.map in schema verification code');
+  StagesData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StagesData(
+      assetId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}asset_id'],
+      )!,
+      stage: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}stage'],
+      )!,
+      state: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}state'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      attempts: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}attempts'],
+      )!,
+      error: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}error'],
+      ),
+    );
   }
 
   @override
@@ -286,7 +898,228 @@ class Stages extends Table with TableInfo {
   bool get dontWriteConstraints => true;
 }
 
-class SyncPoints extends Table with TableInfo {
+class StagesData extends DataClass implements Insertable<StagesData> {
+  final int assetId;
+  final int stage;
+  final int state;
+  final int version;
+  final int attempts;
+  final String? error;
+  const StagesData({
+    required this.assetId,
+    required this.stage,
+    required this.state,
+    required this.version,
+    required this.attempts,
+    this.error,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['asset_id'] = Variable<int>(assetId);
+    map['stage'] = Variable<int>(stage);
+    map['state'] = Variable<int>(state);
+    map['version'] = Variable<int>(version);
+    map['attempts'] = Variable<int>(attempts);
+    if (!nullToAbsent || error != null) {
+      map['error'] = Variable<String>(error);
+    }
+    return map;
+  }
+
+  StagesCompanion toCompanion(bool nullToAbsent) {
+    return StagesCompanion(
+      assetId: Value(assetId),
+      stage: Value(stage),
+      state: Value(state),
+      version: Value(version),
+      attempts: Value(attempts),
+      error: error == null && nullToAbsent
+          ? const Value.absent()
+          : Value(error),
+    );
+  }
+
+  factory StagesData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StagesData(
+      assetId: serializer.fromJson<int>(json['assetId']),
+      stage: serializer.fromJson<int>(json['stage']),
+      state: serializer.fromJson<int>(json['state']),
+      version: serializer.fromJson<int>(json['version']),
+      attempts: serializer.fromJson<int>(json['attempts']),
+      error: serializer.fromJson<String?>(json['error']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'assetId': serializer.toJson<int>(assetId),
+      'stage': serializer.toJson<int>(stage),
+      'state': serializer.toJson<int>(state),
+      'version': serializer.toJson<int>(version),
+      'attempts': serializer.toJson<int>(attempts),
+      'error': serializer.toJson<String?>(error),
+    };
+  }
+
+  StagesData copyWith({
+    int? assetId,
+    int? stage,
+    int? state,
+    int? version,
+    int? attempts,
+    Value<String?> error = const Value.absent(),
+  }) => StagesData(
+    assetId: assetId ?? this.assetId,
+    stage: stage ?? this.stage,
+    state: state ?? this.state,
+    version: version ?? this.version,
+    attempts: attempts ?? this.attempts,
+    error: error.present ? error.value : this.error,
+  );
+  StagesData copyWithCompanion(StagesCompanion data) {
+    return StagesData(
+      assetId: data.assetId.present ? data.assetId.value : this.assetId,
+      stage: data.stage.present ? data.stage.value : this.stage,
+      state: data.state.present ? data.state.value : this.state,
+      version: data.version.present ? data.version.value : this.version,
+      attempts: data.attempts.present ? data.attempts.value : this.attempts,
+      error: data.error.present ? data.error.value : this.error,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StagesData(')
+          ..write('assetId: $assetId, ')
+          ..write('stage: $stage, ')
+          ..write('state: $state, ')
+          ..write('version: $version, ')
+          ..write('attempts: $attempts, ')
+          ..write('error: $error')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(assetId, stage, state, version, attempts, error);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StagesData &&
+          other.assetId == this.assetId &&
+          other.stage == this.stage &&
+          other.state == this.state &&
+          other.version == this.version &&
+          other.attempts == this.attempts &&
+          other.error == this.error);
+}
+
+class StagesCompanion extends UpdateCompanion<StagesData> {
+  final Value<int> assetId;
+  final Value<int> stage;
+  final Value<int> state;
+  final Value<int> version;
+  final Value<int> attempts;
+  final Value<String?> error;
+  const StagesCompanion({
+    this.assetId = const Value.absent(),
+    this.stage = const Value.absent(),
+    this.state = const Value.absent(),
+    this.version = const Value.absent(),
+    this.attempts = const Value.absent(),
+    this.error = const Value.absent(),
+  });
+  StagesCompanion.insert({
+    required int assetId,
+    required int stage,
+    this.state = const Value.absent(),
+    this.version = const Value.absent(),
+    this.attempts = const Value.absent(),
+    this.error = const Value.absent(),
+  }) : assetId = Value(assetId),
+       stage = Value(stage);
+  static Insertable<StagesData> custom({
+    Expression<int>? assetId,
+    Expression<int>? stage,
+    Expression<int>? state,
+    Expression<int>? version,
+    Expression<int>? attempts,
+    Expression<String>? error,
+  }) {
+    return RawValuesInsertable({
+      if (assetId != null) 'asset_id': assetId,
+      if (stage != null) 'stage': stage,
+      if (state != null) 'state': state,
+      if (version != null) 'version': version,
+      if (attempts != null) 'attempts': attempts,
+      if (error != null) 'error': error,
+    });
+  }
+
+  StagesCompanion copyWith({
+    Value<int>? assetId,
+    Value<int>? stage,
+    Value<int>? state,
+    Value<int>? version,
+    Value<int>? attempts,
+    Value<String?>? error,
+  }) {
+    return StagesCompanion(
+      assetId: assetId ?? this.assetId,
+      stage: stage ?? this.stage,
+      state: state ?? this.state,
+      version: version ?? this.version,
+      attempts: attempts ?? this.attempts,
+      error: error ?? this.error,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (assetId.present) {
+      map['asset_id'] = Variable<int>(assetId.value);
+    }
+    if (stage.present) {
+      map['stage'] = Variable<int>(stage.value);
+    }
+    if (state.present) {
+      map['state'] = Variable<int>(state.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (attempts.present) {
+      map['attempts'] = Variable<int>(attempts.value);
+    }
+    if (error.present) {
+      map['error'] = Variable<String>(error.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StagesCompanion(')
+          ..write('assetId: $assetId, ')
+          ..write('stage: $stage, ')
+          ..write('state: $state, ')
+          ..write('version: $version, ')
+          ..write('attempts: $attempts, ')
+          ..write('error: $error')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class SyncPoints extends Table with TableInfo<SyncPoints, SyncPointsData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -333,8 +1166,26 @@ class SyncPoints extends Table with TableInfo {
   @override
   Set<GeneratedColumn> get $primaryKey => {volume};
   @override
-  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
-    throw UnsupportedError('TableInfo.map in schema verification code');
+  SyncPointsData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SyncPointsData(
+      volume: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}volume'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}version'],
+      )!,
+      generation: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}generation'],
+      )!,
+      scope: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}scope'],
+      ),
+    );
   }
 
   @override
@@ -348,7 +1199,197 @@ class SyncPoints extends Table with TableInfo {
   bool get dontWriteConstraints => true;
 }
 
-class Settings extends Table with TableInfo {
+class SyncPointsData extends DataClass implements Insertable<SyncPointsData> {
+  final String volume;
+  final String version;
+  final int generation;
+  final String? scope;
+  const SyncPointsData({
+    required this.volume,
+    required this.version,
+    required this.generation,
+    this.scope,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['volume'] = Variable<String>(volume);
+    map['version'] = Variable<String>(version);
+    map['generation'] = Variable<int>(generation);
+    if (!nullToAbsent || scope != null) {
+      map['scope'] = Variable<String>(scope);
+    }
+    return map;
+  }
+
+  SyncPointsCompanion toCompanion(bool nullToAbsent) {
+    return SyncPointsCompanion(
+      volume: Value(volume),
+      version: Value(version),
+      generation: Value(generation),
+      scope: scope == null && nullToAbsent
+          ? const Value.absent()
+          : Value(scope),
+    );
+  }
+
+  factory SyncPointsData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SyncPointsData(
+      volume: serializer.fromJson<String>(json['volume']),
+      version: serializer.fromJson<String>(json['version']),
+      generation: serializer.fromJson<int>(json['generation']),
+      scope: serializer.fromJson<String?>(json['scope']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'volume': serializer.toJson<String>(volume),
+      'version': serializer.toJson<String>(version),
+      'generation': serializer.toJson<int>(generation),
+      'scope': serializer.toJson<String?>(scope),
+    };
+  }
+
+  SyncPointsData copyWith({
+    String? volume,
+    String? version,
+    int? generation,
+    Value<String?> scope = const Value.absent(),
+  }) => SyncPointsData(
+    volume: volume ?? this.volume,
+    version: version ?? this.version,
+    generation: generation ?? this.generation,
+    scope: scope.present ? scope.value : this.scope,
+  );
+  SyncPointsData copyWithCompanion(SyncPointsCompanion data) {
+    return SyncPointsData(
+      volume: data.volume.present ? data.volume.value : this.volume,
+      version: data.version.present ? data.version.value : this.version,
+      generation: data.generation.present
+          ? data.generation.value
+          : this.generation,
+      scope: data.scope.present ? data.scope.value : this.scope,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncPointsData(')
+          ..write('volume: $volume, ')
+          ..write('version: $version, ')
+          ..write('generation: $generation, ')
+          ..write('scope: $scope')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(volume, version, generation, scope);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SyncPointsData &&
+          other.volume == this.volume &&
+          other.version == this.version &&
+          other.generation == this.generation &&
+          other.scope == this.scope);
+}
+
+class SyncPointsCompanion extends UpdateCompanion<SyncPointsData> {
+  final Value<String> volume;
+  final Value<String> version;
+  final Value<int> generation;
+  final Value<String?> scope;
+  final Value<int> rowid;
+  const SyncPointsCompanion({
+    this.volume = const Value.absent(),
+    this.version = const Value.absent(),
+    this.generation = const Value.absent(),
+    this.scope = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SyncPointsCompanion.insert({
+    required String volume,
+    required String version,
+    required int generation,
+    this.scope = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : volume = Value(volume),
+       version = Value(version),
+       generation = Value(generation);
+  static Insertable<SyncPointsData> custom({
+    Expression<String>? volume,
+    Expression<String>? version,
+    Expression<int>? generation,
+    Expression<String>? scope,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (volume != null) 'volume': volume,
+      if (version != null) 'version': version,
+      if (generation != null) 'generation': generation,
+      if (scope != null) 'scope': scope,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SyncPointsCompanion copyWith({
+    Value<String>? volume,
+    Value<String>? version,
+    Value<int>? generation,
+    Value<String?>? scope,
+    Value<int>? rowid,
+  }) {
+    return SyncPointsCompanion(
+      volume: volume ?? this.volume,
+      version: version ?? this.version,
+      generation: generation ?? this.generation,
+      scope: scope ?? this.scope,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (volume.present) {
+      map['volume'] = Variable<String>(volume.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<String>(version.value);
+    }
+    if (generation.present) {
+      map['generation'] = Variable<int>(generation.value);
+    }
+    if (scope.present) {
+      map['scope'] = Variable<String>(scope.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncPointsCompanion(')
+          ..write('volume: $volume, ')
+          ..write('version: $version, ')
+          ..write('generation: $generation, ')
+          ..write('scope: $scope, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class Settings extends Table with TableInfo<Settings, SettingsData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -379,8 +1420,18 @@ class Settings extends Table with TableInfo {
   @override
   Set<GeneratedColumn> get $primaryKey => {key};
   @override
-  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
-    throw UnsupportedError('TableInfo.map in schema verification code');
+  SettingsData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SettingsData(
+      key: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}key'],
+      )!,
+      value: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}value'],
+      )!,
+    );
   }
 
   @override
@@ -392,6 +1443,134 @@ class Settings extends Table with TableInfo {
   List<String> get customConstraints => const ['PRIMARY KEY ("key")'];
   @override
   bool get dontWriteConstraints => true;
+}
+
+class SettingsData extends DataClass implements Insertable<SettingsData> {
+  final String key;
+  final String value;
+  const SettingsData({required this.key, required this.value});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['key'] = Variable<String>(key);
+    map['value'] = Variable<String>(value);
+    return map;
+  }
+
+  SettingsCompanion toCompanion(bool nullToAbsent) {
+    return SettingsCompanion(key: Value(key), value: Value(value));
+  }
+
+  factory SettingsData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SettingsData(
+      key: serializer.fromJson<String>(json['key']),
+      value: serializer.fromJson<String>(json['value']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'key': serializer.toJson<String>(key),
+      'value': serializer.toJson<String>(value),
+    };
+  }
+
+  SettingsData copyWith({String? key, String? value}) =>
+      SettingsData(key: key ?? this.key, value: value ?? this.value);
+  SettingsData copyWithCompanion(SettingsCompanion data) {
+    return SettingsData(
+      key: data.key.present ? data.key.value : this.key,
+      value: data.value.present ? data.value.value : this.value,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SettingsData(')
+          ..write('key: $key, ')
+          ..write('value: $value')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(key, value);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SettingsData &&
+          other.key == this.key &&
+          other.value == this.value);
+}
+
+class SettingsCompanion extends UpdateCompanion<SettingsData> {
+  final Value<String> key;
+  final Value<String> value;
+  final Value<int> rowid;
+  const SettingsCompanion({
+    this.key = const Value.absent(),
+    this.value = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SettingsCompanion.insert({
+    required String key,
+    required String value,
+    this.rowid = const Value.absent(),
+  }) : key = Value(key),
+       value = Value(value);
+  static Insertable<SettingsData> custom({
+    Expression<String>? key,
+    Expression<String>? value,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (key != null) 'key': key,
+      if (value != null) 'value': value,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SettingsCompanion copyWith({
+    Value<String>? key,
+    Value<String>? value,
+    Value<int>? rowid,
+  }) {
+    return SettingsCompanion(
+      key: key ?? this.key,
+      value: value ?? this.value,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (key.present) {
+      map['key'] = Variable<String>(key.value);
+    }
+    if (value.present) {
+      map['value'] = Variable<String>(value.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SettingsCompanion(')
+          ..write('key: $key, ')
+          ..write('value: $value, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
 }
 
 class DatabaseAtV1 extends GeneratedDatabase {

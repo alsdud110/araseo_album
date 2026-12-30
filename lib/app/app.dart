@@ -2,9 +2,9 @@ import 'package:album_design/album_design.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../features/home/home_screen.dart';
 import '../features/onboarding/intro_screen.dart';
 import '../services/analysis_queue/organizer.dart';
+import 'shell.dart';
 
 class AlbumApp extends ConsumerStatefulWidget {
   const AlbumApp({super.key});
@@ -38,7 +38,7 @@ class _AlbumAppState extends ConsumerState<AlbumApp> {
           builder: (_, ref, _) => switch (ref.watch(organizerProvider.select((s) => s.phase))) {
             Phase.loading => const Scaffold(body: SizedBox.expand()),
             Phase.intro => const IntroScreen(),
-            _ => const HomeScreen(),
+            _ => const AppShell(),
           },
         ),
       );

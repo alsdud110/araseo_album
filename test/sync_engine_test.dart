@@ -18,7 +18,7 @@ void main() {
 
   Future<SyncReport> sync() async => LibrarySync(db, lib, stages: versions, pageSize: 7).run(await lib.access());
   Future<Asset> asset(String name) => (db.select(db.assets)..where((a) => a.name.equals(name))).getSingle();
-  Future<Counts> counts() => db.watchCounts(1).first;
+  Future<Counts> counts() => db.counts(1);
   Future<int> vis(Visibility v) async => (await (db.select(db.assets)..where((a) => a.visibility.equalsValue(v))).get()).length;
 
   setUp(() {
@@ -213,7 +213,7 @@ void main() {
       versions = {1: 2, 2: 1};
       await sync();
       expect((await counts()).pending, 120);
-      expect((await db.watchCounts(2).first).pending, 120);
+      expect((await db.counts(2)).pending, 120);
     });
   });
 
@@ -268,7 +268,7 @@ void main() {
     await LibrarySync(d, lib, stages: versions).run(await lib.access());
     await d.putSetting('x', 'SECRETNAME');
     await d.wipe();
-    expect((await d.watchCounts(1).first).total, 0);
+    expect((await d.counts(1)).total, 0);
     await d.close();
     for (final f in dir.listSync().whereType<File>()) {
       expect(String.fromCharCodes(f.readAsBytesSync()).contains('SECRETNAME'), isFalse, reason: f.path);
@@ -298,10 +298,10 @@ void main() {
       if (lib.metaCalls == 100) e.stop();
     };
     final part = await step(e.run());
-    final c = await step(d.watchCounts(1).first), recent = await step(d.watchRecent(60).first);
+    final c = await step(d.counts(1)), recent = await step(d.recent(60));
     // ignore: avoid_print
     print('색인 $first ms, 변경 없음 $again ms, 분석 저장 5천 장 $part ms, 집계 $c ms, 최근 $recent ms, DB ${File('${dir.path}/album.db').lengthSync() ~/ 1024} KB');
-    expect((await d.watchCounts(1).first).done, 5000);
+    expect((await d.counts(1)).done, 5000);
     await d.close();
     dir.deleteSync(recursive: true);
   }, timeout: const Timeout(Duration(minutes: 3)));

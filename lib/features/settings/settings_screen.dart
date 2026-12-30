@@ -2,9 +2,11 @@ import 'package:album_design/album_design.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/screen.dart';
 import '../../core/database/database.dart';
 import '../../services/analysis_queue/organizer.dart';
 import '../../services/photo_library/photo_library.dart';
+import 'sources_screen.dart';
 
 /// 지금 실제로 동작하는 항목만 둔다. 처리방침과 저장 공간은 해당 PART에서 더한다.
 class SettingsScreen extends ConsumerWidget {
@@ -28,6 +30,7 @@ class SettingsScreen extends ConsumerWidget {
           LineRow('사진 접근', note: switch (s.access.scope) { AccessScope.full => '모든 사진', AccessScope.partial => '고른 사진만', AccessScope.none => '꺼짐' }, onTap: organizer.openSettings),
           LineRow('분석 기록 지우기', note: '원본 사진은 지워지지 않아요', onTap: () => _confirm(context, ['분석 기록을', '모두 지울까요?'], '날짜와 장소를 읽은 기록이 사라지고 첫 화면으로 돌아가요. 원본 사진은 그대로예요.', '지우기', '기록을 지웠어요', organizer.wipe, leave: true)),
           const SectionTitle('앱'),
+          LineRow('지도 자료 출처', onTap: () => push<void>(context, const SourcesScreen())),
           LineRow('오픈소스 라이선스', onTap: () => showLicensePage(context: context, applicationName: '알아서앨범')),
         ]),
       ),

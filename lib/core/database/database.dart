@@ -14,6 +14,8 @@ enum StageState { pending, done, failed }
 
 /// 사진 한 장. [id]는 앱이 붙인 번호라 OS가 ID를 바꿔도 그대로다. 앨범과 사용자의 수정은 이 번호를 가리킨다.
 @TableIndex(name: 'assets_timeline', columns: {#visibility, #takenAt})
+@TableIndex(name: 'assets_day', columns: {#visibility, #day, #takenAt})
+@TableIndex(name: 'assets_place', columns: {#visibility, #placeId, #day})
 @TableIndex(name: 'assets_print', columns: {#volume, #name, #path, #size})
 class Assets extends Table {
   IntColumn get id => integer().autoIncrement()();
@@ -32,9 +34,15 @@ class Assets extends Table {
   IntColumn get takenAt => integer().nullable()();
   BoolColumn get takenFromFile => boolean().withDefault(const Constant(false))();
   IntColumn get offsetMinutes => integer().nullable()();
+  /// 찍은 곳의 날짜(20261003). 시차를 모르면 읽을 때 기기의 시간대로 정한다. 날짜 앨범의 기준이다.
+  IntColumn get day => integer().nullable()();
+
+  /// 파일이 바뀐 시각. 촬영일로 쓰지 않는다.
   IntColumn get modifiedAt => integer()();
   RealColumn get latitude => real().nullable()();
   RealColumn get longitude => real().nullable()();
+
+  IntColumn get placeId => integer().nullable().references(Places, #id)();
 
   /// 위치 권한이 있는 상태에서 읽었는가. 아니면 권한을 받은 뒤 다시 읽는다.
   BoolColumn get locationRead => boolean().withDefault(const Constant(false))();
@@ -42,6 +50,27 @@ class Assets extends Table {
 
   @override
   List<Set<Column>> get uniqueKeys => [{volume, platformId}];
+}
+
+/// 사진이 찍힌 행정구역. 같은 곳은 한 줄만 둔다. 뜻은 album_geo의 Place와 같다.
+@DataClassName('PlaceRow')
+class Places extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get countryCode => text()();
+  TextColumn get country => text()();
+  TextColumn get region => text()();
+  TextColumn get district => text()();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [{countryCode, region, district}];
+}
+
+/// 사용자가 자주 간 곳에 붙인 이름. 분석을 다시 해도 지우지 않는다.
+class SpotNames extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  RealColumn get latitude => real()();
+  RealColumn get longitude => real()();
+  TextColumn get name => text()();
 }
 
 /// 사진 × 분석 단계의 상태. 작업 큐이자 체크포인트이자 모델 버전 기록이다.
@@ -87,7 +116,14 @@ class Counts {
   int get pending => total - done - failed;
 }
 
-@DriftDatabase(tables: [Assets, Stages, SyncPoints, Settings])
+/// UTC 밀리초 → 찍은 곳의 날짜(20261003)
+int? dayOf(int? takenAt, int? offsetMinutes) {
+  if (takenAt == null) return null;
+  final d = offsetMinutes == null ? DateTime.fromMillisecondsSinceEpoch(takenAt) : DateTime.fromMillisecondsSinceEpoch(takenAt + offsetMinutes * 60000, isUtc: true);
+  return d.year * 10000 + d.month * 100 + d.day;
+}
+
+@DriftDatabase(tables: [Assets, Places, SpotNames, Stages, SyncPoints, Settings])
 class AlbumDatabase extends _$AlbumDatabase {
   AlbumDatabase(super.e);
 
@@ -99,29 +135,38 @@ class AlbumDatabase extends _$AlbumDatabase {
       }));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) => m.createAll(),
         onUpgrade: (m, from, to) async {
           if (from > to) throw StateError('더 새로운 앱이 만든 기록입니다 ($from > $to)');
+          if (from < 2) {
+            await m.createTable(places);
+            await m.createTable(spotNames);
+            await m.addColumn(assets, assets.day);
+            await m.addColumn(assets, assets.placeId);
+            await customStatement('''UPDATE assets SET day=CAST(CASE WHEN offset_minutes IS NULL THEN strftime('%Y%m%d', taken_at/1000, 'unixepoch', 'localtime')
+              ELSE strftime('%Y%m%d', taken_at/1000 + offset_minutes*60, 'unixepoch') END AS INTEGER) WHERE taken_at IS NOT NULL''');
+            await m.createIndex(assetsDay);
+            await m.createIndex(assetsPlace);
+          }
         },
         beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
       );
 
-  Stream<Counts> watchCounts(int stage) => customSelect(
+  Future<Counts> counts(int stage) => customSelect(
         '''SELECT COUNT(*) t, COALESCE(SUM(s.state=1),0) d, COALESCE(SUM(s.state=2),0) f, COALESCE(SUM(a.taken_at IS NULL),0) nd, COALESCE(SUM(a.latitude IS NULL),0) np
            FROM assets a LEFT JOIN stages s ON s.asset_id=a.id AND s.stage=? WHERE a.visibility=0''',
         variables: [Variable(stage)],
-        readsFrom: {assets, stages},
-      ).watchSingle().map((r) => Counts(total: r.read('t'), done: r.read('d'), failed: r.read('f'), noDate: r.read('nd'), noPlace: r.read('np')));
+      ).getSingle().then((r) => Counts(total: r.read('t'), done: r.read('d'), failed: r.read('f'), noDate: r.read('nd'), noPlace: r.read('np')));
 
-  Stream<List<Asset>> watchRecent(int limit) => (select(assets)
+  Future<List<Asset>> recent(int limit) => (select(assets)
         ..where((a) => a.visibility.equalsValue(Visibility.visible))
         ..orderBy([(a) => OrderingTerm(expression: a.takenAt, mode: OrderingMode.desc, nulls: NullsOrder.last), (a) => OrderingTerm.desc(a.id)])
         ..limit(limit))
-      .watch();
+      .get();
 
   Future<String?> setting(String k) async => (await (select(settings)..where((s) => s.key.equals(k))).getSingleOrNull())?.value;
   Future<void> putSetting(String k, String v) => into(settings).insertOnConflictUpdate(SettingsCompanion.insert(key: k, value: v));
@@ -135,6 +180,7 @@ class AlbumDatabase extends _$AlbumDatabase {
   /// 이 앱이 만든 기록을 모두 지운다. 원본 사진은 건드리지 않는다. 지운 값이 파일에 남지 않게 압축까지 한다.
   Future<void> wipe() async {
     await transaction(() async {
+      await customStatement('PRAGMA defer_foreign_keys = ON');
       for (final t in allTables.toList().reversed) {
         await delete(t).go();
       }

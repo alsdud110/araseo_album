@@ -2,13 +2,19 @@ import 'package:album_design/album_design.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/screen.dart';
+import '../../core/database/albums.dart';
 import '../../core/database/database.dart';
 import '../../services/analysis_queue/organizer.dart';
 import '../../services/photo_library/photo_library.dart';
+import '../albums/album_providers.dart';
+import '../albums/labels.dart';
+import '../albums/photo_sections.dart';
+import '../albums/photo_viewer.dart';
 import '../settings/settings_screen.dart';
 import 'photo_thumb.dart';
 
-/// PART 2의 기반 화면: 진행 상태와 최근 사진만 있다. 탭과 앨범은 PART 3에서 만든다.
+/// 진행 상태, 최근 사진, 살펴볼 사진. 여행은 PART 6에서 맨 위에 더한다.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -17,13 +23,13 @@ class HomeScreen extends ConsumerWidget {
     final s = ref.watch(organizerProvider), organizer = ref.read(organizerProvider.notifier);
     final counts = ref.watch(countsProvider).value ?? const Counts(), photos = ref.watch(recentProvider).value ?? const <Asset>[];
     final noAccess = s.access.scope == AccessScope.none, looking = s.phase == Phase.syncing;
-    return Scaffold(
-      body: SafeArea(
+    final now = DateTime.now(), lastYear = AlbumFilter(from: dayNumber(now) - 10000, to: dayNumber(now) - 10000), memories = ref.watch(countProvider(lastYear)).value ?? 0, unknown = ref.watch(unknownProvider).value;
+    return SafeArea(
         bottom: false,
         child: CustomScrollView(slivers: [
           SliverToBoxAdapter(
             child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-              IconButton(tooltip: '설정', constraints: const BoxConstraints(minWidth: Gap.touch, minHeight: Gap.touch), icon: const Icon(Icons.settings_outlined), onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen()))),
+              TapIcon(Icons.settings_outlined, '설정', () => push<void>(context, const SettingsScreen())),
               const SizedBox(width: Gap.sm),
             ]),
           ),
@@ -40,24 +46,22 @@ class HomeScreen extends ConsumerWidget {
                 _ => AnalysisBar(done: counts.done + counts.failed, total: counts.total, paused: s.paused, onToggle: () => organizer.setPaused(!s.paused)),
               },
             ),
-            if (photos.isNotEmpty) const SliverToBoxAdapter(child: SectionTitle('최근 사진')),
-            SliverPadding(
-              padding: EdgeInsets.only(bottom: Gap.xxl + MediaQuery.paddingOf(context).bottom),
-              sliver: SliverGrid.builder(
-                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 120, mainAxisSpacing: 2, crossAxisSpacing: 2),
-                itemCount: photos.length,
-                itemBuilder: (_, i) => PhotoCell(key: ValueKey(photos[i].id), image: PhotoThumb(photos[i]), label: _label(photos[i])),
-              ),
+            if (photos.isNotEmpty) SliverToBoxAdapter(child: SectionTitle('최근 사진', action: '모두 보기', onAction: () => push<void>(context, const PhotoListScreen(title: '모든 사진', filter: AlbumFilter())))),
+            SliverGrid.builder(
+              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 120, mainAxisSpacing: 2, crossAxisSpacing: 2),
+              itemCount: photos.length,
+              itemBuilder: (context, i) => PhotoCell(key: ValueKey(photos[i].id), image: PhotoThumb(photos[i]), label: photoLabel(photos[i]), onTap: () => push<void>(context, PhotoViewer(ids: [for (final p in photos) p.id], initial: i))),
             ),
+            if (memories + (unknown?.date ?? 0) + (unknown?.place ?? 0) > 0)
+              SliverList.list(children: [
+                const SectionTitle('살펴볼 사진'),
+                if (memories > 0) LineRow('작년 오늘', value: comma(memories), onTap: () => push<void>(context, PhotoListScreen(title: '작년 오늘', filter: lastYear))),
+                if ((unknown?.date ?? 0) > 0) LineRow('날짜를 모르는 사진', value: comma(unknown!.date), onTap: () => push<void>(context, const PhotoListScreen(title: '날짜를 모르는 사진', filter: AlbumFilter(noDate: true)))),
+                if ((unknown?.place ?? 0) > 0) LineRow('장소를 모르는 사진', value: comma(unknown!.place), onTap: () => push<void>(context, const PhotoListScreen(title: '장소를 모르는 사진', filter: AlbumFilter(noPlace: true)))),
+              ]),
+            const SliverToBoxAdapter(child: SizedBox(height: Gap.xxl)),
           ],
         ]),
-      ),
     );
-  }
-
-  static String _label(Asset a) {
-    if (a.takenAt == null) return '날짜를 모르는 사진';
-    final d = DateTime.fromMillisecondsSinceEpoch(a.takenAt!);
-    return '${d.year}년 ${d.month}월 ${d.day}일 사진';
   }
 }

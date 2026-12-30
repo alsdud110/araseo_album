@@ -3,6 +3,364 @@
 part of 'database.dart';
 
 // ignore_for_file: type=lint
+class $PlacesTable extends Places with TableInfo<$PlacesTable, PlaceRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PlacesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _countryCodeMeta = const VerificationMeta(
+    'countryCode',
+  );
+  @override
+  late final GeneratedColumn<String> countryCode = GeneratedColumn<String>(
+    'country_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _countryMeta = const VerificationMeta(
+    'country',
+  );
+  @override
+  late final GeneratedColumn<String> country = GeneratedColumn<String>(
+    'country',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _regionMeta = const VerificationMeta('region');
+  @override
+  late final GeneratedColumn<String> region = GeneratedColumn<String>(
+    'region',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _districtMeta = const VerificationMeta(
+    'district',
+  );
+  @override
+  late final GeneratedColumn<String> district = GeneratedColumn<String>(
+    'district',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    countryCode,
+    country,
+    region,
+    district,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'places';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PlaceRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('country_code')) {
+      context.handle(
+        _countryCodeMeta,
+        countryCode.isAcceptableOrUnknown(
+          data['country_code']!,
+          _countryCodeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_countryCodeMeta);
+    }
+    if (data.containsKey('country')) {
+      context.handle(
+        _countryMeta,
+        country.isAcceptableOrUnknown(data['country']!, _countryMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_countryMeta);
+    }
+    if (data.containsKey('region')) {
+      context.handle(
+        _regionMeta,
+        region.isAcceptableOrUnknown(data['region']!, _regionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_regionMeta);
+    }
+    if (data.containsKey('district')) {
+      context.handle(
+        _districtMeta,
+        district.isAcceptableOrUnknown(data['district']!, _districtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_districtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {countryCode, region, district},
+  ];
+  @override
+  PlaceRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PlaceRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      countryCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}country_code'],
+      )!,
+      country: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}country'],
+      )!,
+      region: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}region'],
+      )!,
+      district: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}district'],
+      )!,
+    );
+  }
+
+  @override
+  $PlacesTable createAlias(String alias) {
+    return $PlacesTable(attachedDatabase, alias);
+  }
+}
+
+class PlaceRow extends DataClass implements Insertable<PlaceRow> {
+  final int id;
+  final String countryCode;
+  final String country;
+  final String region;
+  final String district;
+  const PlaceRow({
+    required this.id,
+    required this.countryCode,
+    required this.country,
+    required this.region,
+    required this.district,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['country_code'] = Variable<String>(countryCode);
+    map['country'] = Variable<String>(country);
+    map['region'] = Variable<String>(region);
+    map['district'] = Variable<String>(district);
+    return map;
+  }
+
+  PlacesCompanion toCompanion(bool nullToAbsent) {
+    return PlacesCompanion(
+      id: Value(id),
+      countryCode: Value(countryCode),
+      country: Value(country),
+      region: Value(region),
+      district: Value(district),
+    );
+  }
+
+  factory PlaceRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PlaceRow(
+      id: serializer.fromJson<int>(json['id']),
+      countryCode: serializer.fromJson<String>(json['countryCode']),
+      country: serializer.fromJson<String>(json['country']),
+      region: serializer.fromJson<String>(json['region']),
+      district: serializer.fromJson<String>(json['district']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'countryCode': serializer.toJson<String>(countryCode),
+      'country': serializer.toJson<String>(country),
+      'region': serializer.toJson<String>(region),
+      'district': serializer.toJson<String>(district),
+    };
+  }
+
+  PlaceRow copyWith({
+    int? id,
+    String? countryCode,
+    String? country,
+    String? region,
+    String? district,
+  }) => PlaceRow(
+    id: id ?? this.id,
+    countryCode: countryCode ?? this.countryCode,
+    country: country ?? this.country,
+    region: region ?? this.region,
+    district: district ?? this.district,
+  );
+  PlaceRow copyWithCompanion(PlacesCompanion data) {
+    return PlaceRow(
+      id: data.id.present ? data.id.value : this.id,
+      countryCode: data.countryCode.present
+          ? data.countryCode.value
+          : this.countryCode,
+      country: data.country.present ? data.country.value : this.country,
+      region: data.region.present ? data.region.value : this.region,
+      district: data.district.present ? data.district.value : this.district,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PlaceRow(')
+          ..write('id: $id, ')
+          ..write('countryCode: $countryCode, ')
+          ..write('country: $country, ')
+          ..write('region: $region, ')
+          ..write('district: $district')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, countryCode, country, region, district);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PlaceRow &&
+          other.id == this.id &&
+          other.countryCode == this.countryCode &&
+          other.country == this.country &&
+          other.region == this.region &&
+          other.district == this.district);
+}
+
+class PlacesCompanion extends UpdateCompanion<PlaceRow> {
+  final Value<int> id;
+  final Value<String> countryCode;
+  final Value<String> country;
+  final Value<String> region;
+  final Value<String> district;
+  const PlacesCompanion({
+    this.id = const Value.absent(),
+    this.countryCode = const Value.absent(),
+    this.country = const Value.absent(),
+    this.region = const Value.absent(),
+    this.district = const Value.absent(),
+  });
+  PlacesCompanion.insert({
+    this.id = const Value.absent(),
+    required String countryCode,
+    required String country,
+    required String region,
+    required String district,
+  }) : countryCode = Value(countryCode),
+       country = Value(country),
+       region = Value(region),
+       district = Value(district);
+  static Insertable<PlaceRow> custom({
+    Expression<int>? id,
+    Expression<String>? countryCode,
+    Expression<String>? country,
+    Expression<String>? region,
+    Expression<String>? district,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (countryCode != null) 'country_code': countryCode,
+      if (country != null) 'country': country,
+      if (region != null) 'region': region,
+      if (district != null) 'district': district,
+    });
+  }
+
+  PlacesCompanion copyWith({
+    Value<int>? id,
+    Value<String>? countryCode,
+    Value<String>? country,
+    Value<String>? region,
+    Value<String>? district,
+  }) {
+    return PlacesCompanion(
+      id: id ?? this.id,
+      countryCode: countryCode ?? this.countryCode,
+      country: country ?? this.country,
+      region: region ?? this.region,
+      district: district ?? this.district,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (countryCode.present) {
+      map['country_code'] = Variable<String>(countryCode.value);
+    }
+    if (country.present) {
+      map['country'] = Variable<String>(country.value);
+    }
+    if (region.present) {
+      map['region'] = Variable<String>(region.value);
+    }
+    if (district.present) {
+      map['district'] = Variable<String>(district.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PlacesCompanion(')
+          ..write('id: $id, ')
+          ..write('countryCode: $countryCode, ')
+          ..write('country: $country, ')
+          ..write('region: $region, ')
+          ..write('district: $district')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $AssetsTable extends Assets with TableInfo<$AssetsTable, Asset> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -132,6 +490,15 @@ class $AssetsTable extends Assets with TableInfo<$AssetsTable, Asset> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _dayMeta = const VerificationMeta('day');
+  @override
+  late final GeneratedColumn<int> day = GeneratedColumn<int>(
+    'day',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _modifiedAtMeta = const VerificationMeta(
     'modifiedAt',
   );
@@ -164,6 +531,20 @@ class $AssetsTable extends Assets with TableInfo<$AssetsTable, Asset> {
     true,
     type: DriftSqlType.double,
     requiredDuringInsert: false,
+  );
+  static const VerificationMeta _placeIdMeta = const VerificationMeta(
+    'placeId',
+  );
+  @override
+  late final GeneratedColumn<int> placeId = GeneratedColumn<int>(
+    'place_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES places (id)',
+    ),
   );
   static const VerificationMeta _locationReadMeta = const VerificationMeta(
     'locationRead',
@@ -204,9 +585,11 @@ class $AssetsTable extends Assets with TableInfo<$AssetsTable, Asset> {
     takenAt,
     takenFromFile,
     offsetMinutes,
+    day,
     modifiedAt,
     latitude,
     longitude,
+    placeId,
     locationRead,
     visibility,
   ];
@@ -311,6 +694,12 @@ class $AssetsTable extends Assets with TableInfo<$AssetsTable, Asset> {
         ),
       );
     }
+    if (data.containsKey('day')) {
+      context.handle(
+        _dayMeta,
+        day.isAcceptableOrUnknown(data['day']!, _dayMeta),
+      );
+    }
     if (data.containsKey('modified_at')) {
       context.handle(
         _modifiedAtMeta,
@@ -329,6 +718,12 @@ class $AssetsTable extends Assets with TableInfo<$AssetsTable, Asset> {
       context.handle(
         _longitudeMeta,
         longitude.isAcceptableOrUnknown(data['longitude']!, _longitudeMeta),
+      );
+    }
+    if (data.containsKey('place_id')) {
+      context.handle(
+        _placeIdMeta,
+        placeId.isAcceptableOrUnknown(data['place_id']!, _placeIdMeta),
       );
     }
     if (data.containsKey('location_read')) {
@@ -401,6 +796,10 @@ class $AssetsTable extends Assets with TableInfo<$AssetsTable, Asset> {
         DriftSqlType.int,
         data['${effectivePrefix}offset_minutes'],
       ),
+      day: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}day'],
+      ),
       modifiedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}modified_at'],
@@ -412,6 +811,10 @@ class $AssetsTable extends Assets with TableInfo<$AssetsTable, Asset> {
       longitude: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}longitude'],
+      ),
+      placeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}place_id'],
       ),
       locationRead: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
@@ -452,9 +855,15 @@ class Asset extends DataClass implements Insertable<Asset> {
   final int? takenAt;
   final bool takenFromFile;
   final int? offsetMinutes;
+
+  /// 찍은 곳의 날짜(20261003). 시차를 모르면 읽을 때 기기의 시간대로 정한다. 날짜 앨범의 기준이다.
+  final int? day;
+
+  /// 파일이 바뀐 시각. 촬영일로 쓰지 않는다.
   final int modifiedAt;
   final double? latitude;
   final double? longitude;
+  final int? placeId;
 
   /// 위치 권한이 있는 상태에서 읽었는가. 아니면 권한을 받은 뒤 다시 읽는다.
   final bool locationRead;
@@ -472,9 +881,11 @@ class Asset extends DataClass implements Insertable<Asset> {
     this.takenAt,
     required this.takenFromFile,
     this.offsetMinutes,
+    this.day,
     required this.modifiedAt,
     this.latitude,
     this.longitude,
+    this.placeId,
     required this.locationRead,
     required this.visibility,
   });
@@ -499,12 +910,18 @@ class Asset extends DataClass implements Insertable<Asset> {
     if (!nullToAbsent || offsetMinutes != null) {
       map['offset_minutes'] = Variable<int>(offsetMinutes);
     }
+    if (!nullToAbsent || day != null) {
+      map['day'] = Variable<int>(day);
+    }
     map['modified_at'] = Variable<int>(modifiedAt);
     if (!nullToAbsent || latitude != null) {
       map['latitude'] = Variable<double>(latitude);
     }
     if (!nullToAbsent || longitude != null) {
       map['longitude'] = Variable<double>(longitude);
+    }
+    if (!nullToAbsent || placeId != null) {
+      map['place_id'] = Variable<int>(placeId);
     }
     map['location_read'] = Variable<bool>(locationRead);
     {
@@ -535,6 +952,7 @@ class Asset extends DataClass implements Insertable<Asset> {
       offsetMinutes: offsetMinutes == null && nullToAbsent
           ? const Value.absent()
           : Value(offsetMinutes),
+      day: day == null && nullToAbsent ? const Value.absent() : Value(day),
       modifiedAt: Value(modifiedAt),
       latitude: latitude == null && nullToAbsent
           ? const Value.absent()
@@ -542,6 +960,9 @@ class Asset extends DataClass implements Insertable<Asset> {
       longitude: longitude == null && nullToAbsent
           ? const Value.absent()
           : Value(longitude),
+      placeId: placeId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(placeId),
       locationRead: Value(locationRead),
       visibility: Value(visibility),
     );
@@ -565,9 +986,11 @@ class Asset extends DataClass implements Insertable<Asset> {
       takenAt: serializer.fromJson<int?>(json['takenAt']),
       takenFromFile: serializer.fromJson<bool>(json['takenFromFile']),
       offsetMinutes: serializer.fromJson<int?>(json['offsetMinutes']),
+      day: serializer.fromJson<int?>(json['day']),
       modifiedAt: serializer.fromJson<int>(json['modifiedAt']),
       latitude: serializer.fromJson<double?>(json['latitude']),
       longitude: serializer.fromJson<double?>(json['longitude']),
+      placeId: serializer.fromJson<int?>(json['placeId']),
       locationRead: serializer.fromJson<bool>(json['locationRead']),
       visibility: $AssetsTable.$convertervisibility.fromJson(
         serializer.fromJson<int>(json['visibility']),
@@ -590,9 +1013,11 @@ class Asset extends DataClass implements Insertable<Asset> {
       'takenAt': serializer.toJson<int?>(takenAt),
       'takenFromFile': serializer.toJson<bool>(takenFromFile),
       'offsetMinutes': serializer.toJson<int?>(offsetMinutes),
+      'day': serializer.toJson<int?>(day),
       'modifiedAt': serializer.toJson<int>(modifiedAt),
       'latitude': serializer.toJson<double?>(latitude),
       'longitude': serializer.toJson<double?>(longitude),
+      'placeId': serializer.toJson<int?>(placeId),
       'locationRead': serializer.toJson<bool>(locationRead),
       'visibility': serializer.toJson<int>(
         $AssetsTable.$convertervisibility.toJson(visibility),
@@ -613,9 +1038,11 @@ class Asset extends DataClass implements Insertable<Asset> {
     Value<int?> takenAt = const Value.absent(),
     bool? takenFromFile,
     Value<int?> offsetMinutes = const Value.absent(),
+    Value<int?> day = const Value.absent(),
     int? modifiedAt,
     Value<double?> latitude = const Value.absent(),
     Value<double?> longitude = const Value.absent(),
+    Value<int?> placeId = const Value.absent(),
     bool? locationRead,
     Visibility? visibility,
   }) => Asset(
@@ -633,9 +1060,11 @@ class Asset extends DataClass implements Insertable<Asset> {
     offsetMinutes: offsetMinutes.present
         ? offsetMinutes.value
         : this.offsetMinutes,
+    day: day.present ? day.value : this.day,
     modifiedAt: modifiedAt ?? this.modifiedAt,
     latitude: latitude.present ? latitude.value : this.latitude,
     longitude: longitude.present ? longitude.value : this.longitude,
+    placeId: placeId.present ? placeId.value : this.placeId,
     locationRead: locationRead ?? this.locationRead,
     visibility: visibility ?? this.visibility,
   );
@@ -659,11 +1088,13 @@ class Asset extends DataClass implements Insertable<Asset> {
       offsetMinutes: data.offsetMinutes.present
           ? data.offsetMinutes.value
           : this.offsetMinutes,
+      day: data.day.present ? data.day.value : this.day,
       modifiedAt: data.modifiedAt.present
           ? data.modifiedAt.value
           : this.modifiedAt,
       latitude: data.latitude.present ? data.latitude.value : this.latitude,
       longitude: data.longitude.present ? data.longitude.value : this.longitude,
+      placeId: data.placeId.present ? data.placeId.value : this.placeId,
       locationRead: data.locationRead.present
           ? data.locationRead.value
           : this.locationRead,
@@ -688,9 +1119,11 @@ class Asset extends DataClass implements Insertable<Asset> {
           ..write('takenAt: $takenAt, ')
           ..write('takenFromFile: $takenFromFile, ')
           ..write('offsetMinutes: $offsetMinutes, ')
+          ..write('day: $day, ')
           ..write('modifiedAt: $modifiedAt, ')
           ..write('latitude: $latitude, ')
           ..write('longitude: $longitude, ')
+          ..write('placeId: $placeId, ')
           ..write('locationRead: $locationRead, ')
           ..write('visibility: $visibility')
           ..write(')'))
@@ -711,9 +1144,11 @@ class Asset extends DataClass implements Insertable<Asset> {
     takenAt,
     takenFromFile,
     offsetMinutes,
+    day,
     modifiedAt,
     latitude,
     longitude,
+    placeId,
     locationRead,
     visibility,
   );
@@ -733,9 +1168,11 @@ class Asset extends DataClass implements Insertable<Asset> {
           other.takenAt == this.takenAt &&
           other.takenFromFile == this.takenFromFile &&
           other.offsetMinutes == this.offsetMinutes &&
+          other.day == this.day &&
           other.modifiedAt == this.modifiedAt &&
           other.latitude == this.latitude &&
           other.longitude == this.longitude &&
+          other.placeId == this.placeId &&
           other.locationRead == this.locationRead &&
           other.visibility == this.visibility);
 }
@@ -753,9 +1190,11 @@ class AssetsCompanion extends UpdateCompanion<Asset> {
   final Value<int?> takenAt;
   final Value<bool> takenFromFile;
   final Value<int?> offsetMinutes;
+  final Value<int?> day;
   final Value<int> modifiedAt;
   final Value<double?> latitude;
   final Value<double?> longitude;
+  final Value<int?> placeId;
   final Value<bool> locationRead;
   final Value<Visibility> visibility;
   const AssetsCompanion({
@@ -771,9 +1210,11 @@ class AssetsCompanion extends UpdateCompanion<Asset> {
     this.takenAt = const Value.absent(),
     this.takenFromFile = const Value.absent(),
     this.offsetMinutes = const Value.absent(),
+    this.day = const Value.absent(),
     this.modifiedAt = const Value.absent(),
     this.latitude = const Value.absent(),
     this.longitude = const Value.absent(),
+    this.placeId = const Value.absent(),
     this.locationRead = const Value.absent(),
     this.visibility = const Value.absent(),
   });
@@ -790,9 +1231,11 @@ class AssetsCompanion extends UpdateCompanion<Asset> {
     this.takenAt = const Value.absent(),
     this.takenFromFile = const Value.absent(),
     this.offsetMinutes = const Value.absent(),
+    this.day = const Value.absent(),
     required int modifiedAt,
     this.latitude = const Value.absent(),
     this.longitude = const Value.absent(),
+    this.placeId = const Value.absent(),
     this.locationRead = const Value.absent(),
     this.visibility = const Value.absent(),
   }) : volume = Value(volume),
@@ -816,9 +1259,11 @@ class AssetsCompanion extends UpdateCompanion<Asset> {
     Expression<int>? takenAt,
     Expression<bool>? takenFromFile,
     Expression<int>? offsetMinutes,
+    Expression<int>? day,
     Expression<int>? modifiedAt,
     Expression<double>? latitude,
     Expression<double>? longitude,
+    Expression<int>? placeId,
     Expression<bool>? locationRead,
     Expression<int>? visibility,
   }) {
@@ -835,9 +1280,11 @@ class AssetsCompanion extends UpdateCompanion<Asset> {
       if (takenAt != null) 'taken_at': takenAt,
       if (takenFromFile != null) 'taken_from_file': takenFromFile,
       if (offsetMinutes != null) 'offset_minutes': offsetMinutes,
+      if (day != null) 'day': day,
       if (modifiedAt != null) 'modified_at': modifiedAt,
       if (latitude != null) 'latitude': latitude,
       if (longitude != null) 'longitude': longitude,
+      if (placeId != null) 'place_id': placeId,
       if (locationRead != null) 'location_read': locationRead,
       if (visibility != null) 'visibility': visibility,
     });
@@ -856,9 +1303,11 @@ class AssetsCompanion extends UpdateCompanion<Asset> {
     Value<int?>? takenAt,
     Value<bool>? takenFromFile,
     Value<int?>? offsetMinutes,
+    Value<int?>? day,
     Value<int>? modifiedAt,
     Value<double?>? latitude,
     Value<double?>? longitude,
+    Value<int?>? placeId,
     Value<bool>? locationRead,
     Value<Visibility>? visibility,
   }) {
@@ -875,9 +1324,11 @@ class AssetsCompanion extends UpdateCompanion<Asset> {
       takenAt: takenAt ?? this.takenAt,
       takenFromFile: takenFromFile ?? this.takenFromFile,
       offsetMinutes: offsetMinutes ?? this.offsetMinutes,
+      day: day ?? this.day,
       modifiedAt: modifiedAt ?? this.modifiedAt,
       latitude: latitude ?? this.latitude,
       longitude: longitude ?? this.longitude,
+      placeId: placeId ?? this.placeId,
       locationRead: locationRead ?? this.locationRead,
       visibility: visibility ?? this.visibility,
     );
@@ -922,6 +1373,9 @@ class AssetsCompanion extends UpdateCompanion<Asset> {
     if (offsetMinutes.present) {
       map['offset_minutes'] = Variable<int>(offsetMinutes.value);
     }
+    if (day.present) {
+      map['day'] = Variable<int>(day.value);
+    }
     if (modifiedAt.present) {
       map['modified_at'] = Variable<int>(modifiedAt.value);
     }
@@ -930,6 +1384,9 @@ class AssetsCompanion extends UpdateCompanion<Asset> {
     }
     if (longitude.present) {
       map['longitude'] = Variable<double>(longitude.value);
+    }
+    if (placeId.present) {
+      map['place_id'] = Variable<int>(placeId.value);
     }
     if (locationRead.present) {
       map['location_read'] = Variable<bool>(locationRead.value);
@@ -957,11 +1414,311 @@ class AssetsCompanion extends UpdateCompanion<Asset> {
           ..write('takenAt: $takenAt, ')
           ..write('takenFromFile: $takenFromFile, ')
           ..write('offsetMinutes: $offsetMinutes, ')
+          ..write('day: $day, ')
           ..write('modifiedAt: $modifiedAt, ')
           ..write('latitude: $latitude, ')
           ..write('longitude: $longitude, ')
+          ..write('placeId: $placeId, ')
           ..write('locationRead: $locationRead, ')
           ..write('visibility: $visibility')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SpotNamesTable extends SpotNames
+    with TableInfo<$SpotNamesTable, SpotName> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SpotNamesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _latitudeMeta = const VerificationMeta(
+    'latitude',
+  );
+  @override
+  late final GeneratedColumn<double> latitude = GeneratedColumn<double>(
+    'latitude',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _longitudeMeta = const VerificationMeta(
+    'longitude',
+  );
+  @override
+  late final GeneratedColumn<double> longitude = GeneratedColumn<double>(
+    'longitude',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, latitude, longitude, name];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'spot_names';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SpotName> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('latitude')) {
+      context.handle(
+        _latitudeMeta,
+        latitude.isAcceptableOrUnknown(data['latitude']!, _latitudeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_latitudeMeta);
+    }
+    if (data.containsKey('longitude')) {
+      context.handle(
+        _longitudeMeta,
+        longitude.isAcceptableOrUnknown(data['longitude']!, _longitudeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_longitudeMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SpotName map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SpotName(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      latitude: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}latitude'],
+      )!,
+      longitude: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}longitude'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+    );
+  }
+
+  @override
+  $SpotNamesTable createAlias(String alias) {
+    return $SpotNamesTable(attachedDatabase, alias);
+  }
+}
+
+class SpotName extends DataClass implements Insertable<SpotName> {
+  final int id;
+  final double latitude;
+  final double longitude;
+  final String name;
+  const SpotName({
+    required this.id,
+    required this.latitude,
+    required this.longitude,
+    required this.name,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['latitude'] = Variable<double>(latitude);
+    map['longitude'] = Variable<double>(longitude);
+    map['name'] = Variable<String>(name);
+    return map;
+  }
+
+  SpotNamesCompanion toCompanion(bool nullToAbsent) {
+    return SpotNamesCompanion(
+      id: Value(id),
+      latitude: Value(latitude),
+      longitude: Value(longitude),
+      name: Value(name),
+    );
+  }
+
+  factory SpotName.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SpotName(
+      id: serializer.fromJson<int>(json['id']),
+      latitude: serializer.fromJson<double>(json['latitude']),
+      longitude: serializer.fromJson<double>(json['longitude']),
+      name: serializer.fromJson<String>(json['name']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'latitude': serializer.toJson<double>(latitude),
+      'longitude': serializer.toJson<double>(longitude),
+      'name': serializer.toJson<String>(name),
+    };
+  }
+
+  SpotName copyWith({
+    int? id,
+    double? latitude,
+    double? longitude,
+    String? name,
+  }) => SpotName(
+    id: id ?? this.id,
+    latitude: latitude ?? this.latitude,
+    longitude: longitude ?? this.longitude,
+    name: name ?? this.name,
+  );
+  SpotName copyWithCompanion(SpotNamesCompanion data) {
+    return SpotName(
+      id: data.id.present ? data.id.value : this.id,
+      latitude: data.latitude.present ? data.latitude.value : this.latitude,
+      longitude: data.longitude.present ? data.longitude.value : this.longitude,
+      name: data.name.present ? data.name.value : this.name,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SpotName(')
+          ..write('id: $id, ')
+          ..write('latitude: $latitude, ')
+          ..write('longitude: $longitude, ')
+          ..write('name: $name')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, latitude, longitude, name);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SpotName &&
+          other.id == this.id &&
+          other.latitude == this.latitude &&
+          other.longitude == this.longitude &&
+          other.name == this.name);
+}
+
+class SpotNamesCompanion extends UpdateCompanion<SpotName> {
+  final Value<int> id;
+  final Value<double> latitude;
+  final Value<double> longitude;
+  final Value<String> name;
+  const SpotNamesCompanion({
+    this.id = const Value.absent(),
+    this.latitude = const Value.absent(),
+    this.longitude = const Value.absent(),
+    this.name = const Value.absent(),
+  });
+  SpotNamesCompanion.insert({
+    this.id = const Value.absent(),
+    required double latitude,
+    required double longitude,
+    required String name,
+  }) : latitude = Value(latitude),
+       longitude = Value(longitude),
+       name = Value(name);
+  static Insertable<SpotName> custom({
+    Expression<int>? id,
+    Expression<double>? latitude,
+    Expression<double>? longitude,
+    Expression<String>? name,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (latitude != null) 'latitude': latitude,
+      if (longitude != null) 'longitude': longitude,
+      if (name != null) 'name': name,
+    });
+  }
+
+  SpotNamesCompanion copyWith({
+    Value<int>? id,
+    Value<double>? latitude,
+    Value<double>? longitude,
+    Value<String>? name,
+  }) {
+    return SpotNamesCompanion(
+      id: id ?? this.id,
+      latitude: latitude ?? this.latitude,
+      longitude: longitude ?? this.longitude,
+      name: name ?? this.name,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (latitude.present) {
+      map['latitude'] = Variable<double>(latitude.value);
+    }
+    if (longitude.present) {
+      map['longitude'] = Variable<double>(longitude.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SpotNamesCompanion(')
+          ..write('id: $id, ')
+          ..write('latitude: $latitude, ')
+          ..write('longitude: $longitude, ')
+          ..write('name: $name')
           ..write(')'))
         .toString();
   }
@@ -1895,13 +2652,23 @@ class SettingsCompanion extends UpdateCompanion<Setting> {
 abstract class _$AlbumDatabase extends GeneratedDatabase {
   _$AlbumDatabase(QueryExecutor e) : super(e);
   $AlbumDatabaseManager get managers => $AlbumDatabaseManager(this);
+  late final $PlacesTable places = $PlacesTable(this);
   late final $AssetsTable assets = $AssetsTable(this);
+  late final $SpotNamesTable spotNames = $SpotNamesTable(this);
   late final $StagesTable stages = $StagesTable(this);
   late final $SyncPointsTable syncPoints = $SyncPointsTable(this);
   late final $SettingsTable settings = $SettingsTable(this);
   late final Index assetsTimeline = Index(
     'assets_timeline',
     'CREATE INDEX assets_timeline ON assets (visibility, taken_at)',
+  );
+  late final Index assetsDay = Index(
+    'assets_day',
+    'CREATE INDEX assets_day ON assets (visibility, day, taken_at)',
+  );
+  late final Index assetsPlace = Index(
+    'assets_place',
+    'CREATE INDEX assets_place ON assets (visibility, place_id, day)',
   );
   late final Index assetsPrint = Index(
     'assets_print',
@@ -1916,11 +2683,15 @@ abstract class _$AlbumDatabase extends GeneratedDatabase {
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
+    places,
     assets,
+    spotNames,
     stages,
     syncPoints,
     settings,
     assetsTimeline,
+    assetsDay,
+    assetsPlace,
     assetsPrint,
     stagesTodo,
   ];
@@ -1936,6 +2707,300 @@ abstract class _$AlbumDatabase extends GeneratedDatabase {
   ]);
 }
 
+typedef $$PlacesTableCreateCompanionBuilder = PlacesCompanion Function({
+  Value<int> id,
+  required String countryCode,
+  required String country,
+  required String region,
+  required String district,
+});
+typedef $$PlacesTableUpdateCompanionBuilder = PlacesCompanion Function({
+  Value<int> id,
+  Value<String> countryCode,
+  Value<String> country,
+  Value<String> region,
+  Value<String> district,
+});
+
+final class $$PlacesTableReferences
+    extends BaseReferences<_$AlbumDatabase, $PlacesTable, PlaceRow> {
+  $$PlacesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$AssetsTable, List<Asset>> _assetsRefsTable(
+    _$AlbumDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.assets,
+    aliasName: 'places__id__assets__place_id',
+  );
+
+  $$AssetsTableProcessedTableManager get assetsRefs {
+    final manager = $$AssetsTableTableManager(
+      $_db,
+      $_db.assets,
+    ).filter((f) => f.placeId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_assetsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$PlacesTableFilterComposer
+    extends Composer<_$AlbumDatabase, $PlacesTable> {
+  $$PlacesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get countryCode => $composableBuilder(
+    column: $table.countryCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get country => $composableBuilder(
+    column: $table.country,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get region => $composableBuilder(
+    column: $table.region,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get district => $composableBuilder(
+    column: $table.district,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> assetsRefs(
+    Expression<bool> Function($$AssetsTableFilterComposer f) f,
+  ) {
+    final $$AssetsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.assets,
+      getReferencedColumn: (t) => t.placeId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AssetsTableFilterComposer(
+            $db: $db,
+            $table: $db.assets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$PlacesTableOrderingComposer
+    extends Composer<_$AlbumDatabase, $PlacesTable> {
+  $$PlacesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get countryCode => $composableBuilder(
+    column: $table.countryCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get country => $composableBuilder(
+    column: $table.country,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get region => $composableBuilder(
+    column: $table.region,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get district => $composableBuilder(
+    column: $table.district,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PlacesTableAnnotationComposer
+    extends Composer<_$AlbumDatabase, $PlacesTable> {
+  $$PlacesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get countryCode => $composableBuilder(
+    column: $table.countryCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get country =>
+      $composableBuilder(column: $table.country, builder: (column) => column);
+
+  GeneratedColumn<String> get region =>
+      $composableBuilder(column: $table.region, builder: (column) => column);
+
+  GeneratedColumn<String> get district =>
+      $composableBuilder(column: $table.district, builder: (column) => column);
+
+  Expression<T> assetsRefs<T extends Object>(
+    Expression<T> Function($$AssetsTableAnnotationComposer a) f,
+  ) {
+    final $$AssetsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.assets,
+      getReferencedColumn: (t) => t.placeId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AssetsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.assets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$PlacesTableTableManager
+    extends
+        RootTableManager<
+          _$AlbumDatabase,
+          $PlacesTable,
+          PlaceRow,
+          $$PlacesTableFilterComposer,
+          $$PlacesTableOrderingComposer,
+          $$PlacesTableAnnotationComposer,
+          $$PlacesTableCreateCompanionBuilder,
+          $$PlacesTableUpdateCompanionBuilder,
+          (PlaceRow, $$PlacesTableReferences),
+          PlaceRow,
+          PrefetchHooks Function({bool assetsRefs})
+        > {
+  $$PlacesTableTableManager(_$AlbumDatabase db, $PlacesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PlacesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PlacesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PlacesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> countryCode = const Value.absent(),
+                Value<String> country = const Value.absent(),
+                Value<String> region = const Value.absent(),
+                Value<String> district = const Value.absent(),
+              }) => PlacesCompanion(
+                id: id,
+                countryCode: countryCode,
+                country: country,
+                region: region,
+                district: district,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String countryCode,
+                required String country,
+                required String region,
+                required String district,
+              }) => PlacesCompanion.insert(
+                id: id,
+                countryCode: countryCode,
+                country: country,
+                region: region,
+                district: district,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PlacesTable, PlaceRow>(table),
+                  $$PlacesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({assetsRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (assetsRefs) db.assets],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (assetsRefs)
+                    await $_getPrefetchedDataByColumns<
+                      PlaceRow,
+                      $PlacesTable,
+                      Asset,
+                      $AssetsTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$PlacesTableReferences._assetsRefsTable(
+                        db,
+                      ),
+                      managerFromTypedResult: (p0) =>
+                          $$PlacesTableReferences(db, table, p0).assetsRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'place_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$PlacesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AlbumDatabase,
+      $PlacesTable,
+      PlaceRow,
+      $$PlacesTableFilterComposer,
+      $$PlacesTableOrderingComposer,
+      $$PlacesTableAnnotationComposer,
+      $$PlacesTableCreateCompanionBuilder,
+      $$PlacesTableUpdateCompanionBuilder,
+      (PlaceRow, $$PlacesTableReferences),
+      PlaceRow,
+      PrefetchHooks Function({bool assetsRefs})
+    >;
 typedef $$AssetsTableCreateCompanionBuilder = AssetsCompanion Function({
   Value<int> id,
   required String volume,
@@ -1949,9 +3014,11 @@ typedef $$AssetsTableCreateCompanionBuilder = AssetsCompanion Function({
   Value<int?> takenAt,
   Value<bool> takenFromFile,
   Value<int?> offsetMinutes,
+  Value<int?> day,
   required int modifiedAt,
   Value<double?> latitude,
   Value<double?> longitude,
+  Value<int?> placeId,
   Value<bool> locationRead,
   Value<Visibility> visibility,
 });
@@ -1968,9 +3035,11 @@ typedef $$AssetsTableUpdateCompanionBuilder = AssetsCompanion Function({
   Value<int?> takenAt,
   Value<bool> takenFromFile,
   Value<int?> offsetMinutes,
+  Value<int?> day,
   Value<int> modifiedAt,
   Value<double?> latitude,
   Value<double?> longitude,
+  Value<int?> placeId,
   Value<bool> locationRead,
   Value<Visibility> visibility,
 });
@@ -1978,6 +3047,23 @@ typedef $$AssetsTableUpdateCompanionBuilder = AssetsCompanion Function({
 final class $$AssetsTableReferences
     extends BaseReferences<_$AlbumDatabase, $AssetsTable, Asset> {
   $$AssetsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $PlacesTable _placeIdTable(_$AlbumDatabase db) =>
+      db.places.createAlias('assets__place_id__places__id');
+
+  $$PlacesTableProcessedTableManager? get placeId {
+    final $_column = $_itemColumn<int>('place_id');
+    if ($_column == null) return null;
+    final manager = $$PlacesTableTableManager(
+      $_db,
+      $_db.places,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_placeIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
 
   static MultiTypedResultKey<$StagesTable, List<Stage>> _stagesRefsTable(
     _$AlbumDatabase db,
@@ -2068,6 +3154,11 @@ class $$AssetsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<int> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<int> get modifiedAt => $composableBuilder(
     column: $table.modifiedAt,
     builder: (column) => ColumnFilters(column),
@@ -2093,6 +3184,29 @@ class $$AssetsTableFilterComposer
         column: $table.visibility,
         builder: (column) => ColumnWithTypeConverterFilters(column),
       );
+
+  $$PlacesTableFilterComposer get placeId {
+    final $$PlacesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.placeId,
+      referencedTable: $db.places,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PlacesTableFilterComposer(
+            $db: $db,
+            $table: $db.places,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 
   Expression<bool> stagesRefs(
     Expression<bool> Function($$StagesTableFilterComposer f) f,
@@ -2189,6 +3303,11 @@ class $$AssetsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get modifiedAt => $composableBuilder(
     column: $table.modifiedAt,
     builder: (column) => ColumnOrderings(column),
@@ -2213,6 +3332,29 @@ class $$AssetsTableOrderingComposer
     column: $table.visibility,
     builder: (column) => ColumnOrderings(column),
   );
+
+  $$PlacesTableOrderingComposer get placeId {
+    final $$PlacesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.placeId,
+      referencedTable: $db.places,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PlacesTableOrderingComposer(
+            $db: $db,
+            $table: $db.places,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$AssetsTableAnnotationComposer
@@ -2266,6 +3408,9 @@ class $$AssetsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<int> get day =>
+      $composableBuilder(column: $table.day, builder: (column) => column);
+
   GeneratedColumn<int> get modifiedAt => $composableBuilder(
     column: $table.modifiedAt,
     builder: (column) => column,
@@ -2287,6 +3432,29 @@ class $$AssetsTableAnnotationComposer
         column: $table.visibility,
         builder: (column) => column,
       );
+
+  $$PlacesTableAnnotationComposer get placeId {
+    final $$PlacesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.placeId,
+      referencedTable: $db.places,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PlacesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.places,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 
   Expression<T> stagesRefs<T extends Object>(
     Expression<T> Function($$StagesTableAnnotationComposer a) f,
@@ -2327,7 +3495,7 @@ class $$AssetsTableTableManager
           $$AssetsTableUpdateCompanionBuilder,
           (Asset, $$AssetsTableReferences),
           Asset,
-          PrefetchHooks Function({bool stagesRefs})
+          PrefetchHooks Function({bool placeId, bool stagesRefs})
         > {
   $$AssetsTableTableManager(_$AlbumDatabase db, $AssetsTable table)
     : super(
@@ -2354,9 +3522,11 @@ class $$AssetsTableTableManager
                 Value<int?> takenAt = const Value.absent(),
                 Value<bool> takenFromFile = const Value.absent(),
                 Value<int?> offsetMinutes = const Value.absent(),
+                Value<int?> day = const Value.absent(),
                 Value<int> modifiedAt = const Value.absent(),
                 Value<double?> latitude = const Value.absent(),
                 Value<double?> longitude = const Value.absent(),
+                Value<int?> placeId = const Value.absent(),
                 Value<bool> locationRead = const Value.absent(),
                 Value<Visibility> visibility = const Value.absent(),
               }) => AssetsCompanion(
@@ -2372,9 +3542,11 @@ class $$AssetsTableTableManager
                 takenAt: takenAt,
                 takenFromFile: takenFromFile,
                 offsetMinutes: offsetMinutes,
+                day: day,
                 modifiedAt: modifiedAt,
                 latitude: latitude,
                 longitude: longitude,
+                placeId: placeId,
                 locationRead: locationRead,
                 visibility: visibility,
               ),
@@ -2392,9 +3564,11 @@ class $$AssetsTableTableManager
                 Value<int?> takenAt = const Value.absent(),
                 Value<bool> takenFromFile = const Value.absent(),
                 Value<int?> offsetMinutes = const Value.absent(),
+                Value<int?> day = const Value.absent(),
                 required int modifiedAt,
                 Value<double?> latitude = const Value.absent(),
                 Value<double?> longitude = const Value.absent(),
+                Value<int?> placeId = const Value.absent(),
                 Value<bool> locationRead = const Value.absent(),
                 Value<Visibility> visibility = const Value.absent(),
               }) => AssetsCompanion.insert(
@@ -2410,9 +3584,11 @@ class $$AssetsTableTableManager
                 takenAt: takenAt,
                 takenFromFile: takenFromFile,
                 offsetMinutes: offsetMinutes,
+                day: day,
                 modifiedAt: modifiedAt,
                 latitude: latitude,
                 longitude: longitude,
+                placeId: placeId,
                 locationRead: locationRead,
                 visibility: visibility,
               ),
@@ -2424,11 +3600,41 @@ class $$AssetsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({stagesRefs = false}) {
+          prefetchHooksCallback: ({placeId = false, stagesRefs = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [if (stagesRefs) db.stages],
-              addJoins: null,
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (placeId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.placeId,
+                        referencedTable: $$AssetsTableReferences._placeIdTable(
+                          db,
+                        ),
+                        referencedColumn: $$AssetsTableReferences
+                            ._placeIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (stagesRefs)
@@ -2468,7 +3674,186 @@ typedef $$AssetsTableProcessedTableManager =
       $$AssetsTableUpdateCompanionBuilder,
       (Asset, $$AssetsTableReferences),
       Asset,
-      PrefetchHooks Function({bool stagesRefs})
+      PrefetchHooks Function({bool placeId, bool stagesRefs})
+    >;
+typedef $$SpotNamesTableCreateCompanionBuilder = SpotNamesCompanion Function({
+  Value<int> id,
+  required double latitude,
+  required double longitude,
+  required String name,
+});
+typedef $$SpotNamesTableUpdateCompanionBuilder = SpotNamesCompanion Function({
+  Value<int> id,
+  Value<double> latitude,
+  Value<double> longitude,
+  Value<String> name,
+});
+
+class $$SpotNamesTableFilterComposer
+    extends Composer<_$AlbumDatabase, $SpotNamesTable> {
+  $$SpotNamesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get latitude => $composableBuilder(
+    column: $table.latitude,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get longitude => $composableBuilder(
+    column: $table.longitude,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SpotNamesTableOrderingComposer
+    extends Composer<_$AlbumDatabase, $SpotNamesTable> {
+  $$SpotNamesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get latitude => $composableBuilder(
+    column: $table.latitude,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get longitude => $composableBuilder(
+    column: $table.longitude,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SpotNamesTableAnnotationComposer
+    extends Composer<_$AlbumDatabase, $SpotNamesTable> {
+  $$SpotNamesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<double> get latitude =>
+      $composableBuilder(column: $table.latitude, builder: (column) => column);
+
+  GeneratedColumn<double> get longitude =>
+      $composableBuilder(column: $table.longitude, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+}
+
+class $$SpotNamesTableTableManager
+    extends
+        RootTableManager<
+          _$AlbumDatabase,
+          $SpotNamesTable,
+          SpotName,
+          $$SpotNamesTableFilterComposer,
+          $$SpotNamesTableOrderingComposer,
+          $$SpotNamesTableAnnotationComposer,
+          $$SpotNamesTableCreateCompanionBuilder,
+          $$SpotNamesTableUpdateCompanionBuilder,
+          (
+            SpotName,
+            BaseReferences<_$AlbumDatabase, $SpotNamesTable, SpotName>,
+          ),
+          SpotName,
+          PrefetchHooks Function()
+        > {
+  $$SpotNamesTableTableManager(_$AlbumDatabase db, $SpotNamesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SpotNamesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SpotNamesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SpotNamesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<double> latitude = const Value.absent(),
+                Value<double> longitude = const Value.absent(),
+                Value<String> name = const Value.absent(),
+              }) => SpotNamesCompanion(
+                id: id,
+                latitude: latitude,
+                longitude: longitude,
+                name: name,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required double latitude,
+                required double longitude,
+                required String name,
+              }) => SpotNamesCompanion.insert(
+                id: id,
+                latitude: latitude,
+                longitude: longitude,
+                name: name,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SpotNamesTable, SpotName>(table),
+                  BaseReferences<_$AlbumDatabase, $SpotNamesTable, SpotName>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SpotNamesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AlbumDatabase,
+      $SpotNamesTable,
+      SpotName,
+      $$SpotNamesTableFilterComposer,
+      $$SpotNamesTableOrderingComposer,
+      $$SpotNamesTableAnnotationComposer,
+      $$SpotNamesTableCreateCompanionBuilder,
+      $$SpotNamesTableUpdateCompanionBuilder,
+      (SpotName, BaseReferences<_$AlbumDatabase, $SpotNamesTable, SpotName>),
+      SpotName,
+      PrefetchHooks Function()
     >;
 typedef $$StagesTableCreateCompanionBuilder = StagesCompanion Function({
   required int assetId,
@@ -3123,8 +4508,12 @@ typedef $$SettingsTableProcessedTableManager =
 class $AlbumDatabaseManager {
   final _$AlbumDatabase _db;
   $AlbumDatabaseManager(this._db);
+  $$PlacesTableTableManager get places =>
+      $$PlacesTableTableManager(_db, _db.places);
   $$AssetsTableTableManager get assets =>
       $$AssetsTableTableManager(_db, _db.assets);
+  $$SpotNamesTableTableManager get spotNames =>
+      $$SpotNamesTableTableManager(_db, _db.spotNames);
   $$StagesTableTableManager get stages =>
       $$StagesTableTableManager(_db, _db.stages);
   $$SyncPointsTableTableManager get syncPoints =>

@@ -10,6 +10,12 @@ abstract interface class AnalysisStage<R> {
   int get version;
   int get batchSize;
 
+  /// 이 단계가 끝난 사진만 처리한다. 앞 단계를 다시 하면 이 단계도 다시 한다.
+  int? get after;
+
+  /// 다음 단계로 차례를 넘기기 전에 이어서 처리할 묶음 수. 앞 단계가 다 끝나기 전에도 결과가 보이게 한다.
+  int get burst;
+
   /// 같은 저장소의 사진 묶음을 처리해 같은 순서로 돌려준다. DB에 쓰지 않는다.
   Future<List<R>> process(String volume, List<Asset> photos);
 
@@ -32,6 +38,10 @@ class MetadataStage implements AnalysisStage<PhotoMeta> {
   int get version => 1;
   @override
   int get batchSize => 50;
+  @override
+  int? get after => null;
+  @override
+  int get burst => 10;
 
   @override
   Future<List<PhotoMeta>> process(String volume, List<Asset> photos) => library.readMeta(volume, [for (final p in photos) p.platformId!]);
@@ -48,6 +58,7 @@ class MetadataStage implements AnalysisStage<PhotoMeta> {
       locationRead: Value(m.locationRead),
       offsetMinutes: Value(m.offsetMinutes),
       takenAt: useFile ? Value(taken) : const Value.absent(),
+      day: Value(dayOf(useFile ? taken : p.takenAt, m.offsetMinutes)),
       takenFromFile: useFile ? Value(taken != null) : const Value.absent(),
     ), where: (a) => a.id.equals(p.id));
   }

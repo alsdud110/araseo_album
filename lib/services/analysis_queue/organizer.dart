@@ -3,7 +3,10 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/database/albums.dart';
 import '../../core/database/database.dart';
+import '../geolocation/geo_worker.dart';
+import '../geolocation/place_stage.dart';
 import '../photo_library/photo_library.dart';
 import 'analysis_engine.dart';
 import 'analysis_stage.dart';
@@ -11,9 +14,16 @@ import 'library_sync.dart';
 
 final databaseProvider = Provider<AlbumDatabase>((_) => throw UnimplementedError('main에서 넣는다'));
 final photoLibraryProvider = Provider<PhotoLibrary>((_) => throw UnimplementedError('main에서 넣는다'));
-final stagesProvider = Provider<List<AnalysisStage<Object?>>>((ref) => [MetadataStage(ref.watch(photoLibraryProvider))]);
-final countsProvider = StreamProvider<Counts>((ref) => ref.watch(databaseProvider).watchCounts(MetadataStage.stageId));
-final recentProvider = StreamProvider<List<Asset>>((ref) => ref.watch(databaseProvider).watchRecent(120));
+final placeResolverProvider = Provider<PlaceResolver>((ref) {
+  final worker = GeoWorker();
+  ref.onDispose(worker.close);
+  return worker;
+});
+final stagesProvider = Provider<List<AnalysisStage<Object?>>>((ref) => [MetadataStage(ref.watch(photoLibraryProvider)), PlaceStage(ref.watch(placeResolverProvider))]);
+final countsProvider = StreamProvider<Counts>((ref) {
+  final db = ref.watch(databaseProvider);
+  return db.live(() => db.counts(MetadataStage.stageId));
+});
 final organizerProvider = NotifierProvider<Organizer, OrganizerState>(Organizer.new);
 
 enum Phase { loading, intro, idle, syncing, analyzing, cooling, failed }

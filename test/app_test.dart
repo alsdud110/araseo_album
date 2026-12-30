@@ -29,6 +29,13 @@ void main() {
     }
   });
 
+  // 화면은 기록이 바뀐 뒤 1초까지 늦게 따라온다.
+  Future<void> settle(WidgetTester t) async {
+    await t.pumpAndSettle();
+    await t.pump(const Duration(milliseconds: 1100));
+    await t.pumpAndSettle();
+  }
+
   Finder text(String s) => find.text(s.keepAll);
   Future<void> open(WidgetTester t, {double scale = 1, Size size = const Size(390, 844)}) async {
     t.view.physicalSize = size;
@@ -36,8 +43,8 @@ void main() {
     t.platformDispatcher.textScaleFactorTestValue = scale;
     addTearDown(t.view.reset);
     addTearDown(t.platformDispatcher.clearAllTestValues);
-    await t.pumpWidget(ProviderScope(overrides: [databaseProvider.overrideWithValue(db), photoLibraryProvider.overrideWithValue(lib)], child: const AlbumApp()));
-    await t.pumpAndSettle();
+    await t.pumpWidget(ProviderScope(overrides: [databaseProvider.overrideWithValue(db), photoLibraryProvider.overrideWithValue(lib), placeResolverProvider.overrideWithValue(DirectResolver())], child: const AlbumApp()));
+    await settle(t);
   }
 
   Future<void> close(WidgetTester t) async {
@@ -52,7 +59,7 @@ void main() {
     expect(find.textContaining('찍기만'.keepAll), findsOneWidget);
     expect(await t.runAsync(() => db.select(db.assets).get()), isEmpty, reason: '허용 전에는 사진첩을 읽지 않는다');
     await t.tap(find.byType(AlbumButton));
-    await t.pumpAndSettle();
+    await settle(t);
     expect(text('사진 30장을 모두 봤어요'), findsOneWidget);
     expect(find.byType(PhotoCell), findsWidgets);
     await t.pumpWidget(const SizedBox());
@@ -65,7 +72,7 @@ void main() {
     lib.scope = AccessScope.none;
     await open(t);
     await t.tap(find.byType(AlbumButton));
-    await t.pumpAndSettle();
+    await settle(t);
     expect(find.text('설정 열기'), findsOneWidget);
     await close(t);
   });
@@ -76,7 +83,7 @@ void main() {
       ..picked = {1, 2, 3};
     await open(t);
     await t.tap(find.byType(AlbumButton));
-    await t.pumpAndSettle();
+    await settle(t);
     expect(text('고른 사진 3장만 보고 있어요'), findsOneWidget);
     await close(t);
   });
@@ -87,7 +94,7 @@ void main() {
     await open(t);
     expect([lib.metaCalls, find.text('이어 보기').evaluate().length], [0, 1]);
     await t.tap(find.text('이어 보기'));
-    await t.pumpAndSettle();
+    await settle(t);
     expect(text('사진 30장을 모두 봤어요'), findsOneWidget);
     await close(t);
   });
@@ -99,7 +106,7 @@ void main() {
     expect(text('폰이 뜨거워서 잠깐 쉬고 있어요'), findsOneWidget);
     lib.hot = false;
     await t.pump(const Duration(minutes: 1));
-    await t.pumpAndSettle();
+    await settle(t);
     expect(text('사진 30장을 모두 봤어요'), findsOneWidget);
     await close(t);
   });
@@ -110,7 +117,7 @@ void main() {
     await open(t);
     expect(find.text('다시 읽기'), findsOneWidget);
     await t.tap(find.text('다시 읽기'));
-    await t.pumpAndSettle();
+    await settle(t);
     expect(text('사진 30장을 모두 봤어요'), findsOneWidget);
     await close(t);
   });
@@ -119,16 +126,16 @@ void main() {
     await db.putSetting('started', '1');
     await open(t);
     await t.tap(find.byTooltip('설정'));
-    await t.pumpAndSettle();
+    await settle(t);
     await t.tap(text('분석 기록 지우기'));
-    await t.pumpAndSettle();
+    await settle(t);
     await t.tap(find.text('그만두기'));
-    await t.pumpAndSettle();
+    await settle(t);
     expect((await db.select(db.assets).get()).length, 30);
     await t.tap(text('분석 기록 지우기'));
-    await t.pumpAndSettle();
+    await settle(t);
     await t.tap(find.text('지우기'));
-    await t.pumpAndSettle();
+    await settle(t);
     expect(find.textContaining('찍기만'.keepAll), findsOneWidget);
     expect(await db.select(db.assets).get(), isEmpty);
     expect(lib.photos.length, 30);
@@ -144,7 +151,7 @@ void main() {
     }
     final a = organizer.refresh();
     final b = organizer.wipe();
-    await t.pumpAndSettle();
+    await settle(t);
     await a;
     await b;
     expect([(await db.select(db.assets).get()).length, (await db.select(db.stages).get()).length, (await db.select(db.syncPoints).get()).length], [0, 0, 0]);
@@ -155,13 +162,13 @@ void main() {
     testWidgets('글자 $scale배, ${size.width.toInt()}폭에서 넘치지 않는다', (t) async {
       await open(t, scale: scale, size: size);
       await t.tap(find.byType(AlbumButton));
-      await t.pumpAndSettle();
+      await settle(t);
       await t.tap(find.byTooltip('설정'));
-      await t.pumpAndSettle();
+      await settle(t);
       await t.scrollUntilVisible(text('분석 기록 지우기'), 100);
-      await t.pumpAndSettle();
+      await settle(t);
       await t.tap(text('분석 기록 지우기'));
-      await t.pumpAndSettle();
+      await settle(t);
       expect(t.takeException(), isNull);
       await close(t);
     });

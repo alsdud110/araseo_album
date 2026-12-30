@@ -1,0 +1,20 @@
+name: album_geo
+description: 좌표를 나라, 지역, 도시로 바꾼다. 인터넷을 쓰지 않는다.
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.14.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  assets:
+    - assets/
