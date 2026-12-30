@@ -10,13 +10,41 @@
 - 사용자가 요청하지 않으면 앱을 빌드하지 않는다(`flutter build`, Gradle).
 - 이름이 미확정이므로 `com.araseoalbum.app`으로 빌드를 업로드하지 않는다.
 
+## 명령
+Flutter 3.50.4 / Dart 3.14.4.
+
+```
+flutter analyze
+flutter test                                          # 앱 시험. packages/album_design, packages/album_geo는 각 폴더에서 따로
+flutter test test/tags_test.dart --plain-name "이름"   # 하나만
+SHOTS=<폴더> flutter test test/album_screens_test.dart # 화면을 그림으로 남긴다
+```
+
+- 이 폴더에서 `flutter test`를 두 개 동시에 돌리지 않는다. `sqlite3.dll`이 잠겨 실패한다.
+- 테이블을 바꾸면 `schemaVersion`과 이관 코드를 고치고 차례로 실행한 뒤 `test/migration_test.dart`에 시험을 더한다.
+  1. `dart run build_runner build`
+  2. `dart run drift_dev schema dump lib/core/database/database.dart drift_schemas/`
+  3. `dart run drift_dev schema generate --data-classes --companions drift_schemas/ test/generated/`
+- 이미지 모델(104MB)은 저장소에 없다. 앱을 빌드하기 전에 `python tools/ai/make_model.py`로 만든다.
+- `tools/device_test.mjs`는 `-read-only`로 띄운 에뮬레이터에서만 쓴다. 다른 프로젝트가 쓰는 에뮬레이터는 건드리지 않는다.
+
+## 코드 구조
+- `lib/features/` 화면, `lib/services/` 동기화·분석·장소·이미지 AI, `lib/core/database/` drift DB, `android/.../kotlin/` 사진첩 읽기와 모델 실행.
+- DB는 Dart만 쓴다. Kotlin은 읽은 결과만 돌려준다.
+- 분석은 `AnalysisStage`를 구현해 `organizer.dart`의 목록에 넣는다. 단계 번호는 바꾸지 않고, 방법이 바뀌면 `version`을 올린다.
+- 앨범은 저장된 목록이 아니라 조건(`AlbumFilter`)이다.
+- 사용자가 고친 값(태그, 자리 이름)은 다시 분석해도 지우지 않는다.
+- 태그는 화면 코드가 아니라 `assets/tags.json`에 있고 `tools/ai/`로 만든다. 직접 고치지 않는다.
+- 화면 색·간격·글꼴은 `packages/album_design`의 토큰만 쓴다.
+- iOS는 사진 접근이 구현되지 않았다.
+
 ## 문서
 - `docs/PROJECT_SPEC.md`: 사용자의 원래 요구사항. 수정하지 않는다.
 - `docs/PART_0_RESEARCH.md`: 조사 결과와 기능별 판정
 - `docs/PART_0_5_POC.md`: PoC 시나리오와 합격선
 - `docs/PERFORMANCE_REPORT.md`: PoC 실측 결과와 미검증 항목
 - `docs/DESIGN_SYSTEM.md`, `docs/UX_SPEC.md`: 디자인과 화면 설계. 토큰의 기준은 `packages/album_design`
-- `docs/ARCHITECTURE.md`, `docs/DATABASE_SCHEMA.md`: PART 2~3 설계
+- `docs/ARCHITECTURE.md`, `docs/DATABASE_SCHEMA.md`: 제품 코드의 구조와 DB 설계
 - `packages/album_geo/README.md`: 위치 자료의 출처와 조건
 - `docs/AI_MODEL_SPEC.md`, `tools/ai/README.md`: 이미지 모델, 태그 기준, 정확도와 한계
 - `docs/TEST_REPORT.md`: 제품 코드의 시험 결과와 남은 시험
