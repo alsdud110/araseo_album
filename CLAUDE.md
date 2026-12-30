@@ -1,0 +1,28 @@
+# 알아서앨범 (Araseo Album)
+
+서버 없이 기기 안에서 사진을 자동 정리하는 Flutter 앱(iOS/Android). 문서와 보고는 한국어로 쓴다.
+
+## 현재 단계
+- PART 0 승인됨(2026-12-30). **PART 0.5 진행 중, Android 우선.**
+- PoC 코드는 `poc/`의 버리는 코드다. 제품용 Flutter 프로젝트는 아직 만들지 않는다.
+- PART 0.5 결과를 승인받기 전에는 PART 1로 넘어가지 않는다.
+- 이름이 미확정이므로 `com.araseoalbum.app`으로 빌드를 업로드하지 않는다.
+
+## 문서
+- `docs/PROJECT_SPEC.md`: 사용자의 원래 요구사항. 수정하지 않는다.
+- `docs/PART_0_RESEARCH.md`: 조사 결과와 기능별 판정
+- `docs/PART_0_5_POC.md`: PoC 시나리오와 합격선
+- `docs/PERFORMANCE_REPORT.md`: PoC 실측 결과와 미검증 항목
+- `docs/DECISIONS.md`: 결정 기록. "제안"은 아직 확정이 아니다.
+- `docs/research/part0/`: 근거 노트
+
+## 지켜야 할 것
+- 원칙 전체는 `docs/PROJECT_SPEC.md` 3장과 17장에 있다.
+- 사용자 승인 없이 다음 PART로 넘어가지 않는다.
+- 사진, 위치, 얼굴 데이터를 외부로 보내지 않는다. 원본을 복사·수정·삭제하지 않는다.
+- 사진 전체를 서로 비교하는 O(N²) 처리를 하지 않는다.
+- 측정값과 예상값, 실제 구현과 Mock을 구분해 보고한다. 실기기에서 확인하지 않은 것은 "미검증"으로 쓴다.
+- 패키지나 모델을 추가하기 전에 코드·가중치·학습 데이터의 라이선스를 각각 확인한다.
+
+## 쓰지 않기로 제안된 것 (이유는 DECISIONS.md)
+ML Kit, MobileCLIP, InsightFace 무료 모델, GADM, `tflite_flutter`(중단), `sqlite3_flutter_libs`(폐기)
