@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
+  <rect width="108" height="108" fill="#1A1C1A"/>
+  <g transform="translate(54 54) scale(1.28) translate(-54 -54)">
+    <rect x="30.75" y="34.75" width="11.5" height="11.5" fill="#6B726C"/>
+    <rect x="46.25" y="34.75" width="11.5" height="11.5" fill="#F6F7F4"/>
+    <rect x="61.75" y="34.75" width="11.5" height="11.5" fill="#F6F7F4"/>
+    <rect x="30.75" y="50.25" width="11.5" height="11.5" fill="#6B726C"/>
+    <rect x="46.25" y="50.25" width="11.5" height="11.5" fill="#F6F7F4"/>
+    <rect x="61.75" y="50.25" width="11.5" height="11.5" fill="#F6F7F4"/>
+    <rect x="30.75" y="65.75" width="11.5" height="11.5" fill="#6B726C"/>
+    <rect x="46.25" y="65.75" width="11.5" height="11.5" fill="#6B726C"/>
+    <rect x="61.75" y="65.75" width="11.5" height="11.5" fill="#6B726C"/>
+    <path d="M40.83 50.89 C38.63 35.05 50.95 27.57 63.27 28.01 C77.35 28.45 81.75 39.45 79.99 51.33 C78.23 64.97 65.03 69.37 54.47 68.49 C42.15 67.17 37.75 55.29 41.71 43.41 C43.91 36.81 48.31 31.97 53.59 29.77" fill="none" stroke="#FF6A3D" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
