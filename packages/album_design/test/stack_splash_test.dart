@@ -5,8 +5,8 @@ import 'package:material_ui/material_ui.dart';
 void main() {
   test('사진은 뒤에서부터 한 장씩 쌓이고, 끝에는 세 장이 다 놓인다', () {
     expect([for (var i = 0; i < 3; i++) StackPainter.cardAt(.1, i)], [greaterThan(0), 0, 0]);
-    expect([for (var i = 0; i < 3; i++) StackPainter.cardAt(.5, i)], [1, greaterThan(0), greaterThan(0)]);
-    expect([for (var i = 0; i < 3; i++) StackPainter.cardAt(1, i)], [1, 1, 1]);
+    expect([for (var i = 0; i < 3; i++) StackPainter.cardAt(.6, i)], [1, greaterThan(.9), greaterThan(0)]);
+    expect([for (var i = 0; i < 3; i++) StackPainter.cardAt(.9, i)], [1, closeTo(1, .001), closeTo(1, .001)]);
   });
 
   for (final reduce in [false, true]) {

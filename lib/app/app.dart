@@ -35,6 +35,7 @@ class _AlbumAppState extends ConsumerState<AlbumApp> {
         debugShowCheckedModeBanner: false,
         theme: albumTheme(Brightness.light),
         darkTheme: albumTheme(Brightness.dark),
+        scrollBehavior: const StillScroll(),
         home: Consumer(
           builder: (_, ref, _) => switch (ref.watch(organizerProvider.select((s) => s.phase))) {
             // 다 쌓인 뒤에도 기록을 읽는 중이면 쌓인 모습으로 기다린다.
@@ -53,6 +54,7 @@ class UnsupportedApp extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
         theme: albumTheme(Brightness.light),
         darkTheme: albumTheme(Brightness.dark),
+        scrollBehavior: const StillScroll(),
         home: const Scaffold(body: SafeArea(child: StateView(lines: ['이 기기에서는', '아직 쓸 수 없어요'], note: '사진을 읽는 기능을 만드는 중이에요.'))),
       );
 }

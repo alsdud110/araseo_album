@@ -50,19 +50,21 @@ class HomeScreen extends ConsumerWidget {
           else ...[
             if (s.access.scope == AccessScope.partial) SliverToBoxAdapter(child: Padding(padding: const EdgeInsets.only(bottom: Gap.xl), child: Notice('고른 사진 ${comma(counts.total)}장만 보고 있어요', action: '더 고르기', onAction: organizer.requestAccess))),
             if (trips.isNotEmpty) SliverToBoxAdapter(child: TripHero(trips.first)),
-            SliverToBoxAdapter(
-              child: switch (s.phase) {
-                Phase.failed => StateView(lines: const ['사진첩을', '다 읽지 못했어요'], note: '본 데까지는 저장했어요. 다시 누르면 이어서 읽어요.', action: '다시 읽기', onAction: organizer.refresh),
-                _ when counts.total == 0 && looking => const Padding(padding: EdgeInsets.all(Gap.page), child: Row(children: [Spinner(), SizedBox(width: Gap.md), Expanded(child: FlowText('사진첩을 읽고 있어요', style: Type.body))])),
-                _ when counts.total == 0 => const StateView(lines: ['아직', '사진이 없어요'], note: '사진을 찍고 다시 열면 여기에 보여요.'),
-                _ when counts.pending == 0 => Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: Gap.page),
-                    child: FlowText(prints.pending == 0 ? '사진 ${comma(counts.total)}장을 모두 봤어요' : '사진 ${comma(counts.total)}장의 날짜와 장소를 다 봤어요.${s.paused ? '' : ' 닮은 사진은 정리 탭에서 이어서 찾아요.'}', style: Type.body),
-                  ),
-                Phase.cooling => const Padding(padding: EdgeInsets.symmetric(horizontal: Gap.page), child: FlowText('폰이 뜨거워서 잠깐 쉬고 있어요', style: Type.body)),
-                _ => AnalysisBar(done: counts.done + counts.failed, total: counts.total, paused: s.paused, onToggle: () => organizer.setPaused(!s.paused), text: _reached(counts, basics?.day, trips.length), note: s.paused ? null : '앱을 닫아도 괜찮아요. 다시 열면 이어서 봐요.'),
-              },
-            ),
+            if (counts.total == 0 && looking)
+              const SliverFillRemaining(hasScrollBody: false, child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Spinner(), SizedBox(height: Gap.md), FlowText('사진첩을 읽고 있어요', style: Type.body, textAlign: TextAlign.center)]))
+            else
+              SliverToBoxAdapter(
+                child: switch (s.phase) {
+                  Phase.failed => StateView(lines: const ['사진첩을', '다 읽지 못했어요'], note: '본 데까지는 저장했어요. 다시 누르면 이어서 읽어요.', action: '다시 읽기', onAction: organizer.refresh),
+                  _ when counts.total == 0 => const StateView(lines: ['아직', '사진이 없어요'], note: '사진을 찍고 다시 열면 여기에 보여요.'),
+                  _ when counts.pending == 0 => Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: Gap.page),
+                      child: FlowText(prints.pending == 0 ? '사진 ${comma(counts.total)}장을 모두 봤어요' : '사진 ${comma(counts.total)}장의 날짜와 장소를 다 봤어요.${s.paused ? '' : ' 닮은 사진은 정리 탭에서 이어서 찾아요.'}', style: Type.body),
+                    ),
+                  Phase.cooling => const Padding(padding: EdgeInsets.symmetric(horizontal: Gap.page), child: FlowText('폰이 뜨거워서 잠깐 쉬고 있어요', style: Type.body)),
+                  _ => AnalysisBar(done: counts.done + counts.failed, total: counts.total, paused: s.paused, onToggle: () => organizer.setPaused(!s.paused), text: _reached(counts, basics?.day, trips.length), note: s.paused ? null : '앱을 닫아도 괜찮아요. 다시 열면 이어서 봐요.'),
+                },
+              ),
             if (trips.length > 1)
               SliverList.list(children: [
                 SectionTitle('지난 여행', action: '모두 보기', onAction: () => push<void>(context, const TripsScreen())),

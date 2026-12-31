@@ -10,9 +10,18 @@ abstract final class Motion {
   static const snackIn = Duration(milliseconds: 220), snackOut = Duration(milliseconds: 160), snackHold = Duration(milliseconds: 1600);
   static const popup = Duration(milliseconds: 240), sheet = Duration(milliseconds: 300);
   static const wax = Duration(milliseconds: 620), count = Duration(milliseconds: 700), spin = Duration(milliseconds: 900);
-  static const stack = Duration(milliseconds: 1100);
+  static const stack = Duration(milliseconds: 2000);
 
   static Duration of(BuildContext c, Duration d) => MediaQuery.disableAnimationsOf(c) ? Duration.zero : d;
+}
+
+/// 끝까지 밀어도 화면이 늘어나거나 튕기지 않는다. MaterialApp의 scrollBehavior에 한 번만 넣는다.
+class StillScroll extends MaterialScrollBehavior {
+  const StillScroll();
+  @override
+  Widget buildOverscrollIndicator(BuildContext context, Widget child, ScrollableDetails details) => child;
+  @override
+  ScrollPhysics getScrollPhysics(BuildContext context) => const ClampingScrollPhysics();
 }
 
 OverlayEntry? _snack;

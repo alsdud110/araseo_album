@@ -29,7 +29,8 @@ class StackPainter extends CustomPainter {
   /// 밝은 바탕에서 흰 사진이 묻히지 않게 두르는 테두리
   final Color? edge;
 
-  static double cardAt(double t, int i) => ((t - i * .22) / .45).clamp(0.0, 1.0);
+  /// 앞 장이 거의 놓인 뒤에 다음 장이 떨어지고, 끝의 10분의 1은 다 쌓인 모습으로 멈춘다.
+  static double cardAt(double t, int i) => ((t - i * .28) / .34).clamp(0.0, 1.0);
 
   @override
   void paint(Canvas canvas, Size size) {

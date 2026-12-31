@@ -92,6 +92,21 @@ void main() {
     }
   });
 
+  testWidgets('끝까지 밀어도 화면이 늘어나거나 튕기지 않는다', (t) async {
+    for (final os in [TargetPlatform.android, TargetPlatform.iOS]) {
+      await t.pumpWidget(MaterialApp(theme: albumTheme(Brightness.light).copyWith(platform: os), scrollBehavior: const StillScroll(), home: Scaffold(body: ListView(children: [for (var i = 0; i < 40; i++) SizedBox(height: 50, child: Text('$i'))]))));
+      await t.pumpAndSettle();
+      final before = t.getRect(find.text('0')), g = await t.startGesture(t.getCenter(find.byType(ListView)));
+      await g.moveBy(const Offset(0, 300));
+      await t.pump();
+      expect(t.getRect(find.text('0')), before, reason: '$os');
+      expect(find.byType(StretchingOverscrollIndicator), findsNothing);
+      expect(find.byType(GlowingOverscrollIndicator), findsNothing);
+      await g.up();
+      await t.pumpAndSettle();
+    }
+  });
+
   testWidgets('애니메이션 줄이기를 켜면 바로 완성된 모습이 된다', (t) async {
     await t.pumpWidget(MaterialApp(theme: albumTheme(Brightness.light), home: const MediaQuery(data: MediaQueryData(disableAnimations: true), child: Scaffold(body: Column(children: [CountUp(1234, style: Type.number), Spinner(), WaxCircle(child: Text('가'))])))));
     await t.pump();
