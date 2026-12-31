@@ -20,9 +20,10 @@ class AnalysisEngine {
   bool get isRunning => _running != null;
 
   /// 이미 돌고 있으면 그 작업을 함께 기다린다. 두 개가 동시에 돌지 않는다.
-  Future<StopReason> run() {
+  /// [only]를 주면 그 단계만 끝까지 한다. [onRound]는 단계를 한 바퀴 돌 때마다 부른다.
+  Future<StopReason> run({Set<int>? only, Future<void> Function()? onRound}) {
     _stop = false;
-    return _running ??= _loop().whenComplete(() => _running = null);
+    return _running ??= _loop([for (final s in stages) if (only?.contains(s.id) ?? true) s], onRound).whenComplete(() => _running = null);
   }
 
   /// 지금 하던 묶음만 저장하고 멈춘다.
@@ -33,11 +34,11 @@ class AnalysisEngine {
     } catch (_) {/* 실패는 run()을 부른 쪽이 받는다 */}
   }
 
-  Future<StopReason> _loop() async {
+  Future<StopReason> _loop(List<AnalysisStage<Object?>> todo, Future<void> Function()? onRound) async {
     var worked = true;
     while (worked) {
       worked = false;
-      for (final stage in stages) {
+      for (final stage in todo) {
         for (var i = 0; i < stage.burst; i++) {
           if (_stop) return StopReason.paused;
           if (await overheated?.call() ?? false) return StopReason.overheated;
@@ -49,6 +50,7 @@ class AnalysisEngine {
           await _commit(stage, batch, results);
         }
       }
+      if (worked) await onRound?.call();
     }
     return StopReason.finished;
   }

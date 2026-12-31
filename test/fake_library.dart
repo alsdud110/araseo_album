@@ -19,6 +19,9 @@ class FakeLibrary implements PhotoLibrary {
   Set<int> picked = {};
   void Function(List<String> ids)? onMeta;
   int? failPageAt;
+
+  /// 읽기를 잡아 두고 중간 화면을 볼 때 쓴다.
+  Future<void> Function()? beforeMeta, beforePrints;
   int _pages = 0;
 
   void put(int id, {int? taken, int size = 100, int modified = 1, String? name, String path = 'DCIM/', String mime = 'image/jpeg', int width = 10, int height = 10, double? lat = 37.5, double? lon = 127.0, int? fileTaken, String? error}) => photos[id] = FakePhoto(PhotoEntry(id: '$id', name: name ?? 'p$id.jpg', path: path, mime: mime, size: size, width: width, height: height, takenAt: taken, modifiedAt: modified), ++generation, lat, lon, fileTaken, error);
@@ -66,6 +69,7 @@ class FakeLibrary implements PhotoLibrary {
   @override
   Future<List<PhotoMeta>> readMeta(String volume, List<String> ids) async {
     metaCalls++;
+    await beforeMeta?.call();
     onMeta?.call(ids);
     return [
       for (final id in ids)
@@ -84,9 +88,12 @@ class FakeLibrary implements PhotoLibrary {
   final bytes = <int, String>{};
   final digested = <String>[];
   @override
-  Future<List<PhotoPrint>> prints(String volume, List<String> ids) async => [
+  Future<List<PhotoPrint>> prints(String volume, List<String> ids) async {
+    await beforePrints?.call();
+    return [
         for (final id in ids.map(int.parse)) lumas.containsKey(id) && lumas[id] == null ? const PhotoPrint(null, error: 'broken') : PhotoPrint(lumas[id] ?? pattern(id), sharpness: sharp[id] ?? 1),
       ];
+  }
   @override
   Future<List<String?>> digests(String volume, List<String> ids) async {
     digested.addAll(ids);

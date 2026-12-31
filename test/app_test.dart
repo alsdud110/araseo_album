@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:album_design/album_design.dart';
@@ -96,6 +97,43 @@ void main() {
     await t.tap(find.text('이어 보기'));
     await settle(t);
     expect(text('사진 30장을 모두 봤어요'), findsOneWidget);
+    await close(t);
+  });
+
+  testWidgets('지문보다 날짜와 장소를 먼저 끝내고, 남은 진행은 정리 탭에 보인다', (t) async {
+    await db.putSetting('started', '1');
+    for (var i = 100; i < 400; i++) {
+      lib.put(i, taken: DateTime(2026, 9, 1).millisecondsSinceEpoch + i);
+    }
+    final gate = Completer<void>();
+    lib.beforePrints = () => gate.future;
+    await open(t);
+    expect(await db.progress(Organizer.basics.toList()).then((n) => n.pending), 0);
+    expect(text('사진 330장의 날짜와 장소를 다 봤어요. 닮은 사진은 정리 탭에서 이어서 찾아요.'), findsOneWidget);
+    expect(find.byType(AnalysisBar), findsNothing);
+    await t.tap(find.text('정리'));
+    await settle(t);
+    expect(text('330장 중 0장 봤어요'), findsOneWidget);
+    gate.complete();
+    await settle(t);
+    expect(find.byType(AnalysisBar), findsNothing);
+    await close(t);
+  });
+
+  testWidgets('읽는 중에는 어디까지 봤는지 알린다', (t) async {
+    await db.putSetting('started', '1');
+    for (var i = 100; i < 460; i++) {
+      lib.put(i, taken: DateTime(2024, 3, 5).millisecondsSinceEpoch + i);
+    }
+    final gate = Completer<void>();
+    lib.beforeMeta = () => lib.metaCalls > 4 ? gate.future : Future.value();
+    await open(t);
+    expect(text('2024년 3월 사진까지 봤어요.'), findsOneWidget);
+    expect(text('장소를 모르는 사진'), findsNothing);
+    expect(text('앱을 닫아도 괜찮아요. 다시 열면 이어서 봐요.'), findsOneWidget);
+    gate.complete();
+    await settle(t);
+    expect(text('사진 390장을 모두 봤어요'), findsOneWidget);
     await close(t);
   });
 

@@ -27,6 +27,17 @@ final countsProvider = StreamProvider<Counts>((ref) {
   final db = ref.watch(databaseProvider);
   return db.live(() => db.progress(const [MetadataStage.stageId, PrintStage.stageId]));
 });
+/// 날짜와 장소. 앨범과 여행은 이것만 있으면 보인다. [day]까지의 사진을 봤다.
+final basicsProvider = StreamProvider<({Counts counts, int? day})>((ref) {
+  final db = ref.watch(databaseProvider), ids = Organizer.basics.toList();
+  return db.live(() async => (counts: await db.progress(ids), day: await db.reachedDay(ids)));
+});
+
+/// 닮은 사진을 찾을 지문
+final printsProvider = StreamProvider<Counts>((ref) {
+  final db = ref.watch(databaseProvider);
+  return db.live(() => db.progress(const [PrintStage.stageId]));
+});
 final organizerProvider = NotifierProvider<Organizer, OrganizerState>(Organizer.new);
 
 enum Phase { loading, intro, idle, syncing, analyzing, cooling, failed }
@@ -42,6 +53,9 @@ class OrganizerState {
 
 /// 권한 확인 → 동기화 → 분석의 순서를 맡는다. 앱을 열 때, 돌아올 때, 사진첩이 바뀔 때 다시 돈다.
 class Organizer extends Notifier<OrganizerState> {
+  /// 먼저 끝내는 단계. 오래 걸리는 지문이 앨범과 여행을 기다리게 하지 않는다.
+  static const basics = {MetadataStage.stageId, PlaceStage.stageId};
+
   Future<void>? _running;
   bool _again = false, _hold = false;
   Timer? _debounce, _cooldown;
@@ -98,13 +112,32 @@ class Organizer extends Notifier<OrganizerState> {
           continue;
         }
         state = state.copyWith(phase: Phase.analyzing);
-        // 사진이 많으면 분석이 여러 날 걸린다. 지난번까지 본 사진은 먼저 묶어서 보여 준다.
-        await _group();
+        final trips = TripFinder(_db), similar = SimilarFinder(_db, _library);
+        bool stop() => _again || _hold || !ref.mounted;
+        await trips.run(stop: stop);
         if (!ref.mounted) return;
-        if (_again || _hold) continue;
-        final why = await _engine.run();
+        if (stop()) continue;
+        // 여행은 다 읽기 전에도 찾은 데까지 보여 준다. 뒤로 갈수록 한 번이 오래 걸려 뜸하게 찾는다.
+        var round = 0, next = 1;
+        var why = await _engine.run(only: basics, onRound: () async {
+          if (++round < next || stop()) return;
+          next = round + 1 + round ~/ 4;
+          await trips.run(stop: stop);
+        });
         if (!ref.mounted) return;
-        if (why == StopReason.finished) await _group();
+        if (why == StopReason.finished) {
+          await trips.run(stop: stop);
+          // 지난번까지 지문을 읽은 사진은 먼저 묶어서 보여 준다.
+          if (!stop()) await similar.run(stop: stop);
+          if (!ref.mounted) return;
+          if (stop()) continue;
+          why = await _engine.run();
+          if (!ref.mounted) return;
+          if (why == StopReason.finished) {
+            await trips.run(stop: stop);
+            if (!stop()) await similar.run(stop: stop);
+          }
+        }
         if (!ref.mounted) return;
         state = state.copyWith(phase: why == StopReason.overheated ? Phase.cooling : Phase.idle);
         if (why == StopReason.overheated) _cooldown = Timer(const Duration(minutes: 1), refresh);
@@ -115,13 +148,6 @@ class Organizer extends Notifier<OrganizerState> {
         state = state.copyWith(phase: Phase.failed);
       }
     } while (_again && !_hold);
-  }
-
-  /// 여러 사진을 함께 봐야 하는 일. 여행은 저장된 값만 읽어 빠르므로 먼저 한다.
-  Future<void> _group() async {
-    bool stop() => _again || _hold || !ref.mounted;
-    await TripFinder(_db).run(stop: stop);
-    if (!stop()) await SimilarFinder(_db, _library).run(stop: stop);
   }
 
   Future<void> requestAccess() async {

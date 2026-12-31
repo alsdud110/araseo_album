@@ -254,6 +254,9 @@ class AlbumDatabase extends _$AlbumDatabase {
         variables: [Variable(ids.length)],
       ).getSingle().then((r) => Counts(total: r.read('t'), done: r.read('d'), failed: r.read('f')));
 
+  /// [ids] 단계가 남은 사진 가운데 가장 최근 날짜. 최근 것부터 보므로 이보다 뒤의 사진은 다 봤다.
+  Future<int?> reachedDay(List<int> ids) => customSelect('SELECT MAX(a.day) d FROM assets a WHERE a.visibility=0 AND EXISTS (SELECT 1 FROM stages s WHERE s.asset_id=a.id AND s.stage IN (${ids.join(',')}) AND s.state=0)').getSingle().then((r) => r.read('d'));
+
   Future<List<Asset>> recent(int limit) => (select(assets)
         ..where((a) => a.visibility.equalsValue(Visibility.visible))
         ..orderBy([(a) => OrderingTerm(expression: a.takenAt, mode: OrderingMode.desc, nulls: NullsOrder.last), (a) => OrderingTerm.desc(a.id)])

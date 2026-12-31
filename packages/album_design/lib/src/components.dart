@@ -97,8 +97,11 @@ class LineRow extends StatelessWidget {
 
 /// 분석 진행. 화면을 막지 않고 한 자리에 머문다.
 class AnalysisBar extends StatelessWidget {
-  const AnalysisBar({super.key, required this.done, required this.total, required this.paused, required this.onToggle});
+  const AnalysisBar({super.key, required this.done, required this.total, required this.paused, required this.onToggle, this.text, this.note});
   final int done, total;
+
+  /// 장수 대신 보일 말과, 막대 아래의 작은 설명
+  final String? text, note;
   final bool paused;
   final VoidCallback onToggle;
 
@@ -110,10 +113,11 @@ class AnalysisBar extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: Gap.page),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Expanded(child: FlowText('${comma(total)}장 중 ${comma(done)}장 봤어요', style: Type.body)),
+          Expanded(child: FlowText(text ?? '${comma(total)}장 중 ${comma(done)}장 봤어요', style: Type.body)),
           Transform.translate(offset: const Offset(Gap.sm, 0), child: AlbumButton(paused ? '이어 보기' : '잠시 멈춤', kind: ButtonKind.quiet, onTap: onToggle)),
         ]),
         Semantics(label: '분석 진행', value: '${(v * 100).floor()}%', child: SizedBox(height: 4, child: Stack(children: [ColoredBox(color: c.line, child: const SizedBox.expand()), FractionallySizedBox(widthFactor: v, child: ColoredBox(color: paused ? c.inkSoft : c.wax, child: const SizedBox.expand()))]))),
+        if (note != null) Padding(padding: const EdgeInsets.only(top: Gap.sm), child: FlowText(note!, style: Type.small.copyWith(color: c.inkSoft))),
       ]),
     );
   }

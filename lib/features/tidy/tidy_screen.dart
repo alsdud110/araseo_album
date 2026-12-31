@@ -6,6 +6,7 @@ import '../../app/screen.dart';
 import '../../core/database/albums.dart';
 import '../../core/database/database.dart';
 import '../../services/analysis_queue/organizer.dart';
+import '../../services/photo_library/photo_library.dart';
 import '../albums/album_providers.dart';
 import '../albums/labels.dart';
 import '../albums/photo_viewer.dart';
@@ -28,7 +29,8 @@ class TidyScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final data = ref.watch(similarProvider), groups = data.value, phase = ref.watch(organizerProvider.select((s) => s.phase));
+    final data = ref.watch(similarProvider), groups = data.value, s = ref.watch(organizerProvider), phase = s.phase;
+    final prints = ref.watch(printsProvider).value ?? const Counts(), waiting = (ref.watch(basicsProvider).value?.counts.pending ?? 0) > 0, left = prints.pending > 0 && s.access.scope != AccessScope.none;
     final soft = Type.body.copyWith(color: context.c.inkSoft), busy = phase == Phase.syncing || phase == Phase.analyzing;
     return SafeArea(
       bottom: false,
@@ -41,10 +43,19 @@ class TidyScreen extends ConsumerWidget {
             FlowText('닮은 사진을 묶어만 둬요. 사진을 지우지는 않아요.', style: soft),
           ]),
         ),
+        if (left)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.only(top: Gap.lg),
+              child: phase == Phase.cooling || (waiting && !s.paused)
+                  ? Padding(padding: const EdgeInsets.symmetric(horizontal: Gap.page), child: FlowText(phase == Phase.cooling ? '폰이 뜨거워서 잠깐 쉬고 있어요' : '날짜와 장소를 먼저 보고 있어요. 닮은 사진은 그다음에 찾아요.', style: Type.body))
+                  : AnalysisBar(done: prints.done + prints.failed, total: prints.total, paused: s.paused, onToggle: () => ref.read(organizerProvider.notifier).setPaused(!s.paused)),
+            ),
+          ),
         if (groups == null)
           data.hasError ? const SliverToBoxAdapter(child: Failed()) : const LoadingSliver()
         else if (groups.isEmpty)
-          SliverToBoxAdapter(child: busy ? const StateView(lines: ['닮은 사진을', '찾고 있어요'], note: '사진을 모두 본 뒤에 묶음이 보여요.') : const StateView(lines: ['닮은 사진이', '없어요'], note: '똑같은 사진이나 잇따라 찍은 사진이 생기면 여기에 묶여요.'))
+          SliverToBoxAdapter(child: left && s.paused ? const StateView(lines: ['닮은 사진 찾기를', '잠시 멈췄어요'], note: '이어 보기를 누르면 계속 찾아요.') : busy || left ? const StateView(lines: ['닮은 사진을', '찾고 있어요'], note: '사진을 모두 본 뒤에 묶음이 보여요.') : const StateView(lines: ['닮은 사진이', '없어요'], note: '똑같은 사진이나 잇따라 찍은 사진이 생기면 여기에 묶여요.'))
         else
           SliverList.builder(itemCount: groups.length, itemBuilder: (_, i) => _Folded(groups[i], key: ValueKey(groups[i].id))),
         const SliverToBoxAdapter(child: SizedBox(height: Gap.xxl)),

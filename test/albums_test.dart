@@ -127,7 +127,7 @@ void main() {
         if (lib.metaCalls == 11) engine.stop();
       };
       await engine.run();
-      expect(await db.countOf(const AlbumFilter(country: 'KR')), 500);
+      expect(await db.countOf(const AlbumFilter(country: 'KR')), 400);
     });
 
     test('위치 권한을 나중에 받으면 장소도 다시 정한다', () async {

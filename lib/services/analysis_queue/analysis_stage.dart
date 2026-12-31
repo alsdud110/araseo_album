@@ -41,7 +41,7 @@ class MetadataStage implements AnalysisStage<PhotoMeta> {
   @override
   int? get after => null;
   @override
-  int get burst => 10;
+  int get burst => 4;
 
   @override
   Future<List<PhotoMeta>> process(String volume, List<Asset> photos) => library.readMeta(volume, [for (final p in photos) p.platformId!]);

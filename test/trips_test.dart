@@ -125,6 +125,32 @@ void main() {
       expect([t.id, t.count], [id, 25]);
       expect([for (final d in await db.tripDays(id)) '${d.day} ${d.place} ${d.ids.length}'], ['20260610 제주시 8', '20260611 제주시 8', '20260612 제주시 9']);
     });
+    test('처음 읽는 동안 최근 여행부터 나오고, 다 읽은 뒤에는 다시 읽어도 사라지지 않는다', () async {
+      // 여행 뒤로 200장, 그 앞으로 800장
+      for (var i = 0; i < 200; i++) {
+        lib.put(1000 + i, taken: at(8, 1 + i ~/ 2, i), lat: 37.55, lon: 126.97);
+      }
+      for (var i = 0; i < 800; i++) {
+        lib.put(2000 + i, taken: DateTime.utc(2025, 12, 31 - i, 3).millisecondsSinceEpoch, lat: 37.55, lon: 126.97);
+      }
+      final stages = <AnalysisStage<Object?>>[MetadataStage(lib), PlaceStage(DirectResolver())];
+      await LibrarySync(db, lib, stages: {for (final s in stages) s.id: s.version}).run(await lib.access());
+      final engine = AnalysisEngine(db, stages), seen = <List<String>>[];
+      final left = <int>[];
+      await engine.run(onRound: () async {
+        await TripFinder(db).run();
+        seen.add(await list());
+        left.add((await db.progress([1, 2])).pending);
+      });
+      const both = ['부산 나들이 720-720 16', '제주 여행 610-612 24'];
+      expect([seen[0], seen[1]], [isEmpty, both]);
+      expect(left[1], greaterThan(600), reason: '다 읽기 전에 나온다');
+      await TripFinder(db).run();
+      expect([await list(), (await db.setting('trips'))!.startsWith('p')], [both, false]);
+      await db.resetAnalysis();
+      expect(await TripFinder(db).run(), isFalse);
+      expect(await list(), hasLength(2));
+    });
     test('이름을 바꾸면 다시 찾아도 남고, 새 사진은 넣지 않고 물어본다', () async {
       await analyze();
       final id = (await jejuTrip()).id;
