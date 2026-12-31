@@ -75,6 +75,23 @@ void main() {
     expect(find.text('되돌리기'), findsNothing);
   });
 
+  testWidgets('색연필 동그라미가 글자를 지나지 않는다', (t) async {
+    for (final s in ['제주 여행', '강릉·속초 여행', '아랍에미리트 여행', '프랑스·이탈리아 여행']) {
+      await t.pumpWidget(MaterialApp(theme: albumTheme(Brightness.light), home: Scaffold(body: Align(alignment: Alignment.topLeft, child: SizedBox(width: 353, child: Align(alignment: Alignment.topLeft, child: WaxCircle(child: Text(s, style: Type.hero))))))));
+      await t.pumpAndSettle();
+      final box = t.getRect(find.byType(WaxCircle)), text = t.getRect(find.text(s));
+      expect(box.right, lessThanOrEqualTo(353), reason: s);
+      if (s != '프랑스·이탈리아 여행') expect(text.height, lessThan(50), reason: '$s 한 줄');
+      // 글자는 줄 높이보다 작다. 선 두께의 절반까지 뺀 자리에 선이 들어오면 안 된다.
+      final ink = Rect.fromLTRB(text.left, text.top + 6, text.right, text.bottom - 6).inflate(1.5);
+      for (final m in waxPath(box, label: true).computeMetrics()) {
+        for (var d = 0.0; d < m.length; d += 1) {
+          expect(ink.contains(m.getTangentForOffset(d)!.position), isFalse, reason: '$s $d/${m.length}');
+        }
+      }
+    }
+  });
+
   testWidgets('애니메이션 줄이기를 켜면 바로 완성된 모습이 된다', (t) async {
     await t.pumpWidget(MaterialApp(theme: albumTheme(Brightness.light), home: const MediaQuery(data: MediaQueryData(disableAnimations: true), child: Scaffold(body: Column(children: [CountUp(1234, style: Type.number), Spinner(), WaxCircle(child: Text('가'))])))));
     await t.pump();

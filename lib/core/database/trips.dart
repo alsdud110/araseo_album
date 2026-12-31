@@ -66,11 +66,15 @@ String tripTitle(TripKind kind, int from, int to, List<DayPlace> days) {
   return '${cities.length == 1 && RegExp('^[가-힣 ]+\$').hasMatch(cities.first) ? cities.first : countries.first} $what';
 }
 
-/// 강릉시 → 강릉, 부산광역시 해운대구 → 부산, 제주특별자치도 → 제주
+/// 강릉시 → 강릉, 부산광역시 해운대구 → 부산, 제주특별자치도 → 제주, 포항시남구 → 포항
+/// 전남광주통합특별시는 시·군 이름으로 부르고, 구는 옛 광주라서 광주로 부른다.
 String shortPlace(String region, String district) {
+  final merged = region == '전남광주통합특별시';
+  if (merged && district.endsWith('구')) return '광주';
   final r = region.replaceFirst(RegExp(r'(특별자치시|특별자치도|특별시|광역시)$'), '');
-  if (r == '제주' || region.endsWith('시') || district.isEmpty) return r;
-  final d = district.split(' ').first;
+  if (merged && district.isEmpty) return '전남광주';
+  if (r == '제주' || (region.endsWith('시') && !merged) || district.isEmpty) return r;
+  final d = district.split(' ').first.replaceFirstMapped(RegExp(r'^(.+?시).+구$'), (m) => m[1]!);
   return d.length > 2 ? d.replaceFirst(RegExp(r'[시군]$'), '') : d;
 }
 

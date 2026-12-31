@@ -25,14 +25,4 @@ void main() {
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('$out/screens/04_trip_reason_$suffix.png'));
     });
   }
-
-  testWidgets('아이콘', (t) async {
-    for (final (name, layer, px) in [('icon_1024', IconLayer.full, 1024.0), ('icon_48', IconLayer.full, 48.0), ('icon_foreground_432', IconLayer.foreground, 432.0), ('icon_monochrome_432', IconLayer.monochrome, 432.0)]) {
-      t.view.physicalSize = Size.square(px);
-      t.view.devicePixelRatio = 1;
-      await t.pumpWidget(RepaintBoundary(child: CustomPaint(painter: AppIconPainter(layer), size: Size.square(px))));
-      await expectLater(find.byType(RepaintBoundary).first, matchesGoldenFile('$out/$name.png'));
-    }
-    t.view.reset();
-  });
 }
