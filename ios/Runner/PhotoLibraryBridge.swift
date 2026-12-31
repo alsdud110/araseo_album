@@ -53,6 +53,9 @@ final class PhotoLibraryBridge: NSObject, FlutterStreamHandler, PHPhotoLibraryCh
           result(data.map { FlutterStandardTypedData(bytes: $0) as Any } ?? FlutterError(code: "failed", message: "thumbnail", details: nil))
         }
       }
+    case "share":
+      guard let id = args["id"] as? String else { return result(FlutterError(code: "failed", message: "arguments", details: nil)) }
+      share(id, result)
     default: result(FlutterMethodNotImplemented)
     }
   }
@@ -88,6 +91,32 @@ final class PhotoLibraryBridge: NSObject, FlutterStreamHandler, PHPhotoLibraryCh
       guard let top = Self.top() else { return answer() }
       PHPhotoLibrary.shared().presentLimitedLibraryPicker(from: top) { _ in answer() }
     default: answer()
+    }
+  }
+
+  /// iOS의 공유 창을 연다. 창이 뜨면 바로 답한다. 어디로 보낼지는 사용자가 고른다.
+  private func share(_ id: String, _ result: @escaping FlutterResult) {
+    query.async { [reader] in
+      reader.export(id) { url, error in
+        DispatchQueue.main.async {
+          guard let url = url, let top = Self.top() else {
+            reader.clearShared()
+            return result(FlutterError(code: error ?? "failed", message: nil, details: nil))
+          }
+          let sheet = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+          // 이미 사진첩에 있는 사진이다. 다시 저장하면 사본이 생긴다.
+          sheet.excludedActivityTypes = [.saveToCameraRoll]
+          sheet.completionWithItemsHandler = { type, completed, _, _ in
+            // 보낼 앱을 고르다 그만두면 창이 남아 있다. 창이 닫힐 때만 지운다.
+            if completed || type == nil { reader.clearShared() }
+          }
+          // 아이패드에서는 기준 자리가 없으면 앱이 꺼진다.
+          sheet.popoverPresentationController?.sourceView = top.view
+          sheet.popoverPresentationController?.sourceRect = CGRect(x: top.view.bounds.maxX - 40, y: top.view.safeAreaInsets.top + 40, width: 1, height: 1)
+          top.present(sheet, animated: true)
+          result(nil)
+        }
+      }
     }
   }
 

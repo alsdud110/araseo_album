@@ -7,13 +7,14 @@ import '../../app/screen.dart';
 import '../../core/database/albums.dart';
 import '../../core/database/database.dart';
 import '../../services/analysis_queue/organizer.dart';
+import '../../services/photo_library/photo_library.dart';
 import '../home/photo_thumb.dart';
 import 'album_providers.dart';
 import 'labels.dart';
 
 final _placeProvider = FutureProvider.autoDispose.family<PlaceRow?, int>((ref, id) => ref.watch(databaseProvider).placeOf(id));
 
-/// 한 장씩 크게 본다. 고치거나 지우는 기능은 없다.
+/// 한 장씩 크게 보고 공유한다. 고치거나 지우는 기능은 없다.
 class PhotoViewer extends StatefulWidget {
   const PhotoViewer({super.key, required this.ids, required this.initial});
   final List<int> ids;
@@ -46,7 +47,9 @@ class _PhotoViewerState extends State<PhotoViewer> {
                   Row(children: [
                     TapIcon(Icons.arrow_back, '뒤로', () => Navigator.of(context).pop()),
                     Expanded(child: Text('${comma(_index + 1)} / ${comma(widget.ids.length)}', textAlign: TextAlign.end, style: Type.body.copyWith(color: context.c.inkSoft))),
-                    const SizedBox(width: Gap.page),
+                    const SizedBox(width: Gap.sm),
+                    _Share(widget.ids[_index]),
+                    const SizedBox(width: Gap.sm),
                   ]),
                   Expanded(
                     child: PageView.builder(
@@ -69,6 +72,35 @@ class _PhotoViewerState extends State<PhotoViewer> {
           ),
         ),
       );
+}
+
+/// 원본이 iCloud에만 있으면 받아 오느라 오래 걸릴 수 있어, 창이 뜰 때까지 도는 표시를 보인다.
+class _Share extends ConsumerStatefulWidget {
+  const _Share(this.id);
+  final int id;
+  @override
+  ConsumerState<_Share> createState() => _ShareState();
+}
+
+class _ShareState extends ConsumerState<_Share> {
+  bool _busy = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final a = ref.watch(assetProvider(widget.id)).value;
+    if (_busy) return const SizedBox.square(dimension: Gap.touch, child: Center(child: Spinner()));
+    return TapIcon(Theme.of(context).platform == TargetPlatform.iOS ? Icons.ios_share : Icons.share_outlined, '공유하기', a?.platformId == null ? null : () => _share(a!));
+  }
+
+  Future<void> _share(Asset a) async {
+    setState(() => _busy = true);
+    try {
+      await ref.read(photoLibraryProvider).share(a.volume, a.platformId!);
+    } catch (e) {
+      if (mounted) showSnack(context, e is ShareFailed && e.cloud ? 'iCloud에서 사진을 받지 못했어요. 인터넷 연결을 확인해 주세요' : '공유하지 못했어요. 다시 눌러 주세요');
+    }
+    if (mounted) setState(() => _busy = false);
+  }
 }
 
 class _Page extends ConsumerStatefulWidget {

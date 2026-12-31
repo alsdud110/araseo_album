@@ -3,7 +3,7 @@ import ImageIO
 import Photos
 import UIKit
 
-/// PhotoKit 읽기 전용. 쓰기와 삭제는 하지 않고, iCloud에서 사진을 내려받지도 않는다.
+/// PhotoKit 읽기 전용. 쓰기와 삭제는 하지 않는다. iCloud에서는 사용자가 공유를 누른 사진만 내려받는다.
 /// 쪽을 이어 읽는 동안의 목록만 잠깐 들고 있다. DB도 다른 상태도 갖지 않는다.
 /// entries와 ids는 한 줄(serial)에서만 부른다.
 final class PhotoReader {
@@ -232,6 +232,29 @@ final class PhotoReader {
     }
     return ["luma": Data(luma), "sharpness": sum / Double((w - 2) * (h - 2))]
   }
+
+  private static let shared = FileManager.default.temporaryDirectory.appendingPathComponent("share", isDirectory: true)
+
+  /// 공유 창에 넘길 원본을 임시 폴더에 꺼낸다. 편집한 사진은 편집한 결과를 꺼낸다. 다 쓰면 clearShared로 지운다.
+  /// 원본이 iCloud에만 있으면 내려받는다. 못 꺼내면 까닭(missing, cloud)을 넘긴다.
+  func export(_ id: String, _ done: @escaping (URL?, String?) -> Void) {
+    guard let a = find([id])[id] else { return done(nil, "missing") }
+    let all = PHAssetResource.assetResources(for: a), original = all.first(where: { $0.type == .photo })
+    guard let r = all.first(where: { $0.type == .fullSizePhoto }) ?? original else { return done(nil, "missing") }
+    clearShared()
+    // 편집본의 이름은 모두 FullSizeRender라서 원래 이름에 확장자만 맞춘다.
+    let name = ((original ?? r).originalFilename as NSString).lastPathComponent as NSString
+    let url = Self.shared.appendingPathComponent("\(name.deletingPathExtension).\((r.originalFilename as NSString).pathExtension)")
+    do { try FileManager.default.createDirectory(at: Self.shared, withIntermediateDirectories: true) } catch { return done(nil, "failed") }
+    let o = PHAssetResourceRequestOptions()
+    o.isNetworkAccessAllowed = true
+    PHAssetResourceManager.default().writeData(for: r, toFile: url, options: o) { e in
+      if e != nil { self.clearShared() }
+      done(e == nil ? url : nil, e == nil ? nil : "cloud")
+    }
+  }
+
+  func clearShared() { try? FileManager.default.removeItem(at: Self.shared) }
 
   func digests(_ ids: [String]) -> [String?] {
     each(ids) { a in a.flatMap(self.digest) }

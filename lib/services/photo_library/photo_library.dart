@@ -61,6 +61,12 @@ class PhotoPrint {
   final String? error;
 }
 
+/// [cloud]는 원본이 iCloud에만 있는데 내려받지 못한 경우
+class ShareFailed implements Exception {
+  const ShareFailed({this.cloud = false});
+  final bool cloud;
+}
+
 /// 플랫폼 차이를 가리는 창구. 구현은 상태를 갖지 않는다. DB는 Dart 쪽에만 있다.
 abstract interface class PhotoLibrary {
   Future<PhotoAccess> access();
@@ -83,6 +89,9 @@ abstract interface class PhotoLibrary {
   /// 파일 전체의 SHA-256. 읽지 못하면 null.
   Future<List<String?>> digests(String volume, List<String> ids);
   Future<Uint8List> thumbnail(String volume, String id, int size);
+
+  /// OS의 공유 창을 연다. 사용자가 누를 때만 부른다. 원본을 가져오지 못하면 [ShareFailed]를 던진다.
+  Future<void> share(String volume, String id);
 
   /// 기기가 뜨거워 쉬어야 하는가.
   Future<bool> overheated();

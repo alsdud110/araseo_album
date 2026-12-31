@@ -137,6 +137,24 @@ void main() {
     await close(t);
   });
 
+  testWidgets('크게 본 사진을 공유하고, 못 하면 까닭을 알린다', (t) async {
+    await db.putSetting('started', '1');
+    await open(t);
+    await t.tap(find.byType(PhotoCell).first);
+    await t.pump();
+    await t.pump(const Duration(seconds: 2));
+    await t.tap(find.byTooltip('공유하기'));
+    await t.pump();
+    expect(lib.shared, ['30']);
+    lib.shareError = const ShareFailed(cloud: true);
+    await t.tap(find.byTooltip('공유하기'));
+    await t.pump(const Duration(milliseconds: 500));
+    expect(find.textContaining('iCloud에서'.keepAll), findsOneWidget);
+    expect(find.byTooltip('공유하기'), findsOneWidget);
+    await t.pump(const Duration(seconds: 6));
+    await close(t);
+  });
+
   testWidgets('뜨거우면 쉬었다가 식으면 이어서 한다', (t) async {
     await db.putSetting('started', '1');
     lib.hot = true;

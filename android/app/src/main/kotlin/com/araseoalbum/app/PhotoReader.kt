@@ -78,7 +78,7 @@ class PhotoReader(private val ctx: Context) {
         return if (n < limit) null else last.toString()
     }
 
-    private fun uri(volume: String, id: String): Uri = ContentUris.withAppendedId(MediaStore.Images.Media.getContentUri(volume), id.toLong())
+    fun uri(volume: String, id: String): Uri = ContentUris.withAppendedId(MediaStore.Images.Media.getContentUri(volume), id.toLong())
 
     fun meta(volume: String, ids: List<String>): List<Map<String, Any?>> {
         val location = has(ACCESS_MEDIA_LOCATION)

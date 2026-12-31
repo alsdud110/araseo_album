@@ -56,5 +56,14 @@ class ChannelPhotoLibrary implements PhotoLibrary {
   Future<Uint8List> thumbnail(String volume, String id, int size) async => (await _m.invokeMethod<Uint8List>('thumbnail', {'volume': volume, 'id': id, 'size': size}))!;
 
   @override
+  Future<void> share(String volume, String id) async {
+    try {
+      await _m.invokeMethod<void>('share', {'volume': volume, 'id': id});
+    } on PlatformException catch (e) {
+      throw ShareFailed(cloud: e.code == 'cloud');
+    }
+  }
+
+  @override
   Stream<void> get changes => _e.receiveBroadcastStream();
 }

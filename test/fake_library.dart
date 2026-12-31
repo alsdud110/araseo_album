@@ -105,6 +105,14 @@ class FakeLibrary implements PhotoLibrary {
   Uint8List? image;
   @override
   Future<bool> overheated() async => hot;
+  final shared = <String>[];
+  Exception? shareError;
+  @override
+  Future<void> share(String volume, String id) async {
+    if (shareError case final e?) throw e;
+    shared.add(id);
+  }
+
   @override
   Stream<void> get changes => const Stream.empty();
 }

@@ -1,6 +1,7 @@
 package com.araseoalbum.app
 
 import android.app.Activity
+import android.content.ClipData
 import android.content.Intent
 import android.database.ContentObserver
 import android.net.Uri
@@ -46,9 +47,22 @@ class PhotoLibraryBridge(private val activity: Activity, messenger: BinaryMessen
             "prints" -> work(query, r) { reader.prints(m.argument<String>("volume")!!, m.argument<List<String>>("ids")!!) }
             "digests" -> work(query, r) { reader.digests(m.argument<String>("volume")!!, m.argument<List<String>>("ids")!!) }
             "thumbnail" -> work(thumbs, r) { reader.thumbnail(m.argument<String>("volume")!!, m.argument<String>("id")!!, m.argument<Int>("size")!!) }
+            "share" -> share(reader.uri(m.argument<String>("volume")!!, m.argument<String>("id")!!), r)
             else -> r.notImplemented()
         }
     }
+
+    /** 사본을 만들지 않고, 고른 앱에 이 사진 한 장을 읽을 권한만 잠깐 준다. */
+    private fun share(uri: Uri, r: MethodChannel.Result) = try {
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = activity.contentResolver.getType(uri) ?: "image/*"
+            putExtra(Intent.EXTRA_STREAM, uri)
+            clipData = ClipData.newRawUri(null, uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        activity.startActivity(Intent.createChooser(send, null))
+        r.success(null)
+    } catch (e: Exception) { r.error("failed", e.javaClass.simpleName, null) }
 
     private fun work(on: ExecutorService, r: MethodChannel.Result, f: () -> Any?) {
         try {
