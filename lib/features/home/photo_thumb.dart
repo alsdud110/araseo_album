@@ -31,12 +31,13 @@ class PhotoThumb extends ConsumerWidget {
 
 @immutable
 class ThumbProvider extends ImageProvider<ThumbProvider> {
-  const ThumbProvider(this.library, this.volume, this.id, this.modifiedAt, {this.size = 256});
+  const ThumbProvider(this.library, this.volume, this.id, this.modifiedAt, {this.size = 256, this.cloud = false});
   final PhotoLibrary library;
   final String volume, id;
 
   /// 사진이 바뀌면 옛 그림을 쓰지 않는다.
   final int modifiedAt, size;
+  final bool cloud;
 
   @override
   Future<ThumbProvider> obtainKey(ImageConfiguration c) => SynchronousFuture(this);
@@ -45,12 +46,12 @@ class ThumbProvider extends ImageProvider<ThumbProvider> {
   ImageStreamCompleter loadImage(ThumbProvider key, ImageDecoderCallback decode) => OneFrameImageStreamCompleter(_load(decode));
 
   Future<ImageInfo> _load(ImageDecoderCallback decode) async {
-    final codec = await decode(await ui.ImmutableBuffer.fromUint8List(await library.thumbnail(volume, id, size)));
+    final codec = await decode(await ui.ImmutableBuffer.fromUint8List(await library.thumbnail(volume, id, size, cloud: cloud)));
     return ImageInfo(image: (await codec.getNextFrame()).image);
   }
 
   @override
-  bool operator ==(Object other) => other is ThumbProvider && other.volume == volume && other.id == id && other.modifiedAt == modifiedAt && other.size == size;
+  bool operator ==(Object other) => other is ThumbProvider && other.volume == volume && other.id == id && other.modifiedAt == modifiedAt && other.size == size && other.cloud == cloud;
   @override
-  int get hashCode => Object.hash(volume, id, modifiedAt, size);
+  int get hashCode => Object.hash(volume, id, modifiedAt, size, cloud);
 }

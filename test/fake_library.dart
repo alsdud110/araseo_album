@@ -101,8 +101,15 @@ class FakeLibrary implements PhotoLibrary {
   }
 
   @override
-  Future<Uint8List> thumbnail(String volume, String id, int size) async => image ?? (throw StateError('그림 없음'));
+  Future<Uint8List> thumbnail(String volume, String id, int size, {bool cloud = false}) async {
+    if (cloud) await cloudWait;
+    return image ?? (throw StateError('그림 없음'));
+  }
+
   Uint8List? image;
+
+  /// iCloud에서 받는 중인 것처럼 큰 그림을 붙잡아 둔다.
+  Future<void>? cloudWait;
   @override
   Future<bool> overheated() async => hot;
   final shared = <String>[];

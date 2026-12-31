@@ -26,7 +26,19 @@ class PhotoViewer extends StatefulWidget {
 class _PhotoViewerState extends State<PhotoViewer> {
   late final _pages = PageController(initialPage: widget.initial);
   late int _index = widget.initial;
-  bool _zoomed = false;
+  bool _zoomed = false, _dragging = false;
+  double _drag = 0;
+
+  double get _fade => (1 - _drag / 120).clamp(0.0, 1.0);
+
+  /// 아이폰 사진 앱처럼 아래로 쓸어내리면 닫는다. 조금만 내렸다 놓으면 제자리로 돌아온다.
+  void _dragEnd(DragEndDetails d) {
+    if (_drag > 120 || (d.primaryVelocity ?? 0) > 800) return Navigator.of(context).pop();
+    setState(() {
+      _dragging = false;
+      _drag = 0;
+    });
+  }
 
   @override
   void dispose() {
@@ -44,28 +56,39 @@ class _PhotoViewerState extends State<PhotoViewer> {
               backgroundColor: context.c.film,
               body: SafeArea(
                 child: Column(children: [
-                  Row(children: [
+                  Opacity(opacity: _fade, child: Row(children: [
                     TapIcon(Icons.arrow_back, '뒤로', () => Navigator.of(context).pop()),
                     Expanded(child: Text('${comma(_index + 1)} / ${comma(widget.ids.length)}', textAlign: TextAlign.end, style: Type.body.copyWith(color: context.c.inkSoft))),
                     const SizedBox(width: Gap.sm),
                     _Share(widget.ids[_index]),
                     const SizedBox(width: Gap.sm),
-                  ]),
+                  ])),
                   Expanded(
-                    child: PageView.builder(
-                      controller: _pages,
-                      physics: _zoomed ? const NeverScrollableScrollPhysics() : null,
-                      itemCount: widget.ids.length,
-                      onPageChanged: (i) => setState(() {
-                        _index = i;
-                        _zoomed = false;
-                      }),
-                      itemBuilder: (_, i) => _Page(widget.ids[i], key: ValueKey(widget.ids[i]), onZoom: (z) {
-                        if (z != _zoomed) setState(() => _zoomed = z);
-                      }),
+                    // 크게 키운 동안은 위아래로 밀어 사진을 보는 것이라 닫지 않는다.
+                    child: GestureDetector(
+                      onVerticalDragStart: _zoomed ? null : (_) => setState(() => _dragging = true),
+                      onVerticalDragUpdate: _zoomed ? null : (d) => setState(() => _drag = (_drag + d.delta.dy).clamp(0, double.infinity)),
+                      onVerticalDragEnd: _zoomed ? null : _dragEnd,
+                      child: AnimatedContainer(
+                        duration: _dragging ? Duration.zero : Motion.of(context, Motion.popup),
+                        curve: Curves.easeOut,
+                        transform: Matrix4.translationValues(0, _drag, 0),
+                        child: PageView.builder(
+                          controller: _pages,
+                          physics: _zoomed ? const NeverScrollableScrollPhysics() : null,
+                          itemCount: widget.ids.length,
+                          onPageChanged: (i) => setState(() {
+                            _index = i;
+                            _zoomed = false;
+                          }),
+                          itemBuilder: (_, i) => _Page(widget.ids[i], key: ValueKey(widget.ids[i]), onZoom: (z) {
+                            if (z != _zoomed) setState(() => _zoomed = z);
+                          }),
+                        ),
+                      ),
                     ),
                   ),
-                  _Info(widget.ids[_index]),
+                  Opacity(opacity: _fade, child: _Info(widget.ids[_index])),
                 ]),
               ),
             ),
@@ -125,18 +148,28 @@ class _PageState extends ConsumerState<_Page> {
     final a = ref.watch(assetProvider(widget.id)).value;
     if (a == null || a.platformId == null) return const SizedBox();
     final library = ref.watch(photoLibraryProvider);
+    Image picture({bool cloud = false, ImageFrameBuilder? frameBuilder, ImageErrorWidgetBuilder? errorBuilder}) => Image(
+          image: ThumbProvider(library, a.volume, a.platformId!, a.modifiedAt, size: 1600, cloud: cloud),
+          fit: BoxFit.contain,
+          width: double.infinity,
+          height: double.infinity,
+          semanticLabel: photoLabel(a),
+          frameBuilder: frameBuilder,
+          errorBuilder: errorBuilder,
+        );
+    // 기기에 있는 그림을 먼저 보이고, iCloud에서 원본을 받는 동안 가운데에 도는 표시를 둔다. 못 받으면 있는 그림을 그대로 쓴다.
+    final local = picture(
+      frameBuilder: (_, child, frame, _) => frame == null ? const SizedBox.expand() : child,
+      errorBuilder: (_, _, _) => Center(child: Padding(padding: const EdgeInsets.all(Gap.page), child: FlowText('사진을 열지 못했어요. 지웠거나 옮긴 사진일 수 있어요.', style: Type.body.copyWith(color: context.c.onFilm)))),
+    );
     return InteractiveViewer(
       transformationController: _view,
       maxScale: 4,
       onInteractionEnd: (_) => widget.onZoom(_view.value.getMaxScaleOnAxis() > 1.01),
-      child: Image(
-        image: ThumbProvider(library, a.volume, a.platformId!, a.modifiedAt, size: 1600),
-        fit: BoxFit.contain,
-        width: double.infinity,
-        height: double.infinity,
-        semanticLabel: photoLabel(a),
-        frameBuilder: (_, child, frame, _) => frame == null ? const Center(child: Spinner()) : child,
-        errorBuilder: (_, _, _) => Center(child: Padding(padding: const EdgeInsets.all(Gap.page), child: FlowText('사진을 열지 못했어요. 지웠거나 옮긴 사진일 수 있어요.', style: Type.body.copyWith(color: context.c.onFilm)))),
+      child: picture(
+        cloud: true,
+        frameBuilder: (_, child, frame, _) => frame == null ? Stack(alignment: Alignment.center, children: [local, const Spinner()]) : child,
+        errorBuilder: (_, _, _) => local,
       ),
     );
   }

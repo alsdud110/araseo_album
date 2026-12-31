@@ -160,12 +160,12 @@ final class PhotoReader {
     return (h * 60 + m) * (sign == "-" ? -1 : 1)
   }
 
-  /// 기기에 있는 것 중 가장 좋은 그림. iCloud에만 있으면 남아 있는 작은 그림을 쓴다.
-  private func image(_ a: PHAsset, _ size: Int) -> UIImage? {
+  /// 기기에 있는 것 중 가장 좋은 그림. iCloud에만 있으면 [cloud]일 때만 받아 오고, 아니면 남아 있는 작은 그림을 쓴다.
+  private func image(_ a: PHAsset, _ size: Int, cloud: Bool = false) -> UIImage? {
     for mode in [PHImageRequestOptionsDeliveryMode.highQualityFormat, .fastFormat] {
       let o = PHImageRequestOptions()
       o.isSynchronous = true
-      o.isNetworkAccessAllowed = false
+      o.isNetworkAccessAllowed = cloud && mode == .highQualityFormat
       o.resizeMode = .fast
       o.deliveryMode = mode
       var out: UIImage?
@@ -177,10 +177,10 @@ final class PhotoReader {
     return nil
   }
 
-  func thumbnail(_ id: String, _ size: Int) -> Data? {
+  func thumbnail(_ id: String, _ size: Int, cloud: Bool) -> Data? {
     autoreleasepool {
       guard let a = find([id])[id] else { return nil }
-      return image(a, size)?.jpegData(compressionQuality: 0.85)
+      return image(a, size, cloud: cloud)?.jpegData(compressionQuality: 0.85)
     }
   }
 

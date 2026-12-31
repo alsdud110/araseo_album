@@ -88,7 +88,8 @@ abstract interface class PhotoLibrary {
 
   /// 파일 전체의 SHA-256. 읽지 못하면 null.
   Future<List<String?>> digests(String volume, List<String> ids);
-  Future<Uint8List> thumbnail(String volume, String id, int size);
+  /// [cloud]이면 iOS에서 원본이 iCloud에만 있을 때 받아 온다. 크게 볼 때만 쓴다.
+  Future<Uint8List> thumbnail(String volume, String id, int size, {bool cloud = false});
 
   /// OS의 공유 창을 연다. 사용자가 누를 때만 부른다. 원본을 가져오지 못하면 [ShareFailed]를 던진다.
   Future<void> share(String volume, String id);

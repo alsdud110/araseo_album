@@ -14,6 +14,13 @@ final class PhotoLibraryBridge: NSObject, FlutterStreamHandler, PHPhotoLibraryCh
     q.qualityOfService = .userInitiated
     return q
   }()
+  /// iCloud에서 받아 오는 큰 그림은 몇 초씩 걸려 작은 사진 줄을 막지 않게 따로 둔다.
+  private let downloads: OperationQueue = {
+    let q = OperationQueue()
+    q.maxConcurrentOperationCount = 2
+    q.qualityOfService = .userInitiated
+    return q
+  }()
   private var sink: FlutterEventSink?
   private var observing = false
 
@@ -47,8 +54,9 @@ final class PhotoLibraryBridge: NSObject, FlutterStreamHandler, PHPhotoLibraryCh
     case "digests": work(result) { $0.digests(ids).map { $0 as Any? ?? NSNull() } }
     case "thumbnail":
       guard let id = args["id"] as? String, let size = args["size"] as? Int else { return result(FlutterError(code: "failed", message: "arguments", details: nil)) }
-      thumbs.addOperation { [reader] in
-        let data = reader.thumbnail(id, size)
+      let cloud = args["cloud"] as? Bool ?? false
+      (cloud ? downloads : thumbs).addOperation { [reader] in
+        let data = reader.thumbnail(id, size, cloud: cloud)
         DispatchQueue.main.async {
           result(data.map { FlutterStandardTypedData(bytes: $0) as Any } ?? FlutterError(code: "failed", message: "thumbnail", details: nil))
         }

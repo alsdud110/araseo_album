@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 import 'dart:ui' as ui;
@@ -284,6 +285,40 @@ void main() {
     await t.tapAt(box.topLeft + MapFrame.fit(visited, data.cells, box.size).point(10397500, 1022000));
     await settle(t);
     expect(text('베트남'), findsOneWidget);
+    await close(t);
+  });
+
+  testWidgets('크게 본 사진을 아래로 쓸어내리면 닫히고, 조금만 내리면 그대로다', (t) async {
+    await open(t);
+    await tap(t, find.text('앨범'));
+    await tap(t, text('날짜를 모르는 사진'));
+    await tap(t, find.byType(PhotoCell));
+    final viewer = find.byType(PageView);
+    await t.timedDrag(viewer, const Offset(0, 40), const Duration(milliseconds: 400));
+    await settle(t);
+    expect(viewer, findsOneWidget);
+    await t.drag(viewer, const Offset(0, 300));
+    await settle(t);
+    expect(viewer, findsNothing);
+    expect(text('5장'), findsOneWidget);
+    await close(t);
+  });
+
+  testWidgets('크게 본 사진은 iCloud 원본을 받는 동안 있는 그림 위 가운데에 도는 표시를 둔다', (t) async {
+    // 앞 시험에서 받아 둔 큰 그림을 쓰지 않게 한다.
+    PaintingBinding.instance.imageCache.clear();
+    final cloud = Completer<void>();
+    lib.cloudWait = cloud.future;
+    await open(t);
+    await tap(t, find.text('앨범'));
+    await tap(t, text('날짜를 모르는 사진'));
+    await tap(t, find.byType(PhotoCell));
+    final page = find.descendant(of: find.byType(PageView), matching: find.byType(Spinner));
+    expect([page.evaluate().length, find.descendant(of: find.byType(PageView), matching: find.byType(RawImage)).evaluate().length], [1, 1]);
+    expect(t.getCenter(page), t.getCenter(find.byType(PageView)));
+    cloud.complete();
+    await settle(t);
+    expect(page, findsNothing);
     await close(t);
   });
 

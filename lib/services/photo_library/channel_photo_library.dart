@@ -53,7 +53,7 @@ class ChannelPhotoLibrary implements PhotoLibrary {
   Future<List<String?>> digests(String volume, List<String> ids) async => (await _m.invokeListMethod<String?>('digests', {'volume': volume, 'ids': ids}))!;
 
   @override
-  Future<Uint8List> thumbnail(String volume, String id, int size) async => (await _m.invokeMethod<Uint8List>('thumbnail', {'volume': volume, 'id': id, 'size': size}))!;
+  Future<Uint8List> thumbnail(String volume, String id, int size, {bool cloud = false}) async => (await _m.invokeMethod<Uint8List>('thumbnail', {'volume': volume, 'id': id, 'size': size, 'cloud': cloud}))!;
 
   @override
   Future<void> share(String volume, String id) async {
