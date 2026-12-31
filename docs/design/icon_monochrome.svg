@@ -1,0 +1,20 @@
+<!-- Android 13 테마 아이콘. 모양(투명도)만 쓰인다. 앞 사진은 창을 뚫고 산과 해만 남긴다 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
+  <defs>
+    <mask id="behind">
+      <rect width="100" height="100" fill="#FFFFFF"/>
+      <rect x="28" y="21" width="44" height="54" rx="3" fill="#000000" transform="rotate(-2 50 50)"/>
+    </mask>
+  </defs>
+  <g transform="translate(10.25 10.25) scale(0.875)" fill="#FFFFFF">
+    <g mask="url(#behind)" fill="none" stroke="#FFFFFF" stroke-width="3.5">
+      <rect x="28" y="23" width="44" height="54" rx="3" transform="rotate(-14 50 52)"/>
+      <rect x="28" y="23" width="44" height="54" rx="3" transform="rotate(9 50 52)"/>
+    </g>
+    <g transform="rotate(-2 50 50)">
+      <path fill-rule="evenodd" d="M31 21 H69 A3 3 0 0 1 72 24 V72 A3 3 0 0 1 69 75 H31 A3 3 0 0 1 28 72 V24 A3 3 0 0 1 31 21 Z M32 25 V59 H68 V25 Z"/>
+      <circle cx="60" cy="33" r="4"/>
+      <path d="M32 59 L44 45 L52 53 L58 48 L68 59 Z"/>
+    </g>
+  </g>
+</svg>

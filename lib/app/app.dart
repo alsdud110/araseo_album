@@ -15,6 +15,7 @@ class AlbumApp extends ConsumerStatefulWidget {
 class _AlbumAppState extends ConsumerState<AlbumApp> {
   /// 설정에서 권한을 바꾸거나 다른 앱에서 사진을 지우고 돌아온 경우를 잡는다.
   late final _life = AppLifecycleListener(onResume: () => ref.read(organizerProvider.notifier).refresh());
+  var _opening = true;
 
   @override
   void initState() {
@@ -36,7 +37,9 @@ class _AlbumAppState extends ConsumerState<AlbumApp> {
         darkTheme: albumTheme(Brightness.dark),
         home: Consumer(
           builder: (_, ref, _) => switch (ref.watch(organizerProvider.select((s) => s.phase))) {
-            Phase.loading => const Scaffold(body: SizedBox.expand()),
+            // 다 쌓인 뒤에도 기록을 읽는 중이면 쌓인 모습으로 기다린다.
+            _ when _opening => Scaffold(body: Center(child: StackSplash(onDone: () => setState(() => _opening = false)))),
+            Phase.loading => Scaffold(body: Center(child: StackSplash(onDone: () {}))),
             Phase.intro => const IntroScreen(),
             _ => const AppShell(),
           },

@@ -10,6 +10,7 @@ abstract final class Motion {
   static const snackIn = Duration(milliseconds: 220), snackOut = Duration(milliseconds: 160), snackHold = Duration(milliseconds: 1600);
   static const popup = Duration(milliseconds: 240), sheet = Duration(milliseconds: 300);
   static const wax = Duration(milliseconds: 620), count = Duration(milliseconds: 700), spin = Duration(milliseconds: 900);
+  static const stack = Duration(milliseconds: 1100);
 
   static Duration of(BuildContext c, Duration d) => MediaQuery.disableAnimationsOf(c) ? Duration.zero : d;
 }

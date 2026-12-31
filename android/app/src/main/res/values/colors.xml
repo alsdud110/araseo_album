@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="icon_background">#F8EFDF</color>
+    <color name="icon_background">#1A1C1A</color>
     <!-- 앱 첫 화면의 바탕색(AlbumColors.paper)과 같게 둔다 -->
     <color name="paper">#F6F7F4</color>
 </resources>
